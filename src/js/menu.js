@@ -180,7 +180,7 @@ function behave(root, { signal, button, open, close, onEdge }) {
     { signal },
   );
 
-  // Capture phase ensures menu closes and focus restores before item listeners run (which may focus a new window).
+  // Capture phase closes menu and restores focus before item listeners run (may focus another window).
   root.addEventListener(
     "click",
     (event) => {
@@ -321,7 +321,7 @@ export function menubar(bar, { signal } = {}) {
   bar.addEventListener(
     "click",
     (event) => {
-      // A click without a pointer comes from Enter, Space or a screen reader.
+      // Non-pointer clicks come from Enter, Space, or assistive tech.
       const title = event.target instanceof Element ? event.target.closest(".win2k-menubar-item") : null;
       if (title instanceof HTMLElement && event.detail === 0 && title.matches(TRIGGER)) go(title, true);
     },
@@ -431,7 +431,7 @@ export function contextMenu(targets, menu, { signal } = {}) {
         menu.style.left = `${x}px`;
         menu.style.top = `${y}px`;
         menu.hidden = false;
-        // Without room below the pointer, it opens above.
+        // Opens upward when space below the pointer is insufficient.
         if (y + menu.offsetHeight > window.innerHeight) menu.style.top = `${Math.max(0, y - menu.offsetHeight)}px`;
         fit(menu);
         itemsOf(menu)[0]?.focus({ preventScroll: true });

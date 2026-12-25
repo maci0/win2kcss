@@ -6,26 +6,26 @@ Notable changes to this project.
 
 ### Changed
 
-- Redrew all 44 library icons (`src/icons/*.svg`) and 5 demo Mines icons (`site/icons/*.svg`) with higher 3D illustration detail: perspective housing depth, cast shadows, specular highlights, and finer surface features across hardware, folders, documents, dialogs, toolbar actions, and Mines glyphs.
-- Refreshed `README.md` screenshots and `site/social.png` with the updated icons and documentation layout.
+- Redrew all 44 `src/icons/*.svg` and 5 `site/icons/*.svg` icons with richer 3D detail (perspective depth, cast shadows, specular highlights, finer surface features).
+- Refreshed `README.md` screenshots and `site/social.png`.
 
 ### Fixed
 
-- Removed horizontal scrolling from documentation code blocks by widening the article column (`960px`, keeping prose at `72ch`), wrapping long code lines cleanly, and moving the `Copy` button into a dedicated `.code-bar` header strip with the language label so it never overlaps code.
+- Eliminated horizontal scrolling on doc code blocks: widened articles to `960px` (prose at `72ch`), wrapped long lines, and moved `Copy` into a `.code-bar` header strip with the language label.
 
 ## 0.1.3 - 2026-12-25
 
 ### Changed
 
-- Redrew all 44 library icons (`src/icons/*.svg`) and 5 demo Mines icons (`site/icons/*.svg`) with richer shading, highlights, and depth on a 32x32 grid.
-- Added high-resolution desktop, component, and documentation screenshots to `README.md` and refreshed `site/social.png`.
+- Redrew all 44 `src/icons/*.svg` and 5 `site/icons/*.svg` icons on a 32x32 grid with layered shading and highlights.
+- Added high-resolution desktop, component, and doc screenshots to `README.md` and refreshed `site/social.png`.
 
 ### Fixed
 
-- Fixed `.win2k-start-banner` gradient direction and padding after `rotate: 180deg` so dark navy sits behind white text at the bottom without clipping, snapped the `.win2k-taskbar` top highlight to `--win2k-px`, and inset `.win2k-start:focus-visible` outline (`-3px`).
-- Fixed `.win2k-select:focus-visible` dropdown arrow turning white against the gray button face by decoupling arrow color from `currentColor`.
-- Fixed the site's Components Explorer pane layout (removed conflicting CSS grid on `.win2k-panes`) and kept icon-plus-name cells on one line.
-- Added right padding to documentation code blocks so the floating `Copy` button does not overlap code text.
+- Fixed `.win2k-start-banner` gradient and bottom padding under `rotate: 180deg`, snapped `.win2k-taskbar` top highlight to `--win2k-px`, and inset `.win2k-start:focus-visible` outline (`-3px`).
+- Decoupled `.win2k-select:focus-visible` dropdown arrow from `currentColor` so it stays dark against the button face.
+- Removed conflicting CSS grid on the site's Components Explorer `.win2k-panes` and kept icon-plus-name cells single-line.
+- Added right padding to doc code blocks to clear the floating `Copy` button.
 
 ### Removed
 
@@ -35,19 +35,19 @@ Notable changes to this project.
 
 ### Fixed
 
-- Use a stroked vector path for `--win2k-tick` at `@media (resolution > 1dppx)` for a cleaner HiDPI checkmark.
-- Smooth `.win2k-radio` circular rings/dot and `.win2k-trackbar-ticks` pointed thumb diagonals via `--_aa` (`0.25px` at `resolution > 1dppx`, `0px` at 1x).
-- Align `.win2k-select` and `.win2k-edit[list]` dropdown buttons to `--win2k-edge` / `--win2k-px`, removing the gap inside the sunken border on fractional HiDPI scales.
-- Use `--win2k-px` for `.win2k-trackbar-ticks` marks (fixing doubled/uneven ticks at fractional scales) and for `.win2k-tooltip`, `.win2k-callout`, and `.win2k-balloon` borders.
-- Append `?v=<version>` to site stylesheet and script links so GitHub Pages updates bypass browser cache immediately.
+- Switched `--win2k-tick` to a stroked vector path at `@media (resolution > 1dppx)`.
+- Smoothed `.win2k-radio` rings/dot and `.win2k-trackbar-ticks` thumb diagonals via `--_aa` (`0.25px` at `>1dppx`, `0px` at 1x).
+- Aligned `.win2k-select` and `.win2k-edit[list]` dropdown buttons to `--win2k-edge`/`--win2k-px`, removing the sunken-border gap at fractional HiDPI scales.
+- Switched `.win2k-trackbar-ticks` marks (fixing doubled/uneven ticks) and `.win2k-tooltip`/`.win2k-callout`/`.win2k-balloon` borders to `--win2k-px`.
+- Appended `?v=<version>` to site CSS/JS links to bypass GitHub Pages browser cache on release.
 
 ## 0.1.1 - 2026-12-25
 
 ### Fixed
 
-- Render smooth vector SVG paths at `@media (resolution > 1dppx)` for `.win2k-close`, `.win2k-help`, `--win2k-tick`, and `cursors.css`, eliminating jagged staircases on HiDPI displays while keeping 1x bitmaps pixel-exact.
-- Drop `shape-rendering='crispEdges'` on axis-aligned `.win2k-minimize`, `.win2k-maximize`, and `.win2k-restore` glyphs so stroke weights stay symmetric at fractional HiDPI scales (125%, 150%, 175%) and remain exact at 1x and 2x.
-- Fill disabled `.win2k-radio` buttons with `--sys-face` and tint their checked dot with `--sys-gray-text`.
+- Added vector SVG paths at `@media (resolution > 1dppx)` for `.win2k-close`, `.win2k-help`, `--win2k-tick`, and `cursors.css`, keeping 1x bitmaps pixel-exact.
+- Dropped `shape-rendering='crispEdges'` on `.win2k-minimize`, `.win2k-maximize`, and `.win2k-restore` so strokes stay symmetric at fractional HiDPI scales (125%, 150%, 175%) and exact at 1x/2x.
+- Filled disabled `.win2k-radio` with `--sys-face` and tinted its checked dot with `--sys-gray-text`.
 
 ## 0.1.0 - 2026-12-25
 

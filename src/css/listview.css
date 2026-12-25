@@ -1,10 +1,9 @@
 /*
- * win2kcss listview: what the virtualized list view of listview.js adds to
- * win2k-listview. Needs core.css and explorer.css.
+ * win2kcss listview: virtualized additions to win2k-listview for listview.js.
+ * Needs core.css and explorer.css.
  */
 
-/* The columns are in --_cols, which the module sets. Free space at the end
-   belongs to a header without a name. */
+/* Columns come from --_cols (set by JS); trailing unnamed header absorbs free space. */
 .win2k-listview > .win2k-header {
   position: sticky;
   z-index: 1;
@@ -75,7 +74,7 @@
   padding: 8px;
 }
 
-/* A narrow list: the name over the second line, and something at the end. */
+/* Compact mode: name above secondary line, trailing metadata on right. */
 .win2k-listview-compact > .win2k-header {
   display: none;
 }

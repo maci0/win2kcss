@@ -5,7 +5,7 @@
 
 /* ===== Desktop ===== */
 
-/* Give it a height, or `height: 100dvh` for a whole page. */
+/* Set explicit height, or `height: 100dvh` for full page. */
 .win2k-desktop {
   position: relative;
   overflow: hidden;
@@ -62,7 +62,7 @@
   filter: var(--_tint);
 }
 
-/* Two lines, then an ellipsis; a selected icon shows its whole name. */
+/* Two-line clamp; expands when selected. */
 .win2k-icon-label {
   display: -webkit-box;
   max-width: 100%;
@@ -77,13 +77,13 @@
   line-clamp: var(--_lines, 2);
 }
 
-/* Desktop labels carry a background so wallpaper cannot obscure them. */
+/* Solid label background preserves contrast over wallpaper. */
 .win2k-desktop .win2k-icon {
   --_label: var(--sys-desktop);
   --_ink: var(--win2k-desktop-text, #fff);
 }
 
-/* A selection is gray while the focus is elsewhere. */
+/* Unfocused selection turns gray. */
 .win2k-icon:is([aria-selected="true"], [aria-pressed="true"]) {
   --_label: var(--sys-face);
   --_ink: var(--sys-text);
@@ -208,7 +208,7 @@
   font-weight: 700;
 }
 
-/* A program that wants attention: blink it by switching the class. */
+/* Attention flash: toggle this class. */
 .win2k-flash {
   background: var(--win2k-raised), var(--sys-sel);
   color: var(--sys-sel-text);
@@ -261,7 +261,7 @@
 
 /* ===== Start menu ===== */
 
-/* Goes right after the Start button and stands on the taskbar. */
+/* Placed right after Start, standing on the taskbar. */
 .win2k-start + .win2k-start-menu {
   inset: auto auto calc(100% - 2px) 2px;
   min-width: 160px;
@@ -283,7 +283,7 @@
   writing-mode: vertical-rl;
   rotate: 180deg;
 }
-/* A picture instead of text stands on the lower end. */
+/* Image banners sit at the bottom. */
 .win2k-start-banner:has(> img) {
   display: flex;
   align-items: flex-end;
@@ -315,7 +315,7 @@
 
 /* ===== Popup from the tray ===== */
 
-/* A small window over the clock, such as the volume control. */
+/* Tray popup over the clock (e.g. volume control). */
 .win2k-flyout {
   position: absolute;
   right: 2px;

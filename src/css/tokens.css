@@ -25,8 +25,7 @@
   --sys-window: #ffffff;
   --sys-window-text: #000000;
   --sys-frame: #000000;
-  /* Title bar gradient: white on --sys-title-grad is 1.7:1, so text stays over
-     the darker segment up to -mid (9:1) before transitioning to the light end. */
+  /* Title bar gradient: white on --sys-title-grad is 1.7:1, so text stays over <=-mid (9:1) before fading. */
   --sys-title: #0a246a;
   --sys-title-mid: #2b4983; /* not a system color */
   --sys-title-grad: #a6caf0;
@@ -37,7 +36,7 @@
   --sys-ititle-text: #ffffff; /* was #d4d0c8 */
   --sys-sel: #0a246a;
   --sys-sel-text: #ffffff;
-  --sys-sel-focus: #f5db95; /* the focus rectangle inverts what it is drawn on */
+  --sys-sel-focus: #f5db95; /* Focus rectangle inverts its background. */
   --sys-hot: #000080;
   --sys-menu: #d4d0c8;
   --sys-menu-text: #000000;
@@ -56,7 +55,7 @@
   /* Min clickable height; 0px keeps period heights (23px buttons, 21px fields, 17px menus, 13px rows). */
   --win2k-target: 0px;
 
-  /* One bevel line; media queries snap it to 1 device pixel at fractional zoom. */
+  /* 1px bevel line; snapped to 1 device pixel at fractional zoom below. */
   --win2k-px: 1px;
   --_aa: 0px;
 
@@ -137,7 +136,7 @@
   }
 }
 
-/* Exact 1999 values, including low contrast and small targets. */
+/* Exact 1999 values (low contrast, small targets). */
 :where(.win2k-accurate) {
   --sys-app-workspace: #808080;
   --sys-gray-text: #808080;
@@ -213,10 +212,10 @@
   --win2k-raised-thin: var(--_s) var(--_b), var(--_s) var(--_r), var(--_w) var(--_t), var(--_w) var(--_l);
   --win2k-sunken-thin: var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l);
 
-  /* Every other pixel, for mask: lets half of what it covers through. */
+  /* 50% checkerboard mask. */
   --win2k-checker: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0 / var(--win2k-edge) var(--win2k-edge);
 
-  /* The checkerboard of scroll bar tracks and latched buttons. */
+  /* Scroll bar track and latched-button checkerboard. */
   --win2k-dither:
     repeating-conic-gradient(var(--sys-hilight) 0 25%, var(--sys-face) 0 50%) 0 0 / var(--win2k-edge) var(--win2k-edge);
 }

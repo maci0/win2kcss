@@ -159,7 +159,7 @@ export function arrange(root, { signal } = {}) {
             return hit || keep.includes(icon);
           }),
         );
-        // Focus on one of them makes the selection blue and gives the keyboard a start.
+        // Focusing one turns selection blue and anchors keyboard navigation.
         if (!root.contains(document.activeElement)) selected()[0]?.focus({ preventScroll: true });
       },
       (done) => {
@@ -191,7 +191,7 @@ export function arrange(root, { signal } = {}) {
     },
     { signal },
   );
-  // Focus from the keyboard selects; the pointer has done it already.
+  // Keyboard focus selects; pointer already handled it.
   root.addEventListener(
     "focusin",
     (event) => {
@@ -209,7 +209,7 @@ export function arrange(root, { signal } = {}) {
     },
     { signal },
   );
-  // The browser's own drag of pictures and links would take the pointer away.
+  // Prevent native image/link drag from hijacking the pointer.
   root.addEventListener("dragstart", (event) => event.preventDefault(), { signal });
   const observer = new ResizeObserver(place);
   observer.observe(root);

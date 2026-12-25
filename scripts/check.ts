@@ -2,7 +2,7 @@
 const root = new URL("..", import.meta.url).pathname;
 const quick = process.argv.includes("--quick");
 
-/** Runs a command and prints its output in one piece when it is done. */
+/** Runs a command and prints buffered output on completion. */
 async function step(name: string, cmd: string[]): Promise<boolean> {
   const start = performance.now();
   const proc = Bun.spawn(cmd, { cwd: root, stdout: "pipe", stderr: "pipe", env: process.env });
@@ -17,7 +17,7 @@ async function step(name: string, cmd: string[]): Promise<boolean> {
   return code === 0;
 }
 
-/** The steps of one stage at the same time. A failed stage ends the run. */
+/** Runs one stage's steps in parallel; exits on failure. */
 async function stage(...steps: Promise<boolean>[]): Promise<void> {
   if ((await Promise.all(steps)).includes(false)) process.exit(1);
 }

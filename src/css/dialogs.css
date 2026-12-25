@@ -5,7 +5,7 @@
 
 /* ===== Any dialog ===== */
 
-/* Labels left, fields right. A third column holds push buttons. */
+/* Labels left, fields right, optional third button column. */
 .win2k-fields {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -173,7 +173,7 @@
   outline-offset: -3px;
 }
 
-/* On a phone the places lie above the files, and scroll. */
+/* On narrow viewports, places scroll horizontally above files. */
 @media (max-width: 480px) {
   .win2k-filedlg-main {
     grid-template: "places" auto "list" 200px "fields" auto / minmax(0, 1fr);
@@ -220,7 +220,7 @@
 
 /* ===== Color ===== */
 
-/* A grid of radio buttons, each with its own background-color. */
+/* Grid of radio swatches, each styled with its own background-color. */
 .win2k-swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, max(20px, var(--win2k-target)));
@@ -235,7 +235,7 @@
   border: var(--win2k-px) solid;
   border-color: var(--sys-shadow) var(--sys-hilight) var(--sys-hilight) var(--sys-shadow);
   appearance: none;
-  /* A shadow, not --win2k-sunken: your background-color must show through. */
+  /* Box-shadow instead of --win2k-sunken so background-color shows through. */
   box-shadow:
     inset var(--win2k-px) var(--win2k-px) var(--sys-dk-shadow),
     inset calc(-1 * var(--win2k-px)) calc(-1 * var(--win2k-px)) var(--sys-light);

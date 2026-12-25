@@ -1,4 +1,4 @@
-/** Puts the visitor's color scheme back before the first paint. Not a module, so it blocks. */
+/** Restores saved color scheme before first paint (blocking non-module script). */
 (() => {
   const root = document.documentElement;
   try {
@@ -10,6 +10,6 @@
       }
     }
   } catch {
-    // Storage is blocked or holds something else: the page keeps its defaults.
+    // Storage blocked or invalid: keep defaults.
   }
 })();

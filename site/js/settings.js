@@ -1,4 +1,4 @@
-/** What the visitor chose in Display Properties, kept in this browser. restore.js reads it too. */
+/** Persists Display Properties settings in localStorage (also read by restore.js). */
 
 const KEY = "win2kcss";
 
@@ -18,6 +18,6 @@ export function save(settings) {
   try {
     localStorage.setItem(KEY, JSON.stringify(settings));
   } catch {
-    // Private windows may refuse. The choice then lasts until the page closes.
+    // Private windows may block storage; settings remain in-session only.
   }
 }

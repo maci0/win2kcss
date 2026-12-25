@@ -1,12 +1,11 @@
 /*
- * win2kcss extras: the rubber band and drag pictures of arrange.js, the balloon
- * of balloon.js, the Alt+Tab window and the volume control. Needs core.css,
- * shell.css and controls.css.
+ * win2kcss extras: arrange.js rubber band/drag ghost, balloon.js, Alt+Tab switcher,
+ * and volume flyout. Needs core.css, shell.css, and controls.css.
  */
 
 /* ===== Desktop icons ===== */
 
-/* Every other pixel white over black, so it shows on any wallpaper. */
+/* Alternating white/black pixels stay visible over any wallpaper. */
 .win2k-rubber-band {
   position: absolute;
   border: 1px solid #fff;
@@ -21,7 +20,7 @@
   pointer-events: none;
 }
 
-/* Focus on an icon that is not in the selection: the dotted line alone. */
+/* Unselected focused icon: dotted outline only. */
 .win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) {
   --_label: initial;
   --_ink: initial;
@@ -120,7 +119,7 @@
 
 /* ===== Volume control ===== */
 
-/* A flyout with a name, a trackbar between two scales, and a check box. */
+/* Flyout with label, trackbar between scales, and mute check box. */
 .win2k-volume {
   display: flex;
   flex-direction: column;
@@ -129,7 +128,7 @@
   padding: 7px 2px 8px;
 }
 
-/* Long marks at the ends and in the middle, short ones between. */
+/* Long ticks at ends and midpoint; short ticks between. */
 .win2k-volume-scale {
   --_long: linear-gradient(90deg, var(--sys-shadow) 6px, #0000 0 calc(100% - 6px), var(--sys-shadow) 0);
   --_short: linear-gradient(

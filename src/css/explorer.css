@@ -23,7 +23,7 @@
   background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0) 0 0 / 100% 2px no-repeat;
 }
 
-/* An address bar is a toolbar with a label and a field that takes the room. */
+/* Address bar: toolbar with a label and expanding input. */
 .win2k-toolbar > label {
   margin: 0 6px 0 2px;
 }
@@ -34,7 +34,7 @@
 
 /* ===== Panes ===== */
 
-/* Side by side in a window, with bars to drag between them. */
+/* Side-by-side panes with draggable splitters. */
 .win2k-panes {
   display: flex;
   flex: 1;
@@ -50,7 +50,7 @@
   cursor: var(--win2k-cursor-ew, col-resize);
   touch-action: none;
 }
-/* The bar is 4px wide and takes a pointer over 12px, or a finger over more. */
+/* 4px visual bar; 12px pointer hit area (larger on touch). */
 .win2k-splitter::before {
   position: absolute;
   z-index: 2;
@@ -63,7 +63,7 @@
 
 /* ===== List view and tree view ===== */
 
-/* Boxes that scroll what is inside. A list view holds a table, or icons. */
+/* Scrollable containers; list views hold a table or icons. */
 .win2k-listview,
 .win2k-tree {
   margin: 0;
@@ -110,7 +110,7 @@
   top: 0;
 }
 
-/* A column that sorts has a button in its header. */
+/* Sortable columns place a button inside the header. */
 .win2k-header-item:has(> button),
 .win2k-table th:has(> button) {
   padding: 0;
@@ -233,7 +233,7 @@
   content: "";
 }
 
-/* The box: <details> needs no script, aria-expanded follows one. */
+/* Toggle box: <details> works unscripted; aria-expanded follows JS. */
 .win2k-tree summary::before,
 .win2k-tree [aria-expanded] > .win2k-tree-label::before {
   position: absolute;
@@ -265,7 +265,7 @@
 
 /* ===== Selection ===== */
 
-/* When present, highlight only the label in selected rows (Explorer style); otherwise highlight the full row. */
+/* Highlight label only when present (Explorer style); else highlight full row. */
 .win2k-listview-label {
   display: inline-block;
   max-width: 100%;
@@ -284,7 +284,7 @@
   padding: 0 0 0 2px;
 }
 
-/* A selection is gray while the focus is elsewhere. */
+/* Unfocused selection turns gray. */
 .win2k-tree :where([aria-selected="true"]) > .win2k-tree-label,
 .win2k-listview [aria-selected="true"]:not(:has(.win2k-listview-label)),
 .win2k-listview [aria-selected="true"] .win2k-listview-label {
@@ -302,7 +302,7 @@
   forced-color-adjust: none;
 }
 
-/* The dotted line is on the current item, or on the box when it has none. */
+/* Dotted focus ring on active item, or container when empty. */
 :is(
   .win2k-tree-label:focus-visible,
   .win2k-tree:focus-visible,

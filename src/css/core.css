@@ -13,7 +13,7 @@
   color-scheme: light;
 }
 
-/* :where() keeps a menu item or a tab that is a link in its own color. */
+/* :where() lets link menu items and tabs keep their own color. */
 :where(.win2k, [data-theme="win2k"]) :any-link {
   color: var(--sys-hot);
 }
@@ -108,7 +108,7 @@
   padding: 2px;
 }
 
-/* `relative` above would make a modal dialog scroll with the page. */
+/* Avoids making a modal dialog scroll with the page (vs `relative` above). */
 .win2k-window:modal {
   position: fixed;
 }
@@ -337,7 +337,7 @@
   overflow: visible;
 }
 
-/* Windows 2000 does not dim what is behind a dialog. */
+/* Windows 2000 does not dim dialog backdrops. */
 .win2k-dialog::backdrop {
   background: none;
 }
@@ -472,7 +472,7 @@
   margin: 0 -1.1em 0 -16px;
 }
 
-/* An etched line. It lies in menus and dialogs, and stands in a toolbar. */
+/* Etched divider: horizontal in menus/dialogs, vertical in toolbars. */
 .win2k-separator {
   height: 2px;
   margin: 4px 1px 3px;
@@ -490,7 +490,7 @@
   background: linear-gradient(90deg, var(--sys-shadow) 50%, var(--sys-hilight) 0);
 }
 
-/* The handle of a toolbar, or of a band in the taskbar. */
+/* Toolbar or taskbar band gripper. */
 .win2k-gripper {
   flex: none;
   align-self: stretch;
@@ -569,7 +569,7 @@
 
 /* ===== Tool button ===== */
 
-/* Flat until the pointer is on it: toolbars, the taskbar, the file dialog. */
+/* Flat until hovered: toolbars, taskbar, file dialog. */
 .win2k-tool {
   display: inline-flex;
   align-items: center;
@@ -639,7 +639,7 @@ textarea.win2k-edit {
   resize: none;
 }
 
-/* The caret shows the focus. A field without one gets the dotted line. */
+/* Caret indicates focus; fields without one get the dotted outline. */
 .win2k-edit:focus-visible {
   outline: 0;
 }
@@ -648,7 +648,7 @@ textarea.win2k-edit {
   outline-offset: -3px;
 }
 
-/* A finger's tap must not make iOS zoom in, which it does below 16px. */
+/* >=16px prevents iOS tap-zoom. */
 @media (pointer: coarse) {
   .win2k-edit,
   .win2k-select {
@@ -656,7 +656,7 @@ textarea.win2k-edit {
   }
 }
 
-/* A field that an error names stays marked after focus moves on. */
+/* Error-linked fields stay marked after blur. */
 .win2k-edit[aria-invalid="true"] {
   border-color: var(--sys-error);
 }
@@ -696,7 +696,7 @@ textarea.win2k-edit {
   outline-offset: 1px;
 }
 
-/* The dotted line belongs around the text when there is one. */
+/* Dotted focus ring wraps text when present. */
 .win2k-label > :is(.win2k-checkbox, .win2k-radio):focus-visible {
   outline: 0;
 }
@@ -746,7 +746,7 @@ textarea.win2k-edit {
   background: var(--win2k-etched);
 }
 
-/* The label hides the line behind it, so it needs the color of the surface. */
+/* Label masks the border behind it using the surface color. */
 .win2k-groupbox > legend {
   height: 12px;
   margin-left: -4px;
@@ -811,7 +811,7 @@ textarea.win2k-edit {
     color: var(--sys-window-text);
   }
 
-  /* The browser's own button lies over the painted one and takes the clicks. */
+  /* Native button overlays the painted one to handle clicks. */
   .win2k-edit[list]::-webkit-calendar-picker-indicator {
     display: block;
     width: 16px;
@@ -822,7 +822,7 @@ textarea.win2k-edit {
     cursor: var(--win2k-cursor-arrow, default);
   }
 
-  /* The focus fills the value with the selection color. */
+  /* Focus fills the value with selection color. */
   .win2k-select:focus-visible {
     --_value: linear-gradient(var(--sys-sel) 0 0);
     outline: 0;
@@ -931,7 +931,7 @@ textarea.win2k-edit {
 
 /* ===== Forced colors ===== */
 
-/* Edges become plain borders, so state needs something else to show. */
+/* Edges collapse to plain borders; state needs another cue. */
 @media (forced-colors: active) {
   .win2k-titlebar {
     border-bottom: 1px solid;
@@ -939,7 +939,7 @@ textarea.win2k-edit {
   .win2k-button.win2k-default {
     border: 3px solid;
   }
-  /* The repeated [class] outweighs every pressed state in the other sheets. */
+  /* Repeated [class] outweighs pressed states in other sheets. */
   [class][class][class*="win2k-"]:is([aria-pressed="true"], .win2k-menubar-item[aria-expanded="true"]) {
     background: Highlight;
     color: HighlightText;
@@ -952,7 +952,7 @@ textarea.win2k-edit {
 
 /* ===== Paper ===== */
 
-/* Edges and glyphs are backgrounds, which browsers leave out when printing. */
+/* Edges and glyphs use backgrounds, which print omits by default. */
 @media print {
   [class*="win2k-"],
   [class*="win2k-"]::before,
@@ -966,7 +966,7 @@ textarea.win2k-edit {
 
 /* ===== Hidden ===== */
 
-/* The display values above would beat the browser's own hiding rules. */
+/* Override explicit `display` values above so `[hidden]` still hides. */
 [class*="win2k-"]:is([hidden], dialog:not([open]), [popover]:not(:popover-open)) {
   display: none;
 }

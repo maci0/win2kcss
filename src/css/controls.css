@@ -20,7 +20,7 @@
   padding: 2px 2px 0;
 }
 
-/* A box with its two upper corners cut by two pixels. */
+/* Box with 2px chamfered upper corners. */
 .win2k-tab {
   min-height: max(18px, var(--win2k-target));
   margin: 0;
@@ -92,7 +92,7 @@
   forced-color-adjust: none;
 }
 
-/* The dotted line is on the current row, or on the box when it has none. */
+/* Dotted focus ring on active row, or box when empty. */
 .win2k-listbox:focus-visible:not([aria-activedescendant]),
 .win2k-listbox-item:focus-visible,
 .win2k-listbox[aria-activedescendant]:focus-visible > [aria-selected="true"] {
@@ -194,8 +194,7 @@
   forced-color-adjust: none;
 }
 
-/* With ticks the thumb points at them. Set --win2k-ticks to the number of
-   steps between the ends. */
+/* Pointed thumb with ticks; set --win2k-ticks to step count. */
 .win2k-trackbar-ticks {
   --_lift: -7px;
   --_thumb:
@@ -323,7 +322,7 @@
 
 /* ===== Balloon ===== */
 
-/* A tooltip with a tail that points up at what it explains. */
+/* Tooltip with upward tail. */
 .win2k-balloon {
   position: relative;
   width: max-content;

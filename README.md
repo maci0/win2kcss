@@ -33,7 +33,7 @@ Windows 2000 UI for the web: CSS components, optional small modules, and origina
 
 ### Plain HTML
 
-Download the [latest release](https://github.com/maci0/win2kcss/releases/latest), copy `dist/` beside your page, and link the bundle:
+Download the [latest release](https://github.com/maci0/win2kcss/releases/latest), place `dist/` beside your page, and link:
 
 ```html
 <!doctype html>
@@ -44,7 +44,7 @@ Download the [latest release](https://github.com/maci0/win2kcss/releases/latest)
 <button type="button" class="win2k-button">OK</button>
 ```
 
-Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` and `global-controls.min.js`) and use `window.win2k`.
+Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` + `global-controls.min.js`) for `window.win2k`.
 
 ### Bundler
 

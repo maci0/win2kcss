@@ -62,7 +62,7 @@ function rectOf(win) {
 /** @param {HTMLElement} win @param {Partial<Rect>} rect */
 function place(win, rect) {
   const { style } = win;
-  // A centered dialog has auto margins and opposite insets, which would fight left and top.
+  // Centered dialogs have auto margins and opposite insets that fight left/top.
   style.margin = "0";
   style.right = "auto";
   style.bottom = "auto";
@@ -225,7 +225,7 @@ export function zoomTitle(from, to) {
   const bar = document.createElement("div");
   bar.className = "win2k-zoom";
   document.body.append(bar);
-  // The sheet's time in seconds, whatever unit it was written in.
+  // Duration in seconds, regardless of CSS unit.
   const duration = Number.parseFloat(getComputedStyle(bar).animationDuration) * 1000;
   if (!duration) return bar.remove();
   const frames = [from, to].map(({ left, top, width }) => ({
@@ -249,7 +249,7 @@ export function toggleMaximize(win, on = !isMaximized(win)) {
   const from = titlebar(win)?.getBoundingClientRect();
   if (on) {
     normal.set(win, win.style.cssText);
-    // The frame hangs over the edges, as it does in Windows.
+    // Frame overhangs edges, matching Windows.
     place(win, { left: -4, top: -4 });
     win.style.width = "calc(100% + 8px)";
     win.style.height = "calc(100% + 8px)";
