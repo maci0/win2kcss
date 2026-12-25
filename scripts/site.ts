@@ -71,7 +71,7 @@ class Styles {
 }
 
 const code = (text: string, language: Language) =>
-  `<div class="code"><pre tabindex="0" role="group" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
+  `<div class="code" data-language="${language}"><pre tabindex="0" role="group" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
 
 const table = (label: string, head: string[], rows: string[][]) =>
   `<div class="win2k-listview" tabindex="0" role="region" aria-label="${label}"><table class="win2k-table">

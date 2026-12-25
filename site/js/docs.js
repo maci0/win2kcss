@@ -5,6 +5,10 @@ import { load, save } from "./settings.js";
 enhance();
 
 for (const pre of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".code > pre"))) {
+  const bar = document.createElement("div");
+  bar.className = "code-bar";
+  const lang = document.createElement("span");
+  lang.textContent = pre.parentElement?.dataset.language?.toUpperCase() ?? "";
   const button = document.createElement("button");
   button.type = "button";
   button.className = "win2k-button";
@@ -24,8 +28,8 @@ for (const pre of /** @type {NodeListOf<HTMLElement>} */ (document.querySelector
       button.textContent = "Copy";
     }, 2000);
   });
-  pre.classList.toggle("scrolls", pre.scrollHeight > pre.clientHeight);
-  pre.after(button);
+  bar.append(lang, button);
+  pre.before(bar);
 }
 
 const root = document.documentElement;
