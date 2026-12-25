@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { example, examples, show } from "./page.ts";
 
 const layout = `<style>
+  html { width: 1520px }
   html::-webkit-scrollbar { display: none }
   body { margin: 8px; width: 1500px; columns: 3; background: var(--sys-face) }
   figure { margin: 0 0 12px; break-inside: avoid }
