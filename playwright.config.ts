@@ -17,6 +17,7 @@ const zoomed = (scale: number) => ({
 
 export default defineConfig({
   testDir: "tests",
+  testMatch: "**/*.spec.ts",
   outputDir: `test-results/${process.env.TEST_PART ?? "all"}`,
   snapshotPathTemplate: "tests/baselines/{projectName}/{arg}{ext}",
   fullyParallel: true,

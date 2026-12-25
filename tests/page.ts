@@ -16,6 +16,7 @@ const types: Record<string, string> = {
 };
 
 export const examples = readdirSync(`${root}site/examples`)
+  .filter((file) => file.endsWith(".html"))
   .map((file) => file.replace(".html", ""))
   .sort();
 export const example = (name: string) => readFileSync(`${root}site/examples/${name}.html`, "utf8");
