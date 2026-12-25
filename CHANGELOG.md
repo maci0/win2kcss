@@ -2,6 +2,14 @@
 
 Notable changes to this project.
 
+## 0.2.0 - 2026-12-25
+
+### Changed
+
+- Extracted shared internal DOM and event helpers (`src/js/dom.js`) across library modules, reducing production code by 108 lines and shrinking `js/index` by 144 B gzip and `css/win2k` by 8 B gzip.
+- Deduplicated build and site script helpers (`scripts/build.ts`, `scripts/native.ts`, `scripts/site.ts`), scrollbar selectors (`src/css/core.css`), site stylesheet rules, and color derivation in `site/js/desktop.js`.
+- Condensed repository documentation and code comments and stripped inline XML comments from shipped SVG icons.
+
 ## 0.1.4 - 2026-12-25
 
 ### Changed
