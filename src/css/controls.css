@@ -199,17 +199,34 @@
 .win2k-trackbar-ticks {
   --_lift: -7px;
   --_thumb:
-    linear-gradient(45deg, #0000 3.9px, var(--sys-hilight) 0 4.6px, var(--sys-face) 0) 0 100% / 5px 6px,
-    linear-gradient(-45deg, #0000 3.9px, var(--sys-dk-shadow) 0 4.6px, var(--sys-shadow) 0 5.3px, var(--sys-face) 0) 100%
-    100% / 6px 6px, var(--_w) 0 0 / 10px 1px, var(--_w) 0 0 / 1px 16px, var(--_d) 100% 0 / 1px 16px, var(--_s) 9px 1px /
-    1px 15px, var(--_f) 0 0 / 11px 16px;
+    linear-gradient(
+      45deg,
+      #0000 calc(3.9px - var(--_aa)),
+      var(--sys-hilight) calc(3.9px + var(--_aa)) calc(4.6px - var(--_aa)),
+      var(--sys-face) calc(4.6px + var(--_aa))
+    )
+    0 100% / 5px 6px,
+    linear-gradient(
+      -45deg,
+      #0000 calc(3.9px - var(--_aa)),
+      var(--sys-dk-shadow) calc(3.9px + var(--_aa)) calc(4.6px - var(--_aa)),
+      var(--sys-shadow) calc(4.6px + var(--_aa)) calc(5.3px - var(--_aa)),
+      var(--sys-face) calc(5.3px + var(--_aa))
+    )
+    100% 100% / 6px 6px, var(--_w) 0 0 / 10px var(--win2k-px), var(--_w) 0 0 / var(--win2k-px) 16px, var(--_d) 100% 0 /
+    var(--win2k-px) 16px, var(--_s) calc(10px - var(--win2k-px)) var(--win2k-px) / var(--win2k-px) 15px, var(--_f) 0 0 /
+    11px 16px;
   height: 32px;
   padding-bottom: 6px;
   background:
-    linear-gradient(var(--sys-text) 0 0) 5px 100% / 1px 4px,
-    linear-gradient(var(--sys-text) 0 0) right 5px bottom 0 / 1px 4px,
-    repeating-linear-gradient(90deg, var(--sys-text) 0 1px, #0000 0 calc((100% - 1px) / var(--win2k-ticks, 10))) 5px
-    calc(100% - 1px) / calc(100% - 10px) 3px;
+    linear-gradient(var(--sys-text) 0 0) 5px 100% / var(--win2k-px) 4px,
+    linear-gradient(var(--sys-text) 0 0) right 5px bottom 0 / var(--win2k-px) 4px,
+    repeating-linear-gradient(
+      90deg,
+      var(--sys-text) 0 var(--win2k-px),
+      #0000 0 calc((100% - var(--win2k-px)) / var(--win2k-ticks, 10))
+    )
+    5px calc(100% - 1px) / calc(100% - 10px) 3px;
   background-repeat: no-repeat;
 }
 
@@ -313,7 +330,7 @@
   max-width: min(300px, 100%);
   margin: 19px 0 0;
   padding: 7px 10px 9px;
-  border: 1px solid var(--sys-frame);
+  border: var(--win2k-px) solid var(--sys-frame);
   border-radius: 5px;
   background: var(--sys-info);
   color: var(--sys-info-text);
@@ -340,7 +357,7 @@
 .win2k-callout {
   margin: 0 0 11px;
   padding: 6px 8px;
-  border: 1px solid var(--sys-frame);
+  border: var(--win2k-px) solid var(--sys-frame);
   background: var(--sys-info);
   color: var(--sys-info-text);
 }

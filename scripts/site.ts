@@ -268,6 +268,7 @@ ${all
   const template = await read("site/topic.html");
   for (const [i, topic] of all.entries()) {
     const values: Record<string, string> = {
+      version,
       title: topic.title,
       description: topic.description,
       url: `${base}docs/${topic.slug}/`,
