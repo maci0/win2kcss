@@ -142,18 +142,16 @@ $("#components-tree").addEventListener("win2k:change", (event) => {
 showSection("Components");
 
 const openTopic = () => list.querySelector('tr[aria-selected="true"]:not([hidden]) a');
-list.addEventListener("win2k:activate", () => {
-  const link = openTopic();
+/** @param {Element | null} link */
+const follow = (link) => {
   if (link instanceof HTMLElement) link.click();
-});
+};
+list.addEventListener("win2k:activate", () => follow(openTopic()));
 list.addEventListener("win2k:change", () => {
   const link = openTopic();
   if (link) status.textContent = `1 object(s) selected: ${link.textContent}`;
 });
-onClick("#components-open", () => {
-  const link = openTopic() ?? list.querySelector("tr:not([hidden]) a");
-  if (link instanceof HTMLElement) link.click();
-});
+onClick("#components-open", () => follow(openTopic() ?? list.querySelector("tr:not([hidden]) a")));
 onClick("#components-folders", () => {
   const wide = $(".explorer").classList.toggle("wide");
   $("#components-folders").setAttribute("aria-pressed", String(!wide));
@@ -182,10 +180,10 @@ function paint() {
     input.value = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
   const lines = Object.entries(colors).map(([name, value]) => `  ${name}: ${value};\n`);
   css.value = lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n";
+  return colors;
 }
 function change() {
-  paint();
-  save({ ...load(), seeds, accessible: contrast.checked, outline: !drag.checked, colors: derive(seeds) });
+  save({ ...load(), seeds, accessible: contrast.checked, outline: !drag.checked, colors: paint() });
 }
 
 scheme.append(...[...Object.keys(schemes), "Custom"].map((name) => new Option(name)));
@@ -332,6 +330,13 @@ onClick("#start-run", run);
 /* ===== Shut Down ===== */
 
 const off = $("#off");
+/** @param {boolean} down */
+function setPowerOff(down) {
+  area.inert = down;
+  $(".win2k-taskbar").inert = down;
+  off.hidden = !down;
+  (down ? off : $("#start")).focus();
+}
 onClick("#start-shutdown", async () => {
   if (!(await openDialog(find("#shutdown", HTMLDialogElement)))) return;
   const what = find("#shutdown-what", HTMLSelectElement).value;
@@ -347,14 +352,6 @@ onClick("#start-shutdown", async () => {
     location.reload();
     return;
   }
-  area.inert = true;
-  $(".win2k-taskbar").inert = true;
-  off.hidden = false;
-  off.focus();
+  setPowerOff(true);
 });
-off.addEventListener("click", () => {
-  off.hidden = true;
-  area.inert = false;
-  $(".win2k-taskbar").inert = false;
-  $("#start").focus();
-});
+off.addEventListener("click", () => setPowerOff(false));
