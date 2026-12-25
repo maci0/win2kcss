@@ -1,21 +1,18 @@
 /*
- * win2kcss tokens: system colors, edges, glyphs and metrics.
- *
- * Defines custom properties only. Nothing on the page changes until a rule
- * uses them, so this file can restyle markup you do not control:
+ * win2kcss tokens: system colors, edges, glyphs, and metrics.
+ * Custom properties only; safe to load for styling third-party markup:
  *
  *   .their-panel {
  *     border: var(--win2k-edge) solid transparent;
  *     background: var(--win2k-raised), var(--sys-face);
  *   }
  *
- * Every selector sits in :where(), so any rule of yours overrides it.
+ * All selectors use :where(), so user rules override them.
  */
 
 :where(:root) {
-  /* GetSysColor values of the "Windows Standard" scheme. Where text has to be
-     read on a color that Windows 2000 made too light for it, the value differs
-     and names the original; .win2k-accurate below restores it. */
+  /* Windows Standard GetSysColor values; unreadable defaults are darkened and
+     annotated with originals (restored by .win2k-accurate). */
   --sys-desktop: #3a6ea5;
   --sys-app-workspace: #707070; /* was #808080, 3.9:1 under white; now 5:1 */
   --sys-face: #d4d0c8;
@@ -28,9 +25,8 @@
   --sys-window: #ffffff;
   --sys-window-text: #000000;
   --sys-frame: #000000;
-  /* A title bar runs from the first color to the last. White is 1.7:1 on the
-     last, so the text stands on the part up to -mid, 9:1, and the rest of the
-     way lies behind the text's end. */
+  /* Title bar gradient: white on --sys-title-grad is 1.7:1, so text stays over
+     the darker segment up to -mid (9:1) before transitioning to the light end. */
   --sys-title: #0a246a;
   --sys-title-mid: #2b4983; /* not a system color */
   --sys-title-grad: #a6caf0;
@@ -50,27 +46,23 @@
   --sys-scrollbar: #d4d0c8;
   --sys-error: #9e0000; /* not a system color: inline validation text */
 
-  /* Tahoma ships with Windows and macOS. The Win2K faces stop at Latin, so the
-     script families are named before the generic fallback. */
+  /* Tahoma ships on Windows/macOS; script fallbacks cover non-Latin glyphs. */
   --win2k-font:
     Tahoma, "Microsoft Sans Serif", "DejaVu Sans Condensed", "Noto Sans", "Liberation Sans", "Noto Sans CJK",
     "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", sans-serif;
   --win2k-font-mono: "Lucida Console", Consolas, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
   --win2k-font-size: 11px; /* 8pt at 96 DPI */
 
-  /* Smallest height of anything clickable. 0px keeps the period's heights: 23px
-     buttons, 21px fields, 17px menu rows, 13px list rows. */
+  /* Min clickable height; 0px keeps period heights (23px buttons, 21px fields, 17px menus, 13px rows). */
   --win2k-target: 0px;
 
-  /* One line of a bevel. The queries below make it one device pixel at
-     fractional scales, where 1px would blur across two. */
+  /* One bevel line; media queries snap it to 1 device pixel at fractional zoom. */
   --win2k-px: 1px;
 
-  /* How long a title bar flies when a window is minimized or maximized. */
+  /* Title-bar zoom duration on minimize/maximize. */
   --win2k-zoom: 0.2s;
 
-  /* Arrow heads, 7x4 or 4x7 pixels. One hard-stop conic gradient each, so they
-     take the color of the text and need no image. */
+  /* 7x4 / 4x7 arrow heads via hard-stop conic gradients (inherit currentColor). */
   --win2k-arrow-up: conic-gradient(from 135deg at 50% 0, currentColor 90deg, #0000 0);
   --win2k-arrow-down: conic-gradient(from -45deg at 50% 100%, currentColor 90deg, #0000 0);
   --win2k-arrow-left: conic-gradient(from 45deg at 0 50%, currentColor 90deg, #0000 0);
@@ -101,21 +93,27 @@
   }
 }
 
+/* Smooth vector checkmark on HiDPI displays; 1x keeps the pixel-exact path. */
+@media (resolution > 1dppx) {
+  :where(:root) {
+    --win2k-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' viewBox='0 0 7 7'%3E%3Cpath d='M0 2.5 2.4 4.9 7 .3v2.3L2.4 7 0 4.7z'/%3E%3C/svg%3E");
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(:root) {
     --win2k-zoom: 0s;
   }
 }
 
-/* A finger needs more than a mouse. For the 44px of WCAG 2.5.5, set 44px. */
+/* Touch targets; set 44px for WCAG 2.5.5. */
 @media (pointer: coarse) {
   :where(:root) {
     --win2k-target: 36px;
   }
 }
 
-/* 4.5:1 for disabled text and the whole title bar, and 24px targets for every
-   pointer (WCAG 2.5.8): on request, or when the reader asks for contrast. */
+/* 4.5:1 disabled text/title bars and 24px targets (WCAG 2.5.8) via opt-in or prefers-contrast. */
 :where(.win2k-accessible) {
   --sys-gray-text: #595959;
   --sys-title-mid: #2f5d8a;
@@ -137,7 +135,7 @@
   }
 }
 
-/* The 1999 values, contrast failures and small targets included. */
+/* Exact 1999 values, including low contrast and small targets. */
 :where(.win2k-accurate) {
   --sys-app-workspace: #808080;
   --sys-gray-text: #808080;
@@ -148,8 +146,7 @@
   --win2k-target: 0px;
 }
 
-/* The reader's own palette. Parts drawn with gradients keep their colors in
-   this mode (forced-color-adjust: none), so those must be the right ones. */
+/* System palette for forced-colors (gradient parts use forced-color-adjust: none). */
 @media (forced-colors: active) {
   :where(:root, .win2k-accurate) {
     --sys-face: ButtonFace;
@@ -168,16 +165,11 @@
 }
 
 /*
- * Edges: `background` layers for a box whose border is
- * `var(--win2k-edge) solid transparent` (thin ones: var(--win2k-px)).
- *
- * Each is what DrawEdge draws: four 1px lines outside, four inside, and the
- * bottom and right lines own the corners. Painted under the border, they stay
- * clear of scrollbars and content. Forced colors drops them and shows the
- * transparent border as a real one.
- *
- * var() resolves where a property is declared. To recolor a subtree, put the
- * class win2k on the element that sets the --sys-* overrides.
+ * DrawEdge background layers for `border: var(--win2k-edge) solid transparent`
+ * (thin edges use var(--win2k-px)): four outer + four inner 1px lines, bottom/right
+ * own corners, painted under the border (clear of content/scrollbars; forced-colors
+ * falls back to the border). To recolor a subtree, put `.win2k` on the element
+ * declaring --sys-* overrides so var() resolves there.
  */
 :where(:root, .win2k, [data-theme="win2k"]) {
   --win2k-edge: calc(2 * var(--win2k-px));
