@@ -109,6 +109,7 @@ test("context menu opens at the pointer and at the focused element", async ({ pa
         "-",
         { label: "R&&D", disabled: true },
         { label: "&View", items: [{ label: "&Icons", checked: true }] },
+        { label: "&Home page", href: "#home", icon: "/icons/home.svg", default: true },
       ]),
     );
   });
@@ -122,6 +123,18 @@ test("context menu opens at the pointer and at the focused element", async ({ pa
   await page.keyboard.press("o");
   await expect(page.locator("#target")).toHaveText("Target opened");
   await expect(open).toBeHidden();
+  await page.locator("#target").click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Home page" }).click();
+  await expect(page).toHaveURL(/#home$/);
+  // Near the bottom edge the menu opens upward from the pointer.
+  await page.evaluate(() => {
+    (document.querySelector("#target") as HTMLElement).style.cssText = "position: fixed; bottom: 0";
+  });
+  const target = await page.locator("#target").boundingBox();
+  const y = (target?.y ?? 0) + 5;
+  await page.mouse.click((target?.x ?? 0) + 5, y, { button: "right" });
+  const menu = await page.getByRole("menu").first().boundingBox();
+  expect((menu?.y ?? 0) + (menu?.height ?? 0)).toBeCloseTo(y, 0);
 });
 
 test("list box: keys, typing, selection and activation", async ({ page }) => {
@@ -297,6 +310,60 @@ test.describe("desktop", () => {
     expect((await pad.boundingBox())?.width).toBe((area?.width ?? 0) + 8);
     await title.dblclick();
     expect(await pad.boundingBox()).toMatchObject({ width: 112, height: 27 });
+  });
+
+  test("an outline drag moves a frame, and the window on release; Escape undoes either kind", async ({ page }) => {
+    await show(page, second, { ...options, auto: false });
+    await page.evaluate(async () => {
+      const { draggable, moveWithKeys, resizable } = await import(`${location.origin}/js/window.js`);
+      const win = document.querySelector("#second") as HTMLElement;
+      win.style.position = "absolute";
+      const outline = () => document.title === "outline";
+      draggable(win, { outline });
+      resizable(win, { outline });
+      document.addEventListener("win2k:move", () => document.body.append("moved "));
+      document.addEventListener("keyup", (e) => e.key === "F7" && moveWithKeys(win, "move", { outline }));
+    });
+    const win = page.locator("#second");
+    const frame = page.locator(".win2k-drag-frame");
+    const start = await win.boundingBox();
+    if (!start) throw new Error("no window");
+    const grab = async () => {
+      const box = await win.boundingBox();
+      await page.mouse.move((box?.x ?? 0) + 60, (box?.y ?? 0) + 10);
+      await page.mouse.down();
+      await page.mouse.move((box?.x ?? 0) + 90, (box?.y ?? 0) + 50, { steps: 3 });
+    };
+    const moved = { ...start, x: start.x + 30, y: start.y + 40 };
+    await grab();
+    await expect.poll(() => win.boundingBox()).toEqual(moved);
+    await page.keyboard.press("Escape");
+    expect(await win.boundingBox()).toEqual(start);
+    await page.mouse.up();
+
+    await page.evaluate(() => {
+      document.title = "outline";
+    });
+    await grab();
+    await expect.poll(() => frame.boundingBox()).toEqual(moved);
+    expect(await win.boundingBox()).toEqual(start);
+    await page.keyboard.press("Escape");
+    await expect(frame).toHaveCount(0);
+    expect(await win.boundingBox()).toEqual(start);
+    await page.mouse.up();
+    await expect(page.locator("body")).not.toContainText("moved");
+    await grab();
+    await page.mouse.up();
+    await expect(frame).toHaveCount(0);
+    expect(await win.boundingBox()).toEqual(moved);
+    await expect(page.locator("body")).toContainText("moved");
+
+    await page.keyboard.press("F7");
+    await page.keyboard.press("ArrowLeft");
+    expect(await frame.boundingBox()).toMatchObject({ x: start.x + 20 });
+    await page.keyboard.press("Escape");
+    await expect(frame).toHaveCount(0);
+    expect(await win.boundingBox()).toEqual(moved);
   });
 
   test("the system menu moves and sizes without a pointer", async ({ page }) => {

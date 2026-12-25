@@ -25,6 +25,10 @@
  * @property {string} label `&` marks the access key, `&&` is an ampersand, and text after a tab is the shortcut.
  * @property {() => void} [action] Runs when the item is chosen.
  * @property {boolean} [checked] Present on items with a check mark.
+ * @property {boolean} [radio] The mark is a dot, and the items around it lose theirs.
+ * @property {string} [icon] URL of a 16 pixel image.
+ * @property {string} [href] Makes the item a link.
+ * @property {boolean} [default] Bold: what a double click would do.
  * @property {boolean} [disabled]
  * @property {MenuList} [items] A submenu.
  */
@@ -430,6 +434,8 @@ export function contextMenu(targets, menu, { signal } = {}) {
         menu.style.left = `${x}px`;
         menu.style.top = `${y}px`;
         menu.hidden = false;
+        // Without room below the pointer, it opens above.
+        if (y + menu.offsetHeight > window.innerHeight) menu.style.top = `${Math.max(0, y - menu.offsetHeight)}px`;
         fit(menu);
         itemsOf(menu)[0]?.focus({ preventScroll: true });
       },
@@ -483,12 +489,21 @@ export function createMenu(entries) {
       continue;
     }
     row.setAttribute("role", "none");
-    const item = document.createElement("button");
-    item.type = "button";
+    const item = document.createElement(entry.href ? "a" : "button");
+    if (item instanceof HTMLAnchorElement) item.href = entry.href ?? "";
+    else item.type = "button";
     item.className = "win2k-menu-item";
-    item.setAttribute("role", entry.checked === undefined ? "menuitem" : "menuitemcheckbox");
+    item.classList.toggle("win2k-default", entry.default === true);
+    const mark = entry.radio ? "menuitemradio" : "menuitemcheckbox";
+    item.setAttribute("role", entry.checked === undefined ? "menuitem" : mark);
     if (entry.checked !== undefined) item.setAttribute("aria-checked", String(entry.checked));
     if (entry.disabled) item.setAttribute("aria-disabled", "true");
+    if (entry.icon) {
+      const image = document.createElement("img");
+      image.src = entry.icon;
+      image.alt = "";
+      item.append(image);
+    }
     item.append(menuLabel(entry.label));
     row.append(item);
     if (entry.items) {

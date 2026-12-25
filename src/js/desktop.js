@@ -9,6 +9,7 @@ import { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize 
  * @typedef {object} DesktopOptions
  * @property {AbortSignal} [signal] Removes every listener, taskbar button and system menu.
  * @property {HTMLElement | null} [tasks] A `.win2k-tasks` box that gets one button per window.
+ * @property {boolean | (() => boolean)} [outline] Drag a dotted frame instead of the window.
  */
 
 /** @param {HTMLElement} win @param {string} selector */
@@ -26,7 +27,7 @@ const emit = (win, name) => win.dispatchEvent(new CustomEvent(`win2k:${name}`, {
  * button, `data-title` a shorter text for it.
  * @param {HTMLElement} root @param {DesktopOptions} [options]
  */
-export function desktop(root, { signal, tasks } = {}) {
+export function desktop(root, { signal, tasks, outline } = {}) {
   /** Bottom to top. @type {HTMLElement[]} */
   const stack = [];
   /** @type {Map<HTMLElement, HTMLButtonElement>} */
@@ -95,8 +96,8 @@ export function desktop(root, { signal, tasks } = {}) {
     const sizes = inTitle(win, ":is(.win2k-maximize, .win2k-restore)") !== null;
     const menu = createMenu([
       { label: "&Restore", action: () => toggleMaximize(win, false) },
-      { label: "&Move", action: () => void moveWithKeys(win, "move") },
-      { label: "&Size", action: () => void moveWithKeys(win, "size") },
+      { label: "&Move", action: () => void moveWithKeys(win, "move", { outline }) },
+      { label: "&Size", action: () => void moveWithKeys(win, "size", { outline }) },
       { label: "Mi&nimize", action: () => minimize(win) },
       { label: "Ma&ximize", action: () => toggleMaximize(win, true) },
       "-",
@@ -147,8 +148,8 @@ export function desktop(root, { signal, tasks } = {}) {
     stack.push(win);
     win.tabIndex = -1;
     if (!win.hasAttribute("role")) win.setAttribute("role", "region");
-    draggable(win, { signal });
-    if (inTitle(win, ".win2k-maximize")) resizable(win, { signal });
+    draggable(win, { signal, outline });
+    if (inTitle(win, ".win2k-maximize")) resizable(win, { signal, outline });
     win.addEventListener("pointerdown", () => raise(win), { signal, capture: true });
     win.addEventListener("focusin", () => raise(win), { signal });
     win.addEventListener(

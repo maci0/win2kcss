@@ -294,6 +294,10 @@
 .win2k-drag-frame {
   position: absolute;
   z-index: 2147483000;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: repeating-conic-gradient(#fff 0 25%, #0000 0 50%) 0 0 / 2px 2px;
   clip-path: polygon(
     evenodd,
@@ -445,6 +449,10 @@
   width: 9px;
   height: 9px;
   content: "";
+}
+
+.win2k-menu-item.win2k-default {
+  font-weight: 700;
 }
 
 .win2k-menu-item > img {
