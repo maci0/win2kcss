@@ -1,4 +1,5 @@
 /** A balloon that points at something, such as an icon beside the clock. */
+import { el, emit } from "./dom.js";
 
 /**
  * Shows a non-focusing `.win2k-balloon` anchored over `anchor` (needs `extras.css`).
@@ -11,32 +12,19 @@
  */
 export function balloon(anchor, { title, text, timeout = 10_000, signal }) {
   const gone = new AbortController();
-  const el = document.createElement("div");
-  const words = document.createElement("div");
-  const close = document.createElement("button");
-  el.className = "win2k-balloon win2k-balloon-over";
-  el.popover = "manual";
-  words.setAttribute("role", "status");
-  close.type = "button";
-  close.className = "win2k-balloon-close";
-  close.setAttribute("aria-label", "Close");
-  el.append(words, close);
-  document.body.append(el);
-  el.showPopover();
-  if (title) {
-    const heading = document.createElement("b");
-    heading.textContent = title;
-    words.append(heading, document.createElement("br"));
-  }
-  words.append(text);
+  const close = el("button", { type: "button", class: "win2k-balloon-close", "aria-label": "Close" });
+  const words = el("div", { role: "status" }, title && el("b", { text: title }), title && el("br"), text);
+  const box = el("div", { class: "win2k-balloon win2k-balloon-over", popover: "manual" }, words, close);
+  document.body.append(box);
+  box.showPopover();
 
   const place = () => {
     const at = anchor.getBoundingClientRect();
     const middle = at.left + at.width / 2;
-    const left = Math.max(4, Math.min(middle - el.offsetWidth + 24, innerWidth - el.offsetWidth - 4));
-    el.style.left = `${Math.round(left)}px`;
-    el.style.bottom = `${Math.round(innerHeight - at.top + 14)}px`;
-    el.style.setProperty("--_tail", `${Math.round(middle - left)}px`);
+    const left = Math.max(4, Math.min(middle - box.offsetWidth + 24, innerWidth - box.offsetWidth - 4));
+    box.style.left = `${Math.round(left)}px`;
+    box.style.bottom = `${Math.round(innerHeight - at.top + 14)}px`;
+    box.style.setProperty("--_tail", `${Math.round(middle - left)}px`);
   };
   place();
 
@@ -45,18 +33,18 @@ export function balloon(anchor, { title, text, timeout = 10_000, signal }) {
     if (gone.signal.aborted) return;
     gone.abort();
     clearTimeout(timer);
-    el.remove();
-    anchor.dispatchEvent(new CustomEvent("win2k:close", { bubbles: true }));
+    box.remove();
+    emit(anchor, "close");
   };
   const wait = () => {
     clearTimeout(timer);
     if (timeout) timer = window.setTimeout(hide, timeout);
   };
   wait();
-  el.addEventListener("pointerenter", () => clearTimeout(timer));
-  el.addEventListener("pointerleave", wait);
-  el.addEventListener("click", (event) => {
-    if (event.target !== close) anchor.dispatchEvent(new CustomEvent("win2k:activate", { bubbles: true }));
+  box.addEventListener("pointerenter", () => clearTimeout(timer));
+  box.addEventListener("pointerleave", wait);
+  box.addEventListener("click", (event) => {
+    if (event.target !== close) emit(anchor, "activate");
     hide();
   });
   window.addEventListener("resize", place, { signal: gone.signal });

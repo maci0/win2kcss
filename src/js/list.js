@@ -3,6 +3,8 @@
  * desktop icons.
  */
 
+import { closest, emit } from "./dom.js";
+
 /** @typedef {{ signal?: AbortSignal }} Options Aborting `signal` removes every listener the call added. */
 
 let ids = 0;
@@ -81,11 +83,10 @@ export function listbox(box, { signal } = {}) {
     }
     const after = selected();
     if (after.length !== before.length || after.some((other, i) => other !== before[i])) {
-      box.dispatchEvent(new CustomEvent("win2k:change", { bubbles: true, detail: { items: after } }));
+      emit(box, "change", { items: after });
     }
   };
-  const activate = (/** @type {HTMLElement | undefined} */ item) =>
-    item?.dispatchEvent(new CustomEvent("win2k:activate", { bubbles: true }));
+  const activate = (/** @type {HTMLElement | undefined} */ item) => item && emit(item, "activate");
 
   /** @param {Event} event */
   const hit = (event) => {
@@ -153,10 +154,8 @@ export function icons(root, { signal } = {}) {
   const all = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll(".win2k-icon")]);
   const find = typeahead();
   /** @param {Event} event */
-  const hit = (event) =>
-    /** @type {HTMLElement | null} */ (event.target instanceof Element ? event.target.closest(".win2k-icon") : null);
-  const activate = (/** @type {Element | null} */ icon) =>
-    icon?.dispatchEvent(new CustomEvent("win2k:activate", { bubbles: true }));
+  const hit = (event) => /** @type {HTMLElement | null} */ (closest(event, ".win2k-icon"));
+  const activate = (/** @type {Element | null} */ icon) => icon && emit(icon, "activate");
 
   /** @param {HTMLElement | null | undefined} icon */
   const go = (icon) => {

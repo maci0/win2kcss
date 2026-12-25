@@ -32,6 +32,8 @@
  */
 /** @typedef {(MenuEntry | "-")[]} MenuList `"-"` is a separator. */
 
+import { closest, el, emit } from "./dom.js";
+
 /** MenuShowDelay: how long a pointer rests before a submenu opens. */
 const DELAY = 400;
 
@@ -140,7 +142,7 @@ function behave(root, { signal, button, open, close, onEdge }) {
   root.addEventListener(
     "keydown",
     (event) => {
-      const item = event.target instanceof Element ? event.target.closest(".win2k-menu-item") : null;
+      const item = closest(event, ".win2k-menu-item");
       const menu = item?.closest(".win2k-menu");
       if (!(item instanceof HTMLElement) || !menu || event.ctrlKey || event.metaKey) return;
       const items = itemsOf(menu);
@@ -184,7 +186,7 @@ function behave(root, { signal, button, open, close, onEdge }) {
   root.addEventListener(
     "click",
     (event) => {
-      const item = event.target instanceof Element ? event.target.closest(".win2k-menu-item") : null;
+      const item = closest(event, ".win2k-menu-item");
       if (!(item instanceof HTMLElement)) return;
       if (isDisabled(item)) {
         event.preventDefault();
@@ -201,8 +203,8 @@ function behave(root, { signal, button, open, close, onEdge }) {
   root.addEventListener(
     "click",
     (event) => {
-      const item = event.target instanceof Element ? event.target.closest(".win2k-menu-item") : null;
-      if (item && !item.matches(TRIGGER)) item.dispatchEvent(new CustomEvent("win2k:select", { bubbles: true }));
+      const item = closest(event, ".win2k-menu-item");
+      if (item && !item.matches(TRIGGER)) emit(item, "select");
     },
     { signal },
   );
@@ -210,7 +212,7 @@ function behave(root, { signal, button, open, close, onEdge }) {
   root.addEventListener(
     "pointerover",
     (event) => {
-      const item = event.target instanceof Element ? event.target.closest(".win2k-menu-item") : null;
+      const item = closest(event, ".win2k-menu-item");
       if (!(item instanceof HTMLElement) || event.pointerType === "touch" || item === document.activeElement) return;
       item.focus({ preventScroll: true });
       const menu = item.closest(".win2k-menu");
@@ -302,7 +304,7 @@ export function menubar(bar, { signal } = {}) {
   bar.addEventListener(
     "pointerdown",
     (event) => {
-      const title = event.target instanceof Element ? event.target.closest(".win2k-menubar-item") : null;
+      const title = closest(event, ".win2k-menubar-item");
       if (!(title instanceof HTMLElement) || event.button !== 0) return;
       event.preventDefault(); // go() moves focus, once.
       if (isOpen(title)) close("back");
@@ -313,7 +315,7 @@ export function menubar(bar, { signal } = {}) {
   bar.addEventListener(
     "pointerover",
     (event) => {
-      const title = event.target instanceof Element ? event.target.closest(".win2k-menubar-item") : null;
+      const title = closest(event, ".win2k-menubar-item");
       if (title instanceof HTMLElement && open() && !isOpen(title)) go(title, true, "none");
     },
     { signal },
@@ -322,7 +324,7 @@ export function menubar(bar, { signal } = {}) {
     "click",
     (event) => {
       // Non-pointer clicks come from Enter, Space, or assistive tech.
-      const title = event.target instanceof Element ? event.target.closest(".win2k-menubar-item") : null;
+      const title = closest(event, ".win2k-menubar-item");
       if (title instanceof HTMLElement && event.detail === 0 && title.matches(TRIGGER)) go(title, true);
     },
     { signal },
@@ -330,7 +332,7 @@ export function menubar(bar, { signal } = {}) {
   bar.addEventListener(
     "keydown",
     (event) => {
-      const title = event.target instanceof Element ? event.target.closest(".win2k-menubar-item") : null;
+      const title = closest(event, ".win2k-menubar-item");
       if (!(title instanceof HTMLElement) || event.ctrlKey || event.metaKey) return;
       const { key } = event;
       if (key === "ArrowRight") go(beside(title, 1), open());
@@ -450,67 +452,44 @@ export function contextMenu(targets, menu, { signal } = {}) {
 export function menuLabel(label) {
   const [text = "", shortcut] = label.split("\t");
   const out = document.createDocumentFragment();
-  const caption = document.createElement("span");
   const [, before = "", key, after = ""] = /^((?:[^&]|&&)*)&([^&])(.*)$/su.exec(text) ?? [undefined, text];
   const plain = (/** @type {string} */ part) => part.replaceAll("&&", "&");
-  caption.append(plain(before));
-  if (key) {
-    const mark = document.createElement("u");
-    mark.textContent = key;
-    caption.append(mark, plain(after));
-  }
-  out.append(caption);
-  if (shortcut) {
-    const keys = document.createElement("span");
-    keys.className = "win2k-menu-shortcut";
-    keys.textContent = shortcut;
-    out.append(keys);
-  }
+  out.append(el("span", {}, plain(before), key ? el("u", { text: key }) : false, key ? plain(after) : false));
+  if (shortcut) out.append(el("span", { class: "win2k-menu-shortcut", text: shortcut }));
   return out;
 }
 
 /**
  * Builds a `.win2k-menu` from data.
  * @param {MenuList} entries
+ * @returns {HTMLUListElement}
  */
 export function createMenu(entries) {
-  const menu = document.createElement("ul");
-  menu.className = "win2k-menu";
-  menu.setAttribute("role", "menu");
-  for (const entry of entries) {
-    const row = document.createElement("li");
-    menu.append(row);
-    if (entry === "-") {
-      row.className = "win2k-separator";
-      row.setAttribute("role", "separator");
-      continue;
-    }
-    row.setAttribute("role", "none");
-    const item = document.createElement(entry.href ? "a" : "button");
-    if (item instanceof HTMLAnchorElement) item.href = entry.href ?? "";
-    else item.type = "button";
-    item.className = "win2k-menu-item";
-    item.classList.toggle("win2k-default", entry.default === true);
-    const mark = entry.radio ? "menuitemradio" : "menuitemcheckbox";
-    item.setAttribute("role", entry.checked === undefined ? "menuitem" : mark);
-    if (entry.checked !== undefined) item.setAttribute("aria-checked", String(entry.checked));
-    if (entry.disabled) item.setAttribute("aria-disabled", "true");
-    if (entry.icon) {
-      const image = document.createElement("img");
-      image.src = entry.icon;
-      image.alt = "";
-      item.append(image);
-    }
-    item.append(menuLabel(entry.label));
-    row.append(item);
-    if (entry.items) {
-      item.setAttribute("aria-haspopup", "menu");
-      item.setAttribute("aria-expanded", "false");
-      const sub = createMenu(entry.items);
-      sub.setAttribute("aria-label", item.textContent ?? "");
-      row.append(sub);
-    }
-    if (entry.action) item.addEventListener("win2k:select", entry.action);
-  }
-  return menu;
+  return el(
+    "ul",
+    { class: "win2k-menu", role: "menu" },
+    ...entries.map((entry) => {
+      if (entry === "-") return el("li", { class: "win2k-separator", role: "separator" });
+      const role = entry.checked === undefined ? "menuitem" : entry.radio ? "menuitemradio" : "menuitemcheckbox";
+      const item = el(
+        entry.href ? "a" : "button",
+        {
+          href: entry.href,
+          type: entry.href ? undefined : "button",
+          class: entry.default ? "win2k-menu-item win2k-default" : "win2k-menu-item",
+          role,
+          "aria-checked": entry.checked === undefined ? undefined : String(entry.checked),
+          "aria-disabled": entry.disabled ? "true" : undefined,
+          "aria-haspopup": entry.items ? "menu" : undefined,
+          "aria-expanded": entry.items ? "false" : undefined,
+        },
+        entry.icon ? el("img", { src: entry.icon, alt: "" }) : false,
+        menuLabel(entry.label),
+      );
+      if (entry.action) item.addEventListener("win2k:select", entry.action);
+      const sub = entry.items ? createMenu(entry.items) : false;
+      if (sub) sub.setAttribute("aria-label", item.textContent ?? "");
+      return el("li", { role: "none" }, item, sub);
+    }),
+  );
 }

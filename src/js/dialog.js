@@ -1,4 +1,5 @@
 /** Modal dialogs on the native `<dialog>`, and message boxes. */
+import { closest, el } from "./dom.js";
 import { draggable } from "./window.js";
 
 /** Found next to this module: `js/` and `icons/` are siblings in the package. */
@@ -20,8 +21,8 @@ function prepare(dialog) {
   ready.add(dialog);
   draggable(dialog);
   dialog.addEventListener("click", (event) => {
-    const button = event.target instanceof Element ? event.target.closest("button") : null;
-    if (button?.closest("dialog") !== dialog) return;
+    const button = closest(event, "button");
+    if (!(button instanceof HTMLButtonElement) || button.closest("dialog") !== dialog) return;
     if (button.matches(".win2k-titlebar .win2k-close")) dialog.close("");
     // A button in a form is the form's business.
     else if (button.matches(".win2k-buttons > .win2k-button[value]") && !button.form) dialog.close(button.value);
@@ -76,53 +77,47 @@ export async function messageBox(options) {
     icon,
     buttons = ["OK"],
   } = typeof options === "string" ? { text: options } : options;
-  const dialog = document.createElement("dialog");
-  dialog.className = "win2k-window win2k-dialog win2k-msgbox";
-  dialog.setAttribute("role", "alertdialog");
-
-  const bar = document.createElement("div");
-  bar.className = "win2k-titlebar";
-  const caption = document.createElement("span");
-  caption.className = "win2k-titlebar-text";
-  caption.id = `win2k-msgbox-title-${++ids}`;
-  caption.textContent = title;
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "win2k-titlebar-btn win2k-close";
-  close.setAttribute("aria-label", "Close");
-  close.tabIndex = -1;
-  bar.append(caption, close);
-
-  const content = document.createElement("div");
-  content.className = "win2k-content";
-  const message = document.createElement("div");
-  message.className = "win2k-msgbox-text";
-  const words = document.createElement("span");
-  words.id = `win2k-msgbox-text-${ids}`;
-  words.textContent = text;
-  if (icon) {
-    const image = document.createElement("img");
-    image.src = Object.hasOwn(ICONS, icon) ? ICONS[/** @type {keyof typeof ICONS} */ (icon)] : icon;
-    image.alt = "";
-    message.append(image);
-  }
-  message.append(words);
-  const row = document.createElement("div");
-  row.className = "win2k-buttons";
-  buttons.forEach((label, i) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "win2k-button";
-    button.classList.toggle("win2k-default", i === 0);
-    button.autofocus = i === 0;
-    button.value = label;
-    button.textContent = label;
-    row.append(button);
-  });
-  content.append(message, row);
-  dialog.append(bar, content);
-  dialog.setAttribute("aria-labelledby", caption.id);
-  dialog.setAttribute("aria-describedby", words.id);
+  const titleId = `win2k-msgbox-title-${++ids}`;
+  const textId = `win2k-msgbox-text-${ids}`;
+  const src = icon && (Object.hasOwn(ICONS, icon) ? ICONS[/** @type {keyof typeof ICONS} */ (icon)] : icon);
+  const dialog = el(
+    "dialog",
+    {
+      class: "win2k-window win2k-dialog win2k-msgbox",
+      role: "alertdialog",
+      "aria-labelledby": titleId,
+      "aria-describedby": textId,
+    },
+    el(
+      "div",
+      { class: "win2k-titlebar" },
+      el("span", { class: "win2k-titlebar-text", id: titleId, text: title }),
+      el("button", { type: "button", class: "win2k-titlebar-btn win2k-close", "aria-label": "Close", tabIndex: -1 }),
+    ),
+    el(
+      "div",
+      { class: "win2k-content" },
+      el(
+        "div",
+        { class: "win2k-msgbox-text" },
+        src ? el("img", { src, alt: "" }) : false,
+        el("span", { id: textId, text }),
+      ),
+      el(
+        "div",
+        { class: "win2k-buttons" },
+        ...buttons.map((label, i) =>
+          el("button", {
+            type: "button",
+            class: i === 0 ? "win2k-button win2k-default" : "win2k-button",
+            autofocus: i === 0,
+            value: label,
+            text: label,
+          }),
+        ),
+      ),
+    ),
+  );
   document.body.append(dialog);
   try {
     return await openDialog(dialog);

@@ -4,6 +4,7 @@
  * Writes `left`/`top`/`width`/`height` via CSSOM (safe under `style-src 'self'`).
  * Windows move within their offset parent, or the viewport when fixed or modal.
  */
+import { closest, el, emit } from "./dom.js";
 import { track } from "./drag.js";
 
 /** @typedef {{ left: number, top: number, width: number, height: number }} Rect */
@@ -79,10 +80,6 @@ function reachable(win, left, top) {
   };
 }
 
-/** @param {HTMLElement} win @param {string} name @param {unknown} [detail] */
-const emit = (win, name, detail) =>
-  win.dispatchEvent(new CustomEvent(`win2k:${name}`, { bubbles: true, cancelable: true, detail }));
-
 /**
  * Brings a window back inside its area, for when the area shrank.
  * @param {HTMLElement} win
@@ -95,8 +92,7 @@ export function clamp(win) {
 
 /** The dotted frame of an outline drag, over everything the window is over. @param {HTMLElement} win */
 function frameOf(win) {
-  const frame = document.createElement("div");
-  frame.className = "win2k-drag-frame";
+  const frame = el("div", { class: "win2k-drag-frame" });
   frame.style.position = getComputedStyle(win).position;
   if (win.matches(":modal")) {
     frame.popover = "manual";
@@ -137,7 +133,7 @@ function change(win, name, outline) {
       if (!keep) win.style.cssText = before;
       else {
         place(win, rect);
-        emit(win, name);
+        emit(win, name, undefined, true);
       }
     },
   };
@@ -172,8 +168,7 @@ export function draggable(win, { signal, outline } = {}) {
 }
 
 /** @param {Event} event */
-const onButton = (event) =>
-  event.target instanceof Element && event.target.closest("button, input, select, a") !== null;
+const onButton = (event) => closest(event, "button, input, select, a") !== null;
 
 /**
  * Adds the eight sizing handles. Escape puts the size back. Fires
@@ -182,9 +177,7 @@ const onButton = (event) =>
  */
 export function resizable(win, { signal, outline } = {}) {
   const handles = EDGES.map((edge) => {
-    const handle = document.createElement("div");
-    handle.className = "win2k-resize";
-    handle.dataset.edge = edge;
+    const handle = el("div", { class: "win2k-resize", "data-edge": edge });
     handle.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || isMaximized(win)) return;
       const { start, show, end } = change(win, "resize", outline);
@@ -222,8 +215,7 @@ function sized(start, edge, dx, dy) {
  */
 export function zoomTitle(from, to) {
   if (!from?.width || !to?.width) return;
-  const bar = document.createElement("div");
-  bar.className = "win2k-zoom";
+  const bar = el("div", { class: "win2k-zoom" });
   document.body.append(bar);
   // Duration in seconds, regardless of CSS unit.
   const duration = Number.parseFloat(getComputedStyle(bar).animationDuration) * 1000;
@@ -265,7 +257,7 @@ export function toggleMaximize(win, on = !isMaximized(win)) {
     button.setAttribute("aria-label", on ? "Restore" : "Maximize");
   }
   zoomTitle(from, titlebar(win)?.getBoundingClientRect());
-  emit(win, "resize");
+  emit(win, "resize", undefined, true);
 }
 
 /**
