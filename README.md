@@ -1,21 +1,21 @@
 # win2kcss
 
-Windows 2000 user interface for the web: CSS components, optional small modules, original icons and a Zig package. No dependencies, no build step.
+Windows 2000 UI for the web: CSS components, optional small modules, original icons, and a Zig package. Zero dependencies, no build step.
 
 [Demo and documentation](https://maci0.github.io/win2kcss/)
 
-## What is in it
+## Contents
 
-- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, a generated `native.css` for plain elements without classes, and the combined bundle `win2k.css` (~10 KB gzip).
-- **Optional modules**: plain ES modules with type declarations for window dragging and sizing, desktop management, menus, dialogs, tabs, trees, list boxes, virtualized list views, desktop icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher and volume control. Also bundled as classic scripts (`global.min.js`, or split into `global-shell.min.js` and `global-controls.min.js`, under 8 KB gzip each).
-- **Icons**: 44 SVG icons drawn on a 32 px grid for this project.
-- **Modes**: period colors and heights by default; `.win2k-accessible` for 4.5:1 contrast and 24 px / 44 px targets; `.win2k-accurate` for exact 1999 values. Honors `prefers-contrast`, `forced-colors`, `prefers-reduced-motion` and coarse pointers. Works under `default-src 'self'; img-src 'self' data:` with no `unsafe-inline`.
+- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css` (~10 KB gzip).
+- **Optional modules**: zero-dependency ES modules (with `.d.ts`) for windows, desktop, menus, dialogs, tabs, trees, list boxes, virtualized list views, icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher, and volume control. Classic scripts share `window.win2k`: `global.min.js`, or `global-shell.min.js` + `global-controls.min.js` (<8 KB gzip each).
+- **Icons**: 44 original 32x32 SVG icons.
+- **Modes**: period colors/heights by default; `.win2k-accessible` (4.5:1 contrast, 24/44 px targets); `.win2k-accurate` (1999 values). Honors `prefers-contrast`, `forced-colors`, `prefers-reduced-motion`, coarse pointers, and CSP `default-src 'self'; img-src 'self' data:` (no `unsafe-inline`).
 
 ## Install
 
 ### Plain HTML
 
-Download the [latest release](https://github.com/maci0/win2kcss/releases/latest), copy `dist/` next to your page, and link the bundle:
+Download the [latest release](https://github.com/maci0/win2kcss/releases/latest), copy `dist/` beside your page, and link the bundle:
 
 ```html
 <!doctype html>
@@ -26,12 +26,12 @@ Download the [latest release](https://github.com/maci0/win2kcss/releases/latest)
 <button type="button" class="win2k-button">OK</button>
 ```
 
-For pages without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` and `global-controls.min.js`) and use `window.win2k`.
+Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` and `global-controls.min.js`) and use `window.win2k`.
 
 ### Bundler
 
 ```sh
-bun add https://github.com/maci0/win2kcss/releases/download/v0.1.0/win2kcss-0.1.0.tar.gz
+bun add https://github.com/maci0/win2kcss/releases/download/v0.1.1/win2kcss-0.1.1.tar.gz
 ```
 
 ```js
@@ -41,10 +41,10 @@ import { menubar, messageBox } from "win2kcss";
 
 ### Zig
 
-The release archive is a Zig package whose build needs neither Bun nor Node:
+The release archive is a standalone Zig package (no Bun/Node needed):
 
 ```sh
-zig fetch --save https://github.com/maci0/win2kcss/releases/download/v0.1.0/win2kcss-0.1.0.tar.gz
+zig fetch --save https://github.com/maci0/win2kcss/releases/download/v0.1.1/win2kcss-0.1.1.tar.gz
 ```
 
 ```zig

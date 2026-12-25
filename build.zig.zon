@@ -1,6 +1,6 @@
 .{
     .name = .win2kcss,
-    .version = "0.1.0",
+    .version = "0.1.1",
     .fingerprint = 0x5f2ec4d2d17a0463,
     .minimum_zig_version = "0.17.1",
     .paths = .{
