@@ -3,19 +3,23 @@ import { gzipSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url).pathname;
 
-/** Bytes, of the minified files. A sum counts files compressed as one. */
+/**
+ * Bytes, of the minified files. A sum counts files compressed as one. What a page
+ * needs before its first paint stays below 8 KB, controls below 2 KB and dialogs
+ * below 3 KB: zine loads them at those moments.
+ */
 const limits: Record<string, number> = {
-  "css/tokens": 1350,
-  "css/core": 3400,
-  "css/shell": 1400,
-  "css/controls": 1800,
-  "css/explorer": 1650,
-  "css/dialogs": 1400,
-  "css/cursors": 800,
-  "css/native": 2400,
-  "css/win2k": 8192,
-  "css/tokens+css/core+css/shell+css/cursors": 5632,
-  "js/index": 9216,
+  "css/tokens+css/core+css/shell+css/cursors": 7168,
+  "css/tokens": 1536,
+  "css/core": 4096,
+  "css/shell": 1664,
+  "css/controls": 2048,
+  "css/explorer": 2048,
+  "css/dialogs": 2048,
+  "css/cursors": 1024,
+  "css/native": 2816,
+  "css/win2k": 9728,
+  "js/index": 10240,
 };
 
 const text = async (name: string) => {

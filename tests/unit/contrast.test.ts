@@ -1,11 +1,17 @@
-/** The default palette passes WCAG AA where the library puts text on it. */
+/** Text the library puts on its own colors passes WCAG AA, and each palette holds what the docs say. */
 import { expect, test } from "bun:test";
 
 const css = await Bun.file(new URL("../../src/css/tokens.css", import.meta.url)).text();
-const palette = (block: string) =>
-  new Map([...block.matchAll(/--sys-([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
-const accessible = palette(css.slice(0, css.indexOf(":where(.win2k-accurate)")));
-const accurate = palette(css.slice(css.indexOf(":where(.win2k-accurate)"), css.indexOf("@media (forced-colors")));
+/** The `--sys-*` colors of the rule that starts with `selector`, after `from`. */
+function palette(selector: string, from = 0): Map<string | undefined, string | undefined> {
+  const start = css.indexOf(`${selector} {`, from);
+  if (start < 0) throw new Error(`no rule ${selector}`);
+  const block = css.slice(start, css.indexOf("}", start));
+  return new Map([...block.matchAll(/--sys-([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
+}
+const standard = palette(":where(:root)");
+const changed = palette(":where(.win2k-accessible)");
+const accessible = new Map([...standard, ...changed]);
 
 function luminance(hex: string): number {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
@@ -28,12 +34,11 @@ function contrast(colors: ReadonlyMap<string | undefined, string | undefined>, t
 
 const pairs = [
   ["text", "face"],
-  ["gray-text", "face"],
   ["window-text", "window"],
   ["title-text", "title"],
-  ["title-text", "title-grad"],
+  ["title-text", "title-mid"],
   ["ititle-text", "ititle"],
-  ["ititle-text", "ititle-grad"],
+  ["ititle-text", "ititle-mid"],
   ["sel-text", "sel"],
   ["info-text", "info"],
   ["hot", "face"],
@@ -43,11 +48,24 @@ const pairs = [
 ] as const;
 
 test.each(pairs)("--sys-%s on --sys-%s is at least 4.5:1", (text, on) => {
+  expect(contrast(standard, text, on)).toBeGreaterThanOrEqual(4.5);
   expect(contrast(accessible, text, on)).toBeGreaterThanOrEqual(4.5);
 });
 
+test.each([
+  ["gray-text", "face"],
+  ["title-text", "title-grad"],
+  ["ititle-text", "ititle-grad"],
+] as const)("win2k-accessible brings --sys-%s on --sys-%s to 4.5:1", (text, on) => {
+  expect(contrast(accessible, text, on)).toBeGreaterThanOrEqual(4.5);
+});
+
+test("prefers-contrast applies the colors of win2k-accessible", () => {
+  expect(palette(":where(:root)", css.indexOf("prefers-contrast"))).toEqual(changed);
+});
+
 test("win2k-accurate restores the values Windows 2000 used", () => {
-  expect(Object.fromEntries(accurate)).toEqual({
+  expect(Object.fromEntries(palette(":where(.win2k-accurate)"))).toEqual({
     "app-workspace": "#808080",
     "gray-text": "#808080",
     "title-grad": "#a6caf0",

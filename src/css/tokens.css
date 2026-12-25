@@ -13,9 +13,9 @@
  */
 
 :where(:root) {
-  /* GetSysColor values of the "Windows Standard" scheme. Values that differ
-     from Windows 2000 for contrast name the original; .win2k-accurate below
-     restores them. */
+  /* GetSysColor values of the "Windows Standard" scheme. Where text has to be
+     read on a color that Windows 2000 made too light for it, the value differs
+     and names the original; .win2k-accurate below restores it. */
   --sys-desktop: #3a6ea5;
   --sys-app-workspace: #707070; /* was #808080, 3.9:1 under white; now 5:1 */
   --sys-face: #d4d0c8;
@@ -24,18 +24,24 @@
   --sys-shadow: #808080;
   --sys-dk-shadow: #404040;
   --sys-text: #000000;
-  --sys-gray-text: #595959; /* was #808080, 2.6:1 on the face; now 4.6:1 */
+  --sys-gray-text: #808080; /* disabled text only: 2.6:1 on the face */
   --sys-window: #ffffff;
   --sys-window-text: #000000;
   --sys-frame: #000000;
+  /* A title bar runs from the first color to the last. White is 1.7:1 on the
+     last, so the text stands on the part up to -mid, 9:1, and the rest of the
+     way lies behind the text's end. */
   --sys-title: #0a246a;
-  --sys-title-grad: #2f5d8a; /* was #a6caf0, 1.7:1 under white; now 6.7:1 */
+  --sys-title-mid: #2b4983; /* not a system color */
+  --sys-title-grad: #a6caf0;
   --sys-title-text: #ffffff;
-  --sys-ititle: #707070; /* was #808080 */
-  --sys-ititle-grad: #757575; /* was #c0c0c0, 1.2:1 under the old text; now 4.6:1 */
+  --sys-ititle: #707070; /* was #808080, 3.9:1 under white; now 5:1 */
+  --sys-ititle-mid: #757575; /* not a system color */
+  --sys-ititle-grad: #c0c0c0;
   --sys-ititle-text: #ffffff; /* was #d4d0c8 */
   --sys-sel: #0a246a;
   --sys-sel-text: #ffffff;
+  --sys-sel-focus: #f5db95; /* the focus rectangle inverts what it is drawn on */
   --sys-hot: #000080;
   --sys-menu: #d4d0c8;
   --sys-menu-text: #000000;
@@ -52,9 +58,9 @@
   --win2k-font-mono: "Lucida Console", Consolas, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
   --win2k-font-size: 11px; /* 8pt at 96 DPI */
 
-  /* Smallest height of anything clickable (WCAG 2.5.8). Period controls are
-     shorter: 23px buttons, 21px fields, 17px menu rows, 13px list rows. */
-  --win2k-target: 24px;
+  /* Smallest height of anything clickable. 0px keeps the period's heights: 23px
+     buttons, 21px fields, 17px menu rows, 13px list rows. */
+  --win2k-target: 0px;
 
   /* One line of a bevel. The queries below make it one device pixel at
      fractional scales, where 1px would blur across two. */
@@ -92,6 +98,36 @@
   }
 }
 
+/* A finger needs more than a mouse. For the 44px of WCAG 2.5.5, set 44px. */
+@media (pointer: coarse) {
+  :where(:root) {
+    --win2k-target: 36px;
+  }
+}
+
+/* 4.5:1 for disabled text and the whole title bar, and 24px targets for every
+   pointer (WCAG 2.5.8): on request, or when the reader asks for contrast. */
+:where(.win2k-accessible) {
+  --sys-gray-text: #595959;
+  --sys-title-mid: #2f5d8a;
+  --sys-title-grad: #2f5d8a;
+  --sys-ititle-grad: #757575;
+  --win2k-target: 24px;
+}
+@media (prefers-contrast: more) {
+  :where(:root) {
+    --sys-gray-text: #595959;
+    --sys-title-mid: #2f5d8a;
+    --sys-title-grad: #2f5d8a;
+    --sys-ititle-grad: #757575;
+  }
+}
+@media (pointer: coarse) {
+  :where(.win2k-accessible) {
+    --win2k-target: 44px;
+  }
+}
+
 /* The 1999 values, contrast failures and small targets included. */
 :where(.win2k-accurate) {
   --sys-app-workspace: #808080;
@@ -118,6 +154,7 @@
     --sys-window-text: CanvasText;
     --sys-sel: Highlight;
     --sys-sel-text: HighlightText;
+    --sys-sel-focus: HighlightText;
   }
 }
 
@@ -172,6 +209,9 @@
   /* One line: hot tool buttons and menu titles; status panes and progress bars. */
   --win2k-raised-thin: var(--_s) var(--_b), var(--_s) var(--_r), var(--_w) var(--_t), var(--_w) var(--_l);
   --win2k-sunken-thin: var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l);
+
+  /* Every other pixel, for mask: lets half of what it covers through. */
+  --win2k-checker: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0 / var(--win2k-edge) var(--win2k-edge);
 
   /* The checkerboard of scroll bar tracks and latched buttons. */
   --win2k-dither:

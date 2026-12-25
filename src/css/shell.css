@@ -33,6 +33,7 @@
 /* ===== Icon with a label ===== */
 
 .win2k-icon {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -57,6 +58,7 @@
   flex: none;
   width: 32px;
   height: 32px;
+  filter: var(--_tint);
 }
 
 /* Two lines, then an ellipsis; a selected icon shows its whole name. */
@@ -65,31 +67,66 @@
   max-width: 100%;
   padding: 0 2px 1px;
   overflow: hidden;
+  background-color: var(--_label);
+  color: var(--_ink);
   overflow-wrap: anywhere;
+  forced-color-adjust: none;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: var(--_lines, 2);
+  line-clamp: var(--_lines, 2);
 }
 
+/* On a desktop the label brings its own background, so a wallpaper cannot make
+   it unreadable. */
 .win2k-desktop .win2k-icon {
-  color: var(--win2k-desktop-text, #fff);
+  --_label: var(--sys-desktop);
+  --_ink: var(--win2k-desktop-text, #fff);
 }
 
-.win2k-icon:is(:focus, [aria-selected="true"], [aria-pressed="true"]) {
+/* A selection is gray while the focus is elsewhere. */
+.win2k-icon:is([aria-selected="true"], [aria-pressed="true"]) {
+  --_label: var(--sys-face);
+  --_ink: var(--sys-text);
+  --_lines: none;
+}
+.win2k-icon:focus,
+:where(.win2k-icons, .win2k-listview):focus-within .win2k-icon:where([aria-selected="true"], [aria-pressed="true"]) {
+  --_label: var(--sys-sel);
+  --_ink: var(--sys-sel-text);
+  --_lines: none;
+  --_dots: "";
+
+  /* Half of the picture lets two shadows of its own shape through. */
+  --_tint: opacity(0.5) drop-shadow(0 0 0 var(--sys-sel)) drop-shadow(0 0 0 var(--sys-sel));
   outline: 0;
 }
-
-.win2k-icon:is(:focus, [aria-selected="true"], [aria-pressed="true"]) > .win2k-icon-label {
-  background-color: var(--sys-sel);
-  color: var(--sys-sel-text);
-  forced-color-adjust: none;
-  -webkit-line-clamp: none;
-  line-clamp: none;
+.win2k-icon:focus > .win2k-icon-label {
+  outline: 1px dotted var(--sys-sel-focus);
+  outline-offset: -1px;
 }
 
-.win2k-icon:focus > .win2k-icon-label {
-  outline: 1px dotted var(--sys-sel-text);
-  outline-offset: -1px;
+/* Windows dithers a selected icon. That takes the picture as a mask, which
+   icons() sets as --win2k-icon; without it there is the tint. */
+.win2k-icon[style*="--win2k-icon"] {
+  --_tint: none;
+}
+.win2k-icon[style*="--win2k-icon"]::after {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  background: var(--sys-sel);
+  -webkit-mask:
+    var(--win2k-icon) 0 0 / 100% 100%,
+    var(--win2k-checker);
+  mask:
+    var(--win2k-icon) 0 0 / 100% 100%,
+    var(--win2k-checker);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  content: var(--_dots);
+  pointer-events: none;
 }
 
 /* ===== Taskbar ===== */
@@ -168,6 +205,18 @@
   font-weight: 700;
 }
 
+/* A program that wants attention: blink it by switching the class. */
+.win2k-flash {
+  background: var(--win2k-raised), var(--sys-sel);
+  color: var(--sys-sel-text);
+}
+
+/* Small tool buttons between Start and the windows. */
+.win2k-quick-launch {
+  display: flex;
+  flex: none;
+}
+
 .win2k-tray {
   display: flex;
   align-items: center;
@@ -231,17 +280,31 @@
   writing-mode: vertical-rl;
   rotate: 180deg;
 }
+/* A picture instead of text stands on the lower end. */
+.win2k-start-banner:has(> img) {
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  writing-mode: horizontal-tb;
+  rotate: none;
+}
 
-/* Rows for 32px icons; later levels keep the small ones. */
-.win2k-start-menu > * > .win2k-menu-item,
-.win2k-start-menu > .win2k-menu-item {
+/* Rows for 32px icons. Later levels have small ones, and so does the first with
+   win2k-small-icons. */
+.win2k-start-menu .win2k-menu-item {
+  min-height: max(20px, var(--win2k-target));
+  padding-left: 24px;
+}
+.win2k-start-menu .win2k-menu-item > img {
+  margin-left: -21px;
+}
+.win2k-start-menu:not(.win2k-small-icons) > * > .win2k-menu-item {
   gap: 10px;
   min-height: 36px;
   padding: 0 24px 0 6px;
 }
 
-.win2k-start-menu > * > .win2k-menu-item > img,
-.win2k-start-menu > .win2k-menu-item > img {
+.win2k-start-menu:not(.win2k-small-icons) > * > .win2k-menu-item > img {
   width: 32px;
   height: 32px;
   margin: 0;

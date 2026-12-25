@@ -86,6 +86,7 @@
 }
 
 .win2k-listbox-item[aria-selected="true"] {
+  --_focus: var(--sys-sel-focus);
   background-color: var(--sys-sel);
   color: var(--sys-sel-text);
   forced-color-adjust: none;
@@ -95,7 +96,7 @@
 .win2k-listbox:focus-visible:not([aria-activedescendant]),
 .win2k-listbox-item:focus-visible,
 .win2k-listbox[aria-activedescendant]:focus-visible > [aria-selected="true"] {
-  outline: 1px dotted currentColor;
+  outline: 1px dotted var(--_focus, currentColor);
   outline-offset: -1px;
 }
 .win2k-listbox[aria-activedescendant]:focus {
@@ -132,6 +133,47 @@
 }
 .win2k-progress::-moz-progress-bar {
   background: var(--_bar);
+}
+
+/* Without a value, three blocks walk through. One rule for each way to make
+   the bar: an engine drops a whole rule over a pseudo-element it lacks. */
+.win2k-progress:not([value], [aria-valuenow]) {
+  --_bar:
+    linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 10px, var(--sys-sel) 0 18px, #0000 0 20px, var(--sys-sel) 0)
+    50% 0 / 28px 100% no-repeat;
+}
+.win2k-progress:not([aria-valuenow]) > .win2k-progress-fill {
+  animation: win2k-walk 2.4s steps(24) infinite;
+}
+.win2k-progress:not([value])::-webkit-progress-bar {
+  background: var(--_bar);
+  animation: win2k-walk 2.4s steps(24) infinite;
+}
+.win2k-progress:not([value])::-webkit-progress-value {
+  background: none;
+}
+.win2k-progress:not([value])::-moz-progress-bar {
+  width: 100%;
+  animation: win2k-walk 2.4s steps(24) infinite;
+}
+@keyframes win2k-walk {
+  from {
+    background-position-x: -28px;
+  }
+  to {
+    background-position-x: calc(100% + 28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .win2k-progress > .win2k-progress-fill {
+    animation: none;
+  }
+  .win2k-progress::-webkit-progress-bar {
+    animation: none;
+  }
+  .win2k-progress::-moz-progress-bar {
+    animation: none;
+  }
 }
 
 /* ===== Trackbar ===== */

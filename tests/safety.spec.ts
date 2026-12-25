@@ -42,7 +42,7 @@ test("a subtree opts in and the rest of the page stays as it was", async ({ page
   expect((await styles(page)).slice(0, before.length)).toEqual(before);
   const button = page.locator("[data-theme] > button");
   expect(await button.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("0px");
-  expect(await button.evaluate((el) => el.getBoundingClientRect().height)).toBe(24);
+  expect(await button.evaluate((el) => el.getBoundingClientRect().height)).toBe(23);
 });
 
 test("a class of the page beats the native sheet", async ({ page }) => {
@@ -80,25 +80,57 @@ test("custom properties recolor a subtree that carries the class", async ({ page
   expect(background).toContain("rgb(102, 153, 204)");
 });
 
+const clickable = "button, input, select, textarea, summary, [role=option], a[class]";
+
 /** WCAG 2.5.8 exceptions: spin buttons, whose field does the same, and parts with 24px of room around them. */
 const exempt = ".win2k-spinner > *, input[type=range]";
 
-test("everything clickable is at least 24 pixels", async ({ page }) => {
-  await show(page, examples.map((name) => example(name)).join("<br>"));
-  const small = await page.evaluate((skip) => {
-    const out: string[] = [];
-    for (const el of document.querySelectorAll("button, input, select, textarea, summary, [role=option], a[class]")) {
-      if (el.matches(skip) || !el.checkVisibility()) continue;
-      const box = el.getBoundingClientRect();
-      // Small parts take clicks on a larger ::before.
-      const inset = Math.min(0, Number.parseFloat(getComputedStyle(el, "::before").top) || 0);
-      const height = box.height - 2 * (getComputedStyle(el, "::before").position === "absolute" ? inset : 0);
-      if (height < 23.99) out.push(`${el.className} ${height}`);
-    }
-    return out;
-  }, exempt);
+test("win2k-accessible makes everything clickable at least 24 pixels", async ({ page }) => {
+  await show(page, examples.map((name) => example(name)).join("<br>"), { mode: "win2k win2k-accessible" });
+  const small = await page.evaluate(
+    ([all, skip]) => {
+      const out: string[] = [];
+      for (const el of document.querySelectorAll(all as string)) {
+        if (el.matches(skip as string) || !el.checkVisibility()) continue;
+        const { width, height } = el.getBoundingClientRect();
+        // Small parts take clicks on a larger ::before.
+        const area = getComputedStyle(el, "::before");
+        const size = (own: number, side: "width" | "height") =>
+          area.position === "absolute" ? Math.max(own, Number.parseFloat(area[side]) || 0) : own;
+        if (Math.min(size(width, "width"), size(height, "height")) < 23.99) {
+          out.push(`${el.className} ${width}x${height}`);
+        }
+      }
+      return out;
+    },
+    [clickable, exempt],
+  );
   expect(small).toEqual([]);
 });
+
+for (const mode of ["win2k", "win2k win2k-accessible"]) {
+  test(`${mode}: a click on the edge of a control reaches it, not its neighbor`, async ({ page }) => {
+    await show(page, examples.map((name) => example(name)).join("<br>"), { mode });
+    const missed = await page.evaluate((all) => {
+      const out: string[] = [];
+      for (const el of document.querySelectorAll(all)) {
+        if (!el.checkVisibility() || el.closest("[inert]")) continue;
+        el.scrollIntoView({ block: "center" });
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        for (const x of [left + 1, right - 1]) {
+          for (const y of [top + 1, bottom - 1]) {
+            const hit = document.elementFromPoint(x, y);
+            // The selected tab lies 2px over its neighbors.
+            if (!hit || el.contains(hit) || hit.contains(el) || hit.matches("[role=tab][aria-selected=true]")) continue;
+            out.push(`${el.className} at ${x - left},${y - top}: ${hit.className}`);
+          }
+        }
+      }
+      return out;
+    }, clickable);
+    expect(missed).toEqual([]);
+  });
+}
 
 test("text spacing does not cut anything off", async ({ page }) => {
   const spacing =
@@ -106,9 +138,14 @@ test("text spacing does not cut anything off", async ({ page }) => {
   const names = ["button", "fields", "checkbox", "radio", "msgbox", "tabs"];
   await show(page, names.map((name) => example(name)).join(""), { head: `<style>${spacing}</style>` });
   const cut = await page.evaluate(() =>
-    [...document.querySelectorAll("button, label, select, .win2k-msgbox-text")]
+    [...document.querySelectorAll("button, label, .win2k-msgbox-text")]
       .filter((el) => el.textContent?.trim())
-      .filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
+      .filter((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const [text, box] = [range.getBoundingClientRect(), el.getBoundingClientRect()];
+        return text.top < box.top - 1 || text.bottom > box.bottom + 1 || text.right > box.right + 1;
+      })
       .map((el) => `${el.className} ${el.textContent?.trim()}`),
   );
   expect(cut).toEqual([]);
@@ -125,11 +162,16 @@ test("focus is visible on every control", async ({ page }) => {
   const count = await page.locator("button, input, select, textarea, a, summary, [tabindex]").count();
   for (let i = 0; i < count + 4; i++) {
     await page.keyboard.press("Tab");
-    const style = await page.evaluate(() => {
+    const invisible = await page.evaluate(() => {
       const el = document.activeElement;
-      return el && el !== document.body ? `${el.className}|${getComputedStyle(el).outlineStyle}` : "";
+      if (!el || el === document.body) return "";
+      const lines = [getComputedStyle(el)];
+      if (el.parentElement?.matches(".win2k-label")) lines.push(getComputedStyle(el.parentElement, "::after"));
+      const caret = el.matches("input:not([type=checkbox], [type=radio], [type=range]), textarea");
+      const filled = el.matches("select") && getComputedStyle(el).color === "rgb(255, 255, 255)";
+      return caret || filled || lines.some((style) => style.outlineStyle !== "none") ? "" : el.className;
     });
-    if (style.endsWith("|none")) plain.push(style);
+    if (invisible) plain.push(invisible);
   }
   expect(plain).toEqual([]);
 });

@@ -168,6 +168,9 @@ export function icons(root, { signal } = {}) {
 
   all().forEach((icon, i) => {
     icon.tabIndex = i === 0 ? 0 : -1;
+    // The mask for the dither of a selected icon.
+    const { src } = icon.querySelector("img") ?? {};
+    if (src) icon.style.setProperty("--win2k-icon", `url("${CSS.escape(src)}")`);
   });
   root.addEventListener(
     "click",
