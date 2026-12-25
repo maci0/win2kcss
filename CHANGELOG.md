@@ -2,6 +2,17 @@
 
 Notable changes to this project.
 
+## 0.1.4 - 2026-12-25
+
+### Changed
+
+- Redrew all 44 library icons (`src/icons/*.svg`) and 5 demo Mines icons (`site/icons/*.svg`) with higher 3D illustration detail: perspective housing depth, cast shadows, specular highlights, and finer surface features across hardware, folders, documents, dialogs, toolbar actions, and Mines glyphs.
+- Refreshed `README.md` screenshots and `site/social.png` with the updated icons and documentation layout.
+
+### Fixed
+
+- Removed horizontal scrolling from documentation code blocks by widening the article column (`960px`, keeping prose at `72ch`), wrapping long code lines cleanly, and moving the `Copy` button into a dedicated `.code-bar` header strip with the language label so it never overlaps code.
+
 ## 0.1.3 - 2026-12-25
 
 ### Changed
