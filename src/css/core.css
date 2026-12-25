@@ -767,6 +767,17 @@ textarea.win2k-edit {
   color: var(--sys-info-text);
 }
 
+/* ===== Keycap ===== */
+
+.win2k-kbd {
+  display: inline-block;
+  padding: 0 3px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-raised-thin), var(--sys-face);
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.2 var(--win2k-font-mono);
+}
+
 /* ===== What forced colors replaces with native parts ===== */
 
 @media (forced-colors: none) {
@@ -864,7 +875,13 @@ textarea.win2k-edit {
     --_dot: radial-gradient(circle, currentColor calc(1.95px - var(--_aa)), #0000 calc(1.95px + var(--_aa)));
   }
 
-  /* Chromium and WebKit draw the real parts. */
+  /* Chromium and WebKit draw the real parts; reset standard scrollbar properties so host rules do not disable them. */
+  @supports selector(::-webkit-scrollbar) {
+    :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"]) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+  }
   :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"]) {
     &::-webkit-scrollbar {
       width: 16px;

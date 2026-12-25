@@ -18,7 +18,7 @@ const limits: Record<string, number> = {
   "css/listview": 800,
   "css/extras": 1024,
   "css/cursors": 1024,
-  "css/native": 2944,
+  "css/native": 3328,
   "css/win2k": 11008,
   "js/index": 14336,
   "js/global": 14848,

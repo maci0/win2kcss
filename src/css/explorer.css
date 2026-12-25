@@ -5,6 +5,7 @@
 
 .win2k-listview,
 .win2k-tree,
+.win2k-disclosure,
 .win2k-header-item,
 .win2k-table,
 .win2k-statusbar {
@@ -56,6 +57,14 @@
   z-index: 2;
   inset: 0 calc((12px - max(20px, var(--win2k-target))) / 2);
   content: "";
+}
+.win2k-splitter[aria-orientation="horizontal"] {
+  width: auto;
+  height: 4px;
+  cursor: var(--win2k-cursor-ns, row-resize);
+}
+.win2k-splitter[aria-orientation="horizontal"]::before {
+  inset: calc((12px - max(20px, var(--win2k-target))) / 2) 0;
 }
 .win2k-splitter:focus-visible {
   outline: 1px dotted var(--sys-text);
@@ -235,11 +244,9 @@
 
 /* Toggle box: <details> works unscripted; aria-expanded follows JS. */
 .win2k-tree summary::before,
-.win2k-tree [aria-expanded] > .win2k-tree-label::before {
-  position: absolute;
-  z-index: 1;
-  top: calc(var(--_mid) - 4px);
-  left: 5px;
+.win2k-tree [aria-expanded] > .win2k-tree-label::before,
+.win2k-disclosure > summary::before {
+  flex: none;
   box-sizing: border-box;
   width: 9px;
   height: 9px;
@@ -251,12 +258,38 @@
   forced-color-adjust: none;
   content: "";
 }
+.win2k-tree summary::before,
+.win2k-tree [aria-expanded] > .win2k-tree-label::before {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--_mid) - 4px);
+  left: 5px;
+}
 
 .win2k-tree [open] > summary::before,
-.win2k-tree [aria-expanded="true"] > .win2k-tree-label::before {
+.win2k-tree [aria-expanded="true"] > .win2k-tree-label::before,
+.win2k-disclosure[open] > summary::before {
   background-size:
     5px 1px,
     0 0;
+}
+
+.win2k-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: max(16px, var(--win2k-target));
+  list-style: none;
+  cursor: var(--win2k-cursor-arrow, default);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.win2k-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.win2k-disclosure > summary:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -1px;
 }
 
 .win2k-tree [aria-expanded="false"] > ul {
