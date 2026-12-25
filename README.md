@@ -31,7 +31,7 @@ Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` and `
 ### Bundler
 
 ```sh
-bun add https://github.com/maci0/win2kcss/releases/download/v0.1.1/win2kcss-0.1.1.tar.gz
+bun add https://github.com/maci0/win2kcss/releases/download/v0.1.2/win2kcss-0.1.2.tar.gz
 ```
 
 ```js
@@ -44,7 +44,7 @@ import { menubar, messageBox } from "win2kcss";
 The release archive is a standalone Zig package (no Bun/Node needed):
 
 ```sh
-zig fetch --save https://github.com/maci0/win2kcss/releases/download/v0.1.1/win2kcss-0.1.1.tar.gz
+zig fetch --save https://github.com/maci0/win2kcss/releases/download/v0.1.2/win2kcss-0.1.2.tar.gz
 ```
 
 ```zig

@@ -2,6 +2,16 @@
 
 Notable changes to this project.
 
+## 0.1.2 - 2026-12-25
+
+### Fixed
+
+- Use a stroked vector path for `--win2k-tick` at `@media (resolution > 1dppx)` for a cleaner HiDPI checkmark.
+- Smooth `.win2k-radio` circular rings/dot and `.win2k-trackbar-ticks` pointed thumb diagonals via `--_aa` (`0.25px` at `resolution > 1dppx`, `0px` at 1x).
+- Align `.win2k-select` and `.win2k-edit[list]` dropdown buttons to `--win2k-edge` / `--win2k-px`, removing the gap inside the sunken border on fractional HiDPI scales.
+- Use `--win2k-px` for `.win2k-trackbar-ticks` marks (fixing doubled/uneven ticks at fractional scales) and for `.win2k-tooltip`, `.win2k-callout`, and `.win2k-balloon` borders.
+- Append `?v=<version>` to site stylesheet and script links so GitHub Pages updates bypass browser cache immediately.
+
 ## 0.1.1 - 2026-12-25
 
 ### Fixed
