@@ -1,0 +1,37 @@
+/** Every scheme in Display Properties, and any the visitor makes, keeps its text readable. */
+import { expect, test } from "bun:test";
+import { contrast, derive, pack, schemes, unpack } from "../../site/js/schemes.js";
+
+const pairs: [string, string][] = [
+  ["--sys-text", "--sys-face"],
+  ["--sys-error", "--sys-face"],
+  ["--sys-window-text", "--sys-window"],
+  ["--sys-hot", "--sys-window"],
+  ["--sys-title-text", "--sys-title"],
+  ["--sys-title-text", "--sys-title-mid"],
+  ["--sys-sel-text", "--sys-sel"],
+];
+const css = await Bun.file(new URL("../../src/css/tokens.css", import.meta.url)).text();
+const defaults = Object.fromEntries(
+  [...css.slice(0, css.indexOf("@media")).matchAll(/(--sys-[\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]),
+);
+
+for (const [name, seeds] of Object.entries(schemes)) {
+  test(`${name} has 4.5:1 text`, () => {
+    const colors: Record<string, string> = { ...defaults, ...derive(seeds) };
+    for (const [text, on] of pairs) {
+      expect(`${text} ${contrast(colors[text] ?? "", colors[on] ?? "") >= 4.5}`).toBe(`${text} true`);
+    }
+  });
+}
+
+test("the standard scheme overrides nothing", () => {
+  expect(derive(schemes.Standard as never)).toEqual({});
+});
+
+test("a shared link gives back the same colors, and nothing else is accepted", () => {
+  for (const seeds of Object.values(schemes)) expect(unpack(pack(seeds))).toEqual(seeds);
+  for (const text of ["", "red-red-red-red-red", "000000-000000", `${"000000-".repeat(5)}000000`, "0-0-0-0-;}*{"]) {
+    expect(unpack(text)).toBeUndefined();
+  }
+});

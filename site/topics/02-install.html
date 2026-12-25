@@ -1,0 +1,37 @@
+<!-- title: Installing | section: Getting started | description: Add win2kcss with a link tag, a bundler or build.zig.zon. -->
+<h2>A plain page</h2>
+<p>Download <a href="https://github.com/maci0/win2kcss/releases/latest">the release</a>, copy <code>dist</code> next to your page, and link the bundle:</p>
+<x-code lang="html"><!doctype html>
+<html lang="en" class="win2k">
+<link rel="stylesheet" href="dist/css/win2k.min.css">
+<script type="module" src="dist/js/auto.js"></script>
+
+<button type="button" class="win2k-button">OK</button></x-code>
+<p>The class <code>win2k</code> on <code>&lt;html&gt;</code> sets the font, the colors, text selection, cursors and scroll bars for everything below it. Leave it out and only the elements with a component class change.</p>
+<p>The script is optional. <code>auto.js</code> finds the menus, tabs, lists and desktops on the page and makes them work.</p>
+<h2>Only some sheets</h2>
+<p><code>tokens.css</code> comes first, then <code>core.css</code>. The others need those two and can load later, for example when the first dialog opens.</p>
+<x-code lang="html"><link rel="stylesheet" href="dist/css/tokens.min.css">
+<link rel="stylesheet" href="dist/css/core.min.css">
+<link rel="stylesheet" href="dist/css/controls.min.css"></x-code>
+<h2>A bundler</h2>
+<p>The package is not on npm yet. Install the release archive by its address; the exports map is in place.</p>
+<x-code lang="sh">bun add https://github.com/maci0/win2kcss/releases/download/v<x-version></x-version>/win2kcss-<x-version></x-version>.tar.gz</x-code>
+<x-code lang="js">import "win2kcss/css/win2k.css";
+import { menubar, messageBox } from "win2kcss";
+import { tabs } from "win2kcss/js/tabs.js"; // or one module alone</x-code>
+<h2>A Zig program</h2>
+<p>The archive is a Zig package too. Its build needs neither Bun nor Node.</p>
+<x-code lang="sh">zig fetch --save https://github.com/maci0/win2kcss/releases/download/v<x-version></x-version>/win2kcss-<x-version></x-version>.tar.gz</x-code>
+<x-code lang="zig">// build.zig
+const win2kcss = b.dependency("win2kcss", .{});
+exe.root_module.addImport("win2kcss", win2kcss.module("win2kcss"));
+
+// in the program: one file, or all of them for a web server
+const core = @import("win2kcss").get("css/core.min.css");
+for (@import("win2kcss").files) |file| {
+    try serve(file.path, file.content_type, file.bytes);
+}</x-code>
+<p>To run a file through your own build steps, take its path with <code>win2kcss.path("dist/css/core.min.css")</code>.</p>
+<h2>Content security policy</h2>
+<p>Everything works under <code>default-src 'self'; img-src 'self' data:</code>. Glyphs and cursors are <code>data:</code> images, and the modules set positions through the style object, which needs no <code>unsafe-inline</code>.</p>

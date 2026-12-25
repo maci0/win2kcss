@@ -1,0 +1,11 @@
+<!-- title: Tabs | section: Components | description: Property sheet tabs that switch pages. -->
+<x-example name="tabs"></x-example>
+<dl class="reference">
+<dt><code>win2k-tabs</code></dt><dd>The row of tabs.</dd>
+<dt><code>win2k-tab</code></dt><dd>A tab: a button, or a link when each page has its own address. <code>aria-selected="true"</code> brings it to the front.</dd>
+<dt><code>win2k-tab-page</code></dt><dd>The page below.</dd>
+</dl>
+<x-code lang="js">import { tabs } from "win2kcss/js/tabs.js";
+
+tabs(document.querySelector(".win2k-tabs"));</x-code>
+<p>The module hides the pages of the other tabs and adds the arrow keys, Home and End. It fires <code>win2k:change</code> on the row, with the tab as <code>detail.tab</code>, and returns <code>select(tab)</code>.</p>

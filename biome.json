@@ -6,10 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!docs"
-    ]
+    "includes": ["**", "!docs", "!site/topics"]
   },
   "formatter": {
     "indentStyle": "space",
@@ -39,13 +36,25 @@
   },
   "overrides": [
     {
-      "includes": [
-        "src/icons/**"
-      ],
+      "includes": ["src/icons/**", "site/icons/**"],
       "linter": {
         "rules": {
           "a11y": {
             "noSvgWithoutTitle": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["site/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveElementToInteractiveRole": "off",
+            "useFocusableInteractive": "off",
+            "useSemanticElements": "off",
+            "noNoninteractiveTabindex": "off",
+            "useAnchorContent": "off"
           }
         }
       }

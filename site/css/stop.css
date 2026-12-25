@@ -1,0 +1,29 @@
+body {
+  margin: 0;
+  background: #0000a8;
+  color: #fff;
+  font:
+    16px / 1.4 "Lucida Console",
+    Consolas,
+    "DejaVu Sans Mono",
+    monospace;
+}
+main {
+  max-width: 76ch;
+  padding: 24px;
+}
+h1 {
+  margin: 0 0 1.4em;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+p {
+  margin: 0 0 1.4em;
+}
+a {
+  color: inherit;
+}
+a:focus-visible {
+  outline: 2px solid;
+  outline-offset: 2px;
+}

@@ -1,0 +1,387 @@
+/* The help viewer around the topics. */
+
+html,
+body {
+  margin: 0;
+  background: var(--sys-face);
+}
+
+.help {
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+}
+
+.help > .win2k-titlebar {
+  margin: 0;
+}
+
+.skip {
+  position: absolute;
+  z-index: 10;
+  padding: 4px 8px;
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.panes {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  padding: 2px;
+}
+
+#contents,
+#topic {
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+#contents .win2k-tree {
+  border: 0;
+  background: none;
+}
+
+.narrow {
+  display: none;
+}
+
+/* ===== Topic ===== */
+
+#topic {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+article,
+.pages {
+  max-width: 720px;
+  padding: 0 24px;
+}
+
+.pages {
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 24px;
+}
+
+h1 {
+  margin: 20px 0 12px;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+article h2:not([class]) {
+  margin: 28px 0 8px;
+  font-size: 15px;
+  line-height: 1.3;
+  scroll-margin-top: 12px;
+}
+
+article :where(p, ul):not(:where([class], .demo *)) {
+  margin: 0 0 12px;
+}
+
+article ul:not([class], .demo *) {
+  padding-left: 20px;
+}
+article :where(ul):not(:where([class], .demo *)) > li {
+  margin-bottom: 4px;
+}
+
+article code {
+  font-family: var(--win2k-font-mono);
+  font-size: 12px;
+}
+
+kbd {
+  font: inherit;
+  font-weight: 700;
+}
+
+.fine {
+  margin: 28px 0 0;
+  color: var(--sys-gray-text);
+  font-size: 11px;
+}
+
+.reference {
+  margin: 0 0 16px;
+}
+.reference dt {
+  margin-top: 8px;
+  scroll-margin-top: 12px;
+  font-weight: 700;
+}
+.reference dd {
+  margin: 2px 0 0 20px;
+}
+.reference:not(.functions) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+}
+.reference:not(.functions) > * {
+  margin: 0;
+}
+.functions dt {
+  margin-top: 16px;
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+.functions p {
+  margin: 4px 0;
+}
+:target:is(dt, tr) {
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+}
+
+article > .win2k-listview {
+  margin: 0 0 16px;
+}
+article > .win2k-listview td {
+  padding-block: 3px;
+  white-space: normal;
+}
+article > .win2k-listview td:first-child {
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--sys-shadow);
+  vertical-align: -2px;
+}
+
+/* ===== Examples ===== */
+
+.example,
+:where(article) > .code {
+  margin: 0 0 16px;
+}
+
+.demo {
+  padding: 16px;
+  overflow: auto;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-face);
+  color: var(--sys-text);
+  font-size: var(--win2k-font-size);
+  line-height: 1.182;
+}
+/* Room for a menu to open in. */
+.demo:has(> .win2k-menubar) {
+  min-height: 190px;
+}
+.demo:has(> .win2k-desktop, .win2k-taskbar) {
+  padding: 16px;
+}
+.demo > p {
+  margin: 0;
+}
+
+.code {
+  position: relative;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), #f7f7f2;
+  color: #000;
+  color-scheme: light;
+}
+.example > .code {
+  margin-top: 2px;
+}
+.code > pre {
+  max-height: 330px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  font: 12px / 1.45 var(--win2k-font-mono);
+  tab-size: 2;
+  cursor: var(--win2k-cursor-text, text);
+  user-select: text;
+}
+.code > pre:focus-visible,
+#topic:focus-visible {
+  outline: 1px dotted var(--sys-window-text);
+  outline-offset: -3px;
+}
+.code > .win2k-button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 56px;
+}
+/* Clear of the scroll bar. */
+.code > pre.scrolls + .win2k-button {
+  right: 22px;
+}
+
+.c {
+  color: #006400;
+}
+.s {
+  color: #0000c8;
+}
+.k {
+  color: #0000c8;
+}
+.t {
+  color: #800000;
+}
+.a {
+  color: #b00000;
+}
+.code[data-language="html"] .s {
+  color: #0000c8;
+}
+
+/* ===== Edges and icons ===== */
+
+.edges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px;
+  background: var(--sys-face);
+  color: var(--sys-text);
+}
+.edge {
+  display: grid;
+  min-height: 44px;
+  place-items: center;
+  border: var(--win2k-edge) solid transparent;
+}
+.edge-raised {
+  background: var(--win2k-raised);
+}
+.edge-pressed {
+  background: var(--win2k-pressed);
+}
+.edge-frame {
+  background: var(--win2k-frame);
+}
+.edge-sunken {
+  background: var(--win2k-sunken);
+}
+.edge-etched {
+  background: var(--win2k-etched);
+}
+.edge-raised-thin {
+  border-width: var(--win2k-px);
+  background: var(--win2k-raised-thin);
+}
+.edge-sunken-thin {
+  border-width: var(--win2k-px);
+  background: var(--win2k-sunken-thin);
+}
+
+article .icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 16px 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.icons > li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+/* ===== Phones: the page scrolls and the contents cover it ===== */
+
+@media (width < 720px) {
+  .help {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .help > .win2k-titlebar {
+    height: 24px;
+  }
+  .help > .win2k-toolbar {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    background-color: var(--sys-face);
+  }
+  .narrow {
+    display: inline-flex;
+  }
+  .wide {
+    display: none;
+  }
+  .panes {
+    display: block;
+  }
+  #topic {
+    overflow: visible;
+    font-size: 15px;
+  }
+  article code {
+    font-size: 13px;
+  }
+  article,
+  .pages {
+    padding: 0 12px;
+  }
+  .reference:not(.functions) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .reference:not(.functions) dt {
+    margin-top: 10px;
+  }
+  .demo {
+    padding: 12px;
+  }
+  #contents {
+    position: fixed;
+    z-index: 6;
+    inset: 0;
+    display: none;
+    padding: 8px;
+  }
+  #contents:target {
+    display: block;
+  }
+  #contents .win2k-tree {
+    font-size: 15px;
+  }
+  #contents .win2k-tree-label {
+    min-height: 36px;
+  }
+}
+
+@media print {
+  .help {
+    height: auto;
+  }
+  .panes {
+    display: block;
+  }
+  #contents,
+  .win2k-toolbar,
+  .pages,
+  .code > .win2k-button {
+    display: none;
+  }
+  #topic {
+    overflow: visible;
+  }
+}

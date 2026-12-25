@@ -1,0 +1,9 @@
+<!-- title: Modules | section: Reference | description: Every function, its options and its events. -->
+<p>The modules are plain ES modules with type declarations, in <code>dist/js</code>. Each function takes elements that are already on the page and returns at once. All of them accept <code>{ signal }</code>: abort it and the listeners are gone.</p>
+<x-code lang="js">import { enhance } from "win2kcss";
+
+const controller = new AbortController();
+enhance(document, { signal: controller.signal }); // everything on the page
+controller.abort();                               // and back</x-code>
+<p><code>auto.js</code> is that one call to <code>enhance()</code>. <code>index.min.js</code> has all modules in one file.</p>
+<x-modules></x-modules>

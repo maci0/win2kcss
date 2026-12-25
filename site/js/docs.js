@@ -1,0 +1,47 @@
+/** Runs the examples and adds the copy buttons. The pages work without it. */
+import { enhance } from "win2kcss";
+import { load, save } from "./settings.js";
+
+enhance();
+
+for (const pre of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".code > pre"))) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "win2k-button";
+  button.textContent = "Copy";
+  button.setAttribute("aria-live", "polite");
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      button.textContent = "Copied";
+    } catch {
+      getSelection()?.selectAllChildren(pre);
+      button.textContent = "Selected";
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      button.textContent = "Copy";
+    }, 2000);
+  });
+  pre.classList.toggle("scrolls", pre.scrollHeight > pre.clientHeight);
+  pre.after(button);
+}
+
+const root = document.documentElement;
+const toggle = document.querySelector("#accurate");
+if (toggle instanceof HTMLButtonElement) {
+  toggle.hidden = false;
+  toggle.setAttribute("aria-pressed", String(root.classList.contains("win2k-accurate")));
+  toggle.addEventListener("click", () => {
+    const on = root.classList.toggle("win2k-accurate");
+    toggle.setAttribute("aria-pressed", String(on));
+    save({ ...load(), accurate: on });
+  });
+}
+
+// The topic scrolls, not the page, so Page Down has to reach it.
+const topic = document.querySelector("#topic");
+if (topic instanceof HTMLElement && !location.hash && matchMedia("(width >= 720px)").matches) {
+  topic.focus({ preventScroll: true });
+}

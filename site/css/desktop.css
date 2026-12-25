@@ -1,0 +1,346 @@
+/* Layout of the demo desktop. The library draws the parts. */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+#desktop {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The windows are clamped to the desktop when they open. */
+.win2k-desktop > .win2k-window {
+  max-height: 100%;
+}
+.win2k-desktop > .win2k-window[hidden] {
+  display: none;
+}
+#welcome {
+  top: max(12px, 50% - 240px);
+  left: max(90px, 50% - 252px);
+}
+#notepad {
+  top: 40px;
+  left: 120px;
+  width: 460px;
+  height: 340px;
+}
+#components {
+  top: 24px;
+  left: 100px;
+  width: 640px;
+  height: 420px;
+}
+#display {
+  top: 32px;
+  right: 24px;
+  width: 340px;
+}
+#tasks {
+  top: 80px;
+  left: 180px;
+  width: 400px;
+  height: 330px;
+}
+#mines {
+  top: 60px;
+  left: 260px;
+}
+#trash {
+  top: 110px;
+  left: 150px;
+  width: 440px;
+  height: 260px;
+}
+
+/* ===== Welcome ===== */
+
+.win2k-wizard-banner {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--sys-title), var(--sys-title-grad));
+}
+#welcome .win2k-wizard-page {
+  flex: 1;
+}
+#welcome .win2k-wizard-title {
+  margin-bottom: 4px;
+  font-size: 26px;
+}
+#welcome p {
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+#welcome .lead {
+  font-size: 14px;
+}
+.ways {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.ways > li {
+  display: flex;
+  gap: 10px;
+  line-height: 1.4;
+}
+#welcome .fine {
+  margin: 0;
+  color: color-mix(in srgb, var(--sys-window-text) 70%, var(--sys-window));
+}
+#startup {
+  margin-right: auto;
+}
+
+/* ===== Programs ===== */
+
+#notepad-text {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  outline: 0;
+  resize: none;
+  font: 12px / 1.3 var(--win2k-font-mono);
+}
+#notepad-text.nowrap {
+  white-space: pre;
+}
+
+.explorer {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 3px;
+  min-height: 0;
+  padding: 2px 0;
+}
+.explorer.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.explorer.wide > .win2k-tree {
+  display: none;
+}
+#components-list tr > :last-child {
+  white-space: normal;
+}
+.win2k-table td > img {
+  vertical-align: -4px;
+}
+
+#display .win2k-tab-page {
+  min-height: 190px;
+}
+#display p {
+  margin: 10px 0 0;
+  line-height: 1.4;
+}
+#display .indent {
+  margin: 0 0 8px 19px;
+}
+#display .win2k-color,
+#scheme-css {
+  width: 100%;
+}
+#scheme-css {
+  margin: 4px 0 8px;
+}
+#display-buttons {
+  margin-top: 8px;
+}
+.two {
+  display: flex;
+  gap: 4px;
+}
+
+#tasks .win2k-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#tasks-list,
+#trash-list {
+  flex: 1;
+  min-height: 0;
+}
+
+#run {
+  width: 347px;
+}
+#run .win2k-buttons,
+#shutdown .win2k-buttons {
+  margin-top: 16px;
+}
+#shutdown .win2k-select {
+  width: 100%;
+}
+#shutdown {
+  width: 320px;
+}
+
+/* ===== Mines ===== */
+
+.mines {
+  --cell: max(16px, var(--win2k-target));
+
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+}
+.score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px;
+  background: var(--win2k-sunken), var(--sys-face);
+}
+.counter {
+  padding: 0 2px;
+  background: #000;
+  color: #ff3b30;
+  font: 700 20px / 23px var(--win2k-font-mono);
+}
+#mines-new {
+  min-width: 26px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.field {
+  display: grid;
+  grid-template-columns: repeat(9, var(--cell));
+  justify-content: center;
+  background: var(--win2k-sunken), var(--sys-face);
+  touch-action: manipulation;
+}
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background:
+    linear-gradient(var(--sys-shadow) 0 0) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--sys-shadow) 0 0) 0 0 / 1px 100% no-repeat,
+    var(--sys-face);
+  color: var(--sys-text);
+  font: 700 calc(var(--cell) * 0.7) / 1 var(--win2k-font);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cell.covered {
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+}
+.cell.flag {
+  background:
+    var(--win2k-raised),
+    url("../icons/flag.svg") center / 75% no-repeat,
+    var(--sys-face);
+}
+.cell.mine {
+  background:
+    url("../icons/mine.svg") center / 75% no-repeat,
+    var(--sys-face);
+}
+.cell.hit {
+  background-color: #ff4040;
+}
+.cell:focus-visible {
+  outline: 1px dotted var(--sys-text);
+  outline-offset: -3px;
+}
+.cell[data-n="1"] {
+  color: #0000e0;
+}
+.cell[data-n="2"] {
+  color: #006400;
+}
+.cell[data-n="3"] {
+  color: #c00000;
+}
+.cell[data-n="4"] {
+  color: #000070;
+}
+.cell[data-n="5"] {
+  color: #700000;
+}
+.cell[data-n="6"] {
+  color: #005858;
+}
+
+/* ===== The rest ===== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#off {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  border: 0;
+  background: #000;
+  color: #e88a1a;
+  font: 700 24px / 1.4 var(--win2k-font);
+}
+
+@media (scripting: none) {
+  [data-open]:is(button),
+  #startup,
+  #welcome-close,
+  .win2k-taskbar {
+    display: none;
+  }
+}
+
+/* ===== Phones ===== */
+
+@media (width < 600px) {
+  .win2k-desktop > .win2k-window {
+    max-width: calc(100% - 8px);
+  }
+  #welcome {
+    inset: 4px auto auto 4px;
+  }
+  #welcome .win2k-wizard-banner {
+    display: none;
+  }
+  #welcome {
+    font-size: 13px;
+  }
+  #display {
+    inset: 4px auto auto 4px;
+  }
+  .mines {
+    --cell: 32px;
+  }
+  .explorer {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .win2k-tasks {
+    overflow: hidden;
+  }
+}
+@media (height < 520px) {
+  #welcome {
+    top: 4px;
+  }
+}

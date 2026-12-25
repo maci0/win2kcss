@@ -1,0 +1,32 @@
+<!-- title: Windows | section: Components | description: Title bar, buttons, content and the sizing frame. -->
+<p>A window is a flex column: title bar, then whatever you put below it, such as a menu bar, a <code>win2k-content</code> area and a status bar.</p>
+<x-example name="window"></x-example>
+<p>Only the window in use has the blue title. The others get <code>win2k-inactive</code>; the <a href="../desktop/">desktop module</a> does that for you.</p>
+<x-example name="window-inactive"></x-example>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-window</code></dt><dd>The frame. A flex column with <code>position: relative</code>.</dd>
+<dt><code>win2k-inactive</code></dt><dd>On the window, while another one is in use.</dd>
+<dt><code>win2k-titlebar</code></dt><dd>Holds an optional 16px image, the title and the buttons.</dd>
+<dt><code>win2k-titlebar-text</code></dt><dd>The title. A heading works: its own margins and size are reset.</dd>
+<dt><code>win2k-titlebar-buttons</code></dt><dd>Keeps two or more buttons together.</dd>
+<dt><code>win2k-titlebar-btn</code></dt><dd>One button, 16 by 14 pixels. Give it an <code>aria-label</code> and one of the five glyph classes below.</dd>
+<dt><code>win2k-minimize</code></dt><dd>Glyph.</dd>
+<dt><code>win2k-maximize</code></dt><dd>Glyph.</dd>
+<dt><code>win2k-restore</code></dt><dd>Glyph.</dd>
+<dt><code>win2k-close</code></dt><dd>Glyph. Stands 2px apart from the button before it.</dd>
+<dt><code>win2k-help</code></dt><dd>Glyph.</dd>
+<dt><code>win2k-content</code></dt><dd>Fills the rest of the window, with the usual margin, and scrolls.</dd>
+<dt><code>win2k-resize</code></dt><dd>A sizing handle. <code>resizable()</code> adds the eight of them.</dd>
+</dl>
+<h2>Moving and sizing</h2>
+<x-code lang="js">import { draggable, resizable, toggleMaximize } from "win2kcss/js/window.js";
+
+draggable(win);       // by the title bar, with mouse, pen or finger
+resizable(win);       // by the frame, down to the 112 by 27 pixels Windows allowed
+toggleMaximize(win);  // and back</x-code>
+<p>The window needs <code>position: absolute</code> or <code>fixed</code>. It cannot leave its container by the top, and 48 pixels of it stay reachable at the other sides. <code>clamp(win)</code> brings it back when the container has shrunk, and <code>moveWithKeys(win, "move")</code> or <code>"size"</code> does the same with the arrow keys. <code>isMaximized(win)</code> tells the state.</p>
+<dl class="reference">
+<dt><code>win2k:move</code></dt><dd>Fires on the window when a drag ends.</dd>
+<dt><code>win2k:resize</code></dt><dd>Fires when sizing ends, and on maximize and restore.</dd>
+</dl>

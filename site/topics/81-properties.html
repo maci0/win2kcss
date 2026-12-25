@@ -1,0 +1,82 @@
+<!-- title: Custom properties | section: Reference | description: Every custom property with its default. -->
+<h2>Colors</h2>
+<p>Set these. Each is named after the <code>GetSysColor</code> index it stands for, except <code>--sys-error</code>.</p>
+<x-properties>
+<x-property name="--sys-desktop">The desktop</x-property>
+<x-property name="--sys-app-workspace">Behind the windows of a program, and the places bar</x-property>
+<x-property name="--sys-face">Dialogs, buttons, bars</x-property>
+<x-property name="--sys-hilight">Lit edge</x-property>
+<x-property name="--sys-light">Inner lit edge</x-property>
+<x-property name="--sys-shadow">Inner shaded edge</x-property>
+<x-property name="--sys-dk-shadow">Outer shaded edge</x-property>
+<x-property name="--sys-text">Text on the face</x-property>
+<x-property name="--sys-gray-text">Disabled text</x-property>
+<x-property name="--sys-window">Fields, lists and documents</x-property>
+<x-property name="--sys-window-text">Text in them</x-property>
+<x-property name="--sys-frame">Ring of the default button, border of tooltips</x-property>
+<x-property name="--sys-title">Title bar, left end</x-property>
+<x-property name="--sys-title-grad">Title bar, right end</x-property>
+<x-property name="--sys-title-text">Title text</x-property>
+<x-property name="--sys-ititle">Inactive title bar, left end</x-property>
+<x-property name="--sys-ititle-grad">Inactive title bar, right end</x-property>
+<x-property name="--sys-ititle-text">Inactive title text</x-property>
+<x-property name="--sys-sel">Selection</x-property>
+<x-property name="--sys-sel-text">Selected text</x-property>
+<x-property name="--sys-hot">Links</x-property>
+<x-property name="--sys-menu">Menus</x-property>
+<x-property name="--sys-menu-text">Menu text</x-property>
+<x-property name="--sys-info">Tooltips</x-property>
+<x-property name="--sys-info-text">Tooltip text</x-property>
+<x-property name="--sys-scrollbar">Scroll bars where the browser draws them</x-property>
+<x-property name="--sys-error">Error messages and invalid fields</x-property>
+</x-properties>
+<h2>Text and size</h2>
+<x-properties>
+<x-property name="--win2k-font">Font family</x-property>
+<x-property name="--win2k-font-mono">Font family of console text</x-property>
+<x-property name="--win2k-font-size">Font size, 8pt</x-property>
+<x-property name="--win2k-target">Smallest height of buttons, fields and rows</x-property>
+<x-property name="--win2k-px">One line of an edge: one device pixel at the usual zoom steps. Read it, do not set it.</x-property>
+<x-property name="--win2k-edge">The border width of a box with an edge, two lines</x-property>
+</x-properties>
+<h2>Edges</h2>
+<p>Lists of <code>background</code> layers, shown under <a href="../edges/">edges</a>.</p>
+<x-properties>
+<x-property name="--win2k-raised">Push buttons</x-property>
+<x-property name="--win2k-pressed">Push buttons, held down</x-property>
+<x-property name="--win2k-frame">Windows, menus, scroll bar buttons</x-property>
+<x-property name="--win2k-sunken">Fields, lists, check boxes</x-property>
+<x-property name="--win2k-etched">Group boxes</x-property>
+<x-property name="--win2k-raised-thin">One line: tool buttons and menu titles under the pointer</x-property>
+<x-property name="--win2k-sunken-thin">One line: status bar panes, progress bars, the tray</x-property>
+<x-property name="--win2k-dither">The checkerboard behind latched buttons and in scroll bars</x-property>
+</x-properties>
+<h2>Glyphs</h2>
+<p>The arrows are gradients for <code>background-image</code> or <code>mask-image</code> and take the text color. Size them 7 by 4 pixels, or 4 by 7.</p>
+<x-properties>
+<x-property name="--win2k-arrow-up">Arrow head</x-property>
+<x-property name="--win2k-arrow-down">Arrow head</x-property>
+<x-property name="--win2k-arrow-left">Arrow head</x-property>
+<x-property name="--win2k-arrow-right">Arrow head</x-property>
+<x-property name="--win2k-tick">Check mark, 7 by 7, for <code>mask-image</code></x-property>
+</x-properties>
+<h2>On single components</h2>
+<p>These have no value until you set them on the element or above it.</p>
+<x-properties>
+<x-property name="--win2k-surface">Color behind the label of a group box, when it is not the face</x-property>
+<x-property name="--win2k-desktop-text">Icon labels on a desktop. White by default.</x-property>
+<x-property name="--win2k-ticks">Steps between the ends of a trackbar with ticks. 10 by default.</x-property>
+</x-properties>
+<h2>Cursors</h2>
+<p>Defined by <code>cursors.css</code>. Without that sheet the browser's own cursors stay.</p>
+<x-properties>
+<x-property name="--win2k-cursor-arrow">Everywhere</x-property>
+<x-property name="--win2k-cursor-link">Links</x-property>
+<x-property name="--win2k-cursor-text">Fields</x-property>
+<x-property name="--win2k-cursor-wait">Inside <code>aria-busy="true"</code></x-property>
+<x-property name="--win2k-cursor-move">For your own use</x-property>
+<x-property name="--win2k-cursor-ns">Sizing</x-property>
+<x-property name="--win2k-cursor-ew">Sizing</x-property>
+<x-property name="--win2k-cursor-nwse">Sizing</x-property>
+<x-property name="--win2k-cursor-nesw">Sizing</x-property>
+</x-properties>

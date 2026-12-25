@@ -1,0 +1,13 @@
+<!-- title: Tree views | section: Components | description: Trees from nested lists, with or without a script. -->
+<p>With <code>&lt;details&gt;</code> a tree opens and closes on its own, which suits navigation. The contents list of this page is one.</p>
+<x-example name="tree-details"></x-example>
+<p>With <code>role="tree"</code> and the module it has a selection, and the keys of the tree in Explorer.</p>
+<x-example name="tree"></x-example>
+<dl class="reference">
+<dt><code>win2k-tree</code></dt><dd>On the outer list.</dd>
+<dt><code>win2k-tree-label</code></dt><dd>The text of an item: a <code>&lt;span&gt;</code>, a link or the <code>&lt;summary&gt;</code>. <code>aria-current</code> on it, or <code>aria-selected</code> on the item, highlights it.</dd>
+</dl>
+<x-code lang="js">import { tree } from "win2kcss/js/tree.js";
+
+tree(document.querySelector(".win2k-tree"));</x-code>
+<p>Left and Right close and open a branch or move a level, <kbd>*</kbd> opens everything below, and typing jumps to a name. The tree fires <code>win2k:change</code>, <code>win2k:toggle</code> and <code>win2k:activate</code>.</p>

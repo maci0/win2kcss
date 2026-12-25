@@ -1,0 +1,13 @@
+<!-- title: List boxes | section: Components | description: A list with one or more selected rows. -->
+<x-example name="listbox"></x-example>
+<dl class="reference">
+<dt><code>win2k-listbox</code></dt><dd>The box. Give it a height.</dd>
+<dt><code>win2k-listbox-item</code></dt><dd>A row, with room for a 16px image. <code>aria-selected="true"</code> highlights it.</dd>
+</dl>
+<x-code lang="js">import { listbox } from "win2kcss/js/list.js";
+
+const list = listbox(document.querySelector("#files"));
+box.addEventListener("win2k:change", (event) => show(event.detail.items));
+box.addEventListener("win2k:activate", (event) => open(event.target));</x-code>
+<p>Arrow keys, Page Up, Page Down, Home and End move, typing jumps to a name, and Enter or a double click activates. With <code>aria-multiselectable="true"</code>, Shift and Ctrl select several rows and Ctrl+A all of them. You can replace the rows at any time.</p>
+<p>The module also runs a <a href="../list-views/">list view</a>. It returns <code>select(row)</code> and <code>selected()</code>.</p>

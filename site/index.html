@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" class="win2k">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+<title>win2kcss - the Windows 2000 interface for the web</title>
+<meta name="description" content="CSS components that draw the Windows 2000 interface pixel by pixel. No dependencies, no build step, small optional modules for menus, windows and dialogs.">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="win2kcss">
+<meta property="og:description" content="The Windows 2000 interface for the web, in {{size:css/win2k}} of CSS.">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{image}}">
+<meta property="og:image:alt" content="A Windows 2000 style desktop in a browser, with several windows open">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="dist/icons/logo.svg">
+<link rel="stylesheet" href="dist/css/tokens.min.css" data-size="{{size:css/tokens}}">
+<link rel="stylesheet" href="dist/css/core.min.css" data-size="{{size:css/core}}">
+<link rel="stylesheet" href="dist/css/shell.min.css" data-size="{{size:css/shell}}">
+<link rel="stylesheet" href="dist/css/controls.min.css" data-size="{{size:css/controls}}">
+<link rel="stylesheet" href="dist/css/explorer.min.css" data-size="{{size:css/explorer}}">
+<link rel="stylesheet" href="dist/css/dialogs.min.css" data-size="{{size:css/dialogs}}">
+<link rel="stylesheet" href="dist/css/cursors.min.css" data-size="{{size:css/cursors}}">
+<link rel="stylesheet" href="css/desktop.css">
+<script src="js/restore.js"></script>
+<script type="module" src="js/desktop.js"></script>
+</head>
+<body>
+<main class="win2k-desktop" id="desktop">
+  <div class="win2k-icons" role="group" aria-label="Desktop">
+    <button type="button" class="win2k-icon" data-open="components"><img src="dist/icons/computer.svg" alt=""><span class="win2k-icon-label">Components</span></button>
+    <a class="win2k-icon" href="docs/install/"><img src="dist/icons/help.svg" alt=""><span class="win2k-icon-label">Installing</span></a>
+    <button type="button" class="win2k-icon" data-open="notepad"><img src="dist/icons/text.svg" alt=""><span class="win2k-icon-label">install.txt</span></button>
+    <button type="button" class="win2k-icon" data-open="display"><img src="dist/icons/display.svg" alt=""><span class="win2k-icon-label">Display</span></button>
+    <button type="button" class="win2k-icon" data-open="tasks"><img src="dist/icons/settings.svg" alt=""><span class="win2k-icon-label">Task Manager</span></button>
+    <button type="button" class="win2k-icon" data-open="mines"><img src="icons/mine.svg" alt=""><span class="win2k-icon-label">Mines</span></button>
+    <a class="win2k-icon" href="https://github.com/maci0/win2kcss"><img src="dist/icons/globe.svg" alt=""><span class="win2k-icon-label">Source code</span></a>
+    <button type="button" class="win2k-icon" data-open="trash"><img src="dist/icons/trash-full.svg" alt="" id="trash-icon"><span class="win2k-icon-label">Trash</span></button>
+  </div>
+
+  <section class="win2k-window win2k-wizard" id="welcome" data-icon="dist/icons/logo.svg" aria-labelledby="welcome-title">
+    <div class="win2k-titlebar">
+      <img src="dist/icons/logo.svg" width="16" height="16" alt="">
+      <span class="win2k-titlebar-text" id="welcome-title">Welcome</span>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-wizard-page">
+      <div class="win2k-wizard-banner"><img src="dist/icons/logo.svg" width="96" height="96" alt=""></div>
+      <div class="win2k-wizard-body">
+        <h1 class="win2k-wizard-title">win2kcss</h1>
+        <p class="lead">The Windows 2000 interface for the web, in {{size:css/win2k}} of CSS.</p>
+        <p>Everything on this page is made with it: plain HTML, <code>win2k-*</code> classes and a few small scripts for dragging and menus. No images of controls, no framework, no build step.</p>
+        <ul class="ways">
+          <li><img src="dist/icons/help.svg" width="32" height="32" alt=""><span><a href="docs/install/">Add it to your page</a><br>One link tag is enough.</span></li>
+          <li><img src="dist/icons/computer.svg" width="32" height="32" alt=""><span><a href="docs/windows/">See the components</a><br>Each with markup to copy.</span></li>
+          <li><img src="dist/icons/display.svg" width="32" height="32" alt=""><span><a href="docs/theming/" data-open="display">Pick your own colors</a><br>The desktop changes as you go.</span></li>
+        </ul>
+        <p class="fine">Version {{version}}, MIT license. An independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of Microsoft Corporation.</p>
+      </div>
+    </div>
+    <div class="win2k-buttons">
+      <label class="win2k-label" id="startup"><input type="checkbox" class="win2k-checkbox" id="show-welcome" checked> Show this at startup</label>
+      <a class="win2k-button win2k-default" href="docs/overview/">Help</a>
+      <button type="button" class="win2k-button" id="welcome-close">Close</button>
+    </div>
+  </section>
+
+  <section class="win2k-window" id="notepad" data-icon="dist/icons/text.svg" aria-labelledby="notepad-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/text.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="notepad-title">install.txt - Notepad</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <ul class="win2k-menubar" role="menubar" aria-label="Notepad">
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>F</u>ile</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="File">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="new"><span><u>N</u>ew</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="reopen"><span><u>O</u>pen install.txt</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="save"><span><u>S</u>ave As...</span></button></li>
+          <li class="win2k-separator" role="separator"></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="exit"><span>E<u>x</u>it</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>E</u>dit</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Edit">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="copy"><span><u>C</u>opy All</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="select"><span>Select <u>A</u>ll</span><span class="win2k-menu-shortcut">Ctrl+A</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="date"><span>Time/<u>D</u>ate</span><span class="win2k-menu-shortcut">F5</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span>F<u>o</u>rmat</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Format">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitemcheckbox" aria-checked="true" data-do="wrap"><span><u>W</u>ord Wrap</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>H</u>elp</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Help">
+          <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/install/"><span><u>H</u>elp Topics</span></a></li>
+          <li class="win2k-separator" role="separator"></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="about"><span><u>A</u>bout Notepad</span></button></li>
+        </ul>
+      </li>
+    </ul>
+    <textarea class="win2k-sunken" id="notepad-text" aria-label="install.txt" spellcheck="false">Installing win2kcss
+===================
+
+1. Download win2kcss-{{version}}.tar.gz from
+   https://github.com/maci0/win2kcss/releases
+
+2. Copy "dist" next to your page and add:
+
+&lt;html lang="en" class="win2k"&gt;
+&lt;link rel="stylesheet" href="dist/css/win2k.min.css"&gt;
+&lt;script type="module" src="dist/js/auto.js"&gt;&lt;/script&gt;
+
+3. Write HTML:
+
+&lt;button type="button" class="win2k-button"&gt;OK&lt;/button&gt;
+
+The script is optional. So is most of the CSS: every sheet
+can be linked on its own.
+
+Bundlers, Zig and themes for existing sites: see Help.
+</textarea>
+  </section>
+
+  <section class="win2k-window" id="components" data-icon="dist/icons/computer.svg" aria-labelledby="components-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/computer.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="components-title">Components</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-toolbar" role="toolbar" aria-label="Components">
+      <button type="button" class="win2k-tool" id="components-open"><img src="dist/icons/folder-open.svg" alt=""> Open</button>
+      <span class="win2k-separator"></span>
+      <button type="button" class="win2k-tool" id="components-folders" aria-pressed="true"><img src="dist/icons/folder.svg" alt=""> Folders</button>
+    </div>
+    <div class="explorer">
+      <ul class="win2k-tree" id="components-tree" role="tree" aria-label="Folders">
+        <li role="treeitem" aria-expanded="true" aria-selected="false">
+          <span class="win2k-tree-label"><img src="dist/icons/help.svg" width="16" height="16" alt=""> win2kcss</span>
+          <ul role="group">
+            <li role="treeitem" aria-selected="false" data-section="Getting started"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" alt=""> Getting started</span></li>
+            <li role="treeitem" aria-selected="true" data-section="Components"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" alt=""> Components</span></li>
+            <li role="treeitem" aria-selected="false" data-section="Reference"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" alt=""> Reference</span></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="win2k-listview" id="components-list" tabindex="0" role="region" aria-label="Topics">
+        <table class="win2k-table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
+{{topics}}
+        </table>
+      </div>
+    </div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane" role="status" id="components-status"></span>
+      <span class="win2k-grip"></span>
+    </div>
+  </section>
+
+  <section class="win2k-window win2k-dialog" id="display" data-icon="dist/icons/display.svg" aria-labelledby="display-title" hidden>
+    <div class="win2k-titlebar">
+      <h2 class="win2k-titlebar-text" id="display-title">Display Properties</h2>
+      <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+    </div>
+    <div class="win2k-content">
+      <div class="win2k-tabs" role="tablist" aria-label="Display Properties">
+        <button type="button" class="win2k-tab" role="tab" aria-selected="true" aria-controls="display-colors" id="display-tab-1">Appearance</button>
+        <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="display-effects" id="display-tab-2">Effects</button>
+        <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="display-css" id="display-tab-3">CSS</button>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="display-colors" aria-labelledby="display-tab-1">
+        <div class="win2k-fields">
+          <label for="scheme">Scheme:</label>
+          <select class="win2k-select" id="scheme"></select>
+          <label for="color-desktop">Desktop:</label>
+          <input type="color" class="win2k-color" id="color-desktop" data-seed="desktop">
+          <label for="color-face">3D Objects:</label>
+          <input type="color" class="win2k-color" id="color-face" data-seed="face">
+          <label for="color-title">Active title bar:</label>
+          <span class="two"><input type="color" class="win2k-color" id="color-title" data-seed="title"><input type="color" class="win2k-color" aria-label="Active title bar, right end" data-seed="titleGrad"></span>
+          <label for="color-window">Window:</label>
+          <input type="color" class="win2k-color" id="color-window" data-seed="window">
+        </div>
+        <p>Edges and text colors follow from these. Text stays at 4.5:1 or better.</p>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="display-effects" aria-labelledby="display-tab-2" hidden>
+        <fieldset class="win2k-groupbox">
+          <legend>Colors and sizes</legend>
+          <label class="win2k-label"><input type="radio" class="win2k-radio" name="era" value="readable" checked> Readable</label>
+          <p class="indent">Contrast of 4.5:1 and rows at least 24 pixels high.</p>
+          <label class="win2k-label"><input type="radio" class="win2k-radio" name="era" value="accurate"> As they were in 1999</label>
+          <p class="indent">Pale gray text, light blue title bars, 13 pixel rows.</p>
+        </fieldset>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="display-css" aria-labelledby="display-tab-3" hidden>
+        <label for="scheme-css">Put this after the stylesheet:</label>
+        <textarea class="win2k-edit" id="scheme-css" rows="9" readonly spellcheck="false"></textarea>
+        <div class="win2k-buttons">
+          <button type="button" class="win2k-button" id="copy-css">Copy CSS</button>
+          <button type="button" class="win2k-button" id="copy-link">Copy link to this scheme</button>
+        </div>
+      </div>
+      <div class="win2k-buttons" id="display-buttons">
+        <button type="button" class="win2k-button win2k-default" id="display-ok">OK</button>
+        <button type="button" class="win2k-button" id="display-reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="win2k-window" id="tasks" data-icon="dist/icons/settings.svg" aria-labelledby="tasks-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/settings.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="tasks-title">Task Manager</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-content">
+      <div class="win2k-listview" id="tasks-list" tabindex="0" role="region" aria-label="Stylesheets">
+        <table class="win2k-table">
+          <thead><tr><th scope="col">Stylesheet</th><th scope="col">Size</th><th scope="col">Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="win2k-buttons"><button type="button" class="win2k-button" id="end-task" disabled><span><u>E</u>nd Task</span></button></div>
+    </div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane" role="status" id="tasks-status"></span>
+      <span class="win2k-statusbar-pane">CSS: {{size:css/win2k}}</span>
+      <span class="win2k-statusbar-pane">Scripts: {{size:js/index}}</span>
+      <span class="win2k-grip"></span>
+    </div>
+  </section>
+
+  <section class="win2k-window win2k-dialog" id="mines" data-icon="icons/mine.svg" aria-labelledby="mines-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="icons/mine.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="mines-title">Mines</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-raised mines">
+      <div class="win2k-sunken score">
+        <output class="counter" id="mines-left" aria-label="Mines left">010</output>
+        <button type="button" class="win2k-button" id="mines-new" aria-label="New game"><img src="icons/face-play.svg" width="17" height="17" alt=""></button>
+        <output class="counter" id="mines-time" aria-label="Seconds">000</output>
+      </div>
+      <div class="win2k-sunken field" id="mines-field" role="group" aria-label="Minefield, 9 by 9"></div>
+      <p class="sr-only" role="status" id="mines-status"></p>
+    </div>
+  </section>
+
+  <section class="win2k-window" id="trash" data-icon="dist/icons/trash.svg" aria-labelledby="trash-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/trash.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="trash-title">Trash</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-toolbar" role="toolbar" aria-label="Trash">
+      <button type="button" class="win2k-tool" id="empty-trash"><img src="dist/icons/delete.svg" alt=""> Empty Trash</button>
+    </div>
+    <div class="win2k-listview" id="trash-list" tabindex="0" role="region" aria-label="Deleted files">
+      <table class="win2k-table">
+        <thead><tr><th scope="col">Name</th><th scope="col">Original location</th><th scope="col">Size</th></tr></thead>
+        <tbody>
+          <tr><td><img src="dist/icons/image.svg" width="16" height="16" alt=""> corner-top-left.gif</td><td>buttons</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/image.svg" width="16" height="16" alt=""> corner-top-left-hover.gif</td><td>buttons</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/image.svg" width="16" height="16" alt=""> spacer.gif</td><td>everywhere</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/text.svg" width="16" height="16" alt=""> border-radius.htc</td><td>hacks</td><td>12 KB</td></tr>
+          <tr><td><img src="dist/icons/folder.svg" width="16" height="16" alt=""> node_modules</td><td>of the consumer</td><td>412 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane" role="status" id="trash-status">5 object(s)</span>
+      <span class="win2k-grip"></span>
+    </div>
+  </section>
+</main>
+
+<div class="win2k-taskbar" role="region" aria-label="Taskbar">
+  <button type="button" class="win2k-button win2k-start" id="start" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/logo.svg" alt=""> Start</button>
+  <ul class="win2k-menu win2k-start-menu" role="menu" aria-label="Start">
+    <li class="win2k-start-banner" role="none">win2kcss</li>
+    <li role="none">
+      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/program.svg" alt=""><span><u>P</u>rograms</span></button>
+      <ul class="win2k-menu" role="menu" aria-label="Programs">
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="components"><img src="dist/icons/computer.svg" alt=""><span><u>C</u>omponents</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" alt=""><span><u>M</u>ines</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/text.svg" alt=""><span><u>N</u>otepad</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/settings.svg" alt=""><span><u>T</u>ask Manager</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="welcome"><img src="dist/icons/logo.svg" alt=""><span><u>W</u>elcome</span></button></li>
+      </ul>
+    </li>
+    <li role="none">
+      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/documents.svg" alt=""><span><u>D</u>ocuments</span></button>
+      <ul class="win2k-menu" role="menu" aria-label="Documents">
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/install/"><img src="dist/icons/text.svg" alt=""><span><u>I</u>nstalling</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/existing/"><img src="dist/icons/text.svg" alt=""><span>In an <u>e</u>xisting page</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/classes/"><img src="dist/icons/text.svg" alt=""><span><u>C</u>lasses</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/properties/"><img src="dist/icons/text.svg" alt=""><span>Custom <u>p</u>roperties</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/modules/"><img src="dist/icons/text.svg" alt=""><span><u>M</u>odules</span></a></li>
+      </ul>
+    </li>
+    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="display"><img src="dist/icons/display.svg" alt=""><span>Di<u>s</u>play</span></button></li>
+    <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/overview/"><img src="dist/icons/help.svg" alt=""><span><u>H</u>elp</span></a></li>
+    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" id="start-run"><img src="dist/icons/run.svg" alt=""><span><u>R</u>un...</span></button></li>
+    <li class="win2k-separator" role="separator"></li>
+    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" id="start-shutdown"><img src="dist/icons/power.svg" alt=""><span>Sh<u>u</u>t Down...</span></button></li>
+  </ul>
+  <div class="win2k-tasks" role="group" aria-label="Open windows"></div>
+  <div class="win2k-tray">
+    <button type="button" class="win2k-tray-icon" data-open="display" aria-label="Display Properties" data-tooltip="Colors and contrast"><img src="dist/icons/display.svg" width="16" height="16" alt=""></button>
+    <time class="win2k-clock"></time>
+  </div>
+</div>
+
+<dialog class="win2k-window win2k-dialog" id="run" aria-labelledby="run-title">
+  <div class="win2k-titlebar">
+    <h2 class="win2k-titlebar-text" id="run-title">Run</h2>
+    <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+  </div>
+  <form class="win2k-content" method="dialog">
+    <div class="win2k-msgbox-text"><img src="dist/icons/run.svg" alt=""><span>Type the name of a program or of a help topic. Try mines, or tabs.</span></div>
+    <div class="win2k-fields">
+      <label for="run-name">Open:</label>
+      <input class="win2k-edit" id="run-name" list="run-names" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+    </div>
+    <datalist id="run-names"></datalist>
+    <div class="win2k-buttons">
+      <button type="submit" class="win2k-button win2k-default" value="ok">OK</button>
+      <button type="submit" class="win2k-button" value="">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="win2k-window win2k-dialog" id="shutdown" aria-labelledby="shutdown-title">
+  <div class="win2k-titlebar">
+    <h2 class="win2k-titlebar-text" id="shutdown-title">Shut Down</h2>
+    <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+  </div>
+  <form class="win2k-content" method="dialog">
+    <div class="win2k-msgbox-text"><img src="dist/icons/power.svg" alt=""><label for="shutdown-what">What do you want the page to do?</label></div>
+    <select class="win2k-select" id="shutdown-what" autofocus>
+      <option value="off">Shut down</option>
+      <option value="restart">Restart</option>
+      <option value="reset">Restart and forget my settings</option>
+    </select>
+    <div class="win2k-buttons">
+      <button type="submit" class="win2k-button win2k-default" value="ok">OK</button>
+      <button type="submit" class="win2k-button" value="">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<button type="button" id="off" hidden>It is now safe to close this tab.</button>
+</body>
+</html>

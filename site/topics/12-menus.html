@@ -1,0 +1,33 @@
+<!-- title: Menus | section: Components | description: Menu bars, submenus and context menus, with or without a script. -->
+<p>A title is a button with <code>aria-haspopup</code>, and its menu comes right after it. <code>aria-expanded</code> opens it. Try the arrow keys, the underlined letters, Home, End and Escape.</p>
+<x-example name="menubar"></x-example>
+<h2>Without a script</h2>
+<p>Leave <code>aria-expanded</code> out and the menu opens on hover and focus:</p>
+<x-example name="menu-css"></x-example>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-menubar</code></dt><dd>The bar.</dd>
+<dt><code>win2k-menubar-item</code></dt><dd>A title in the bar.</dd>
+<dt><code>win2k-menu</code></dt><dd>A menu or submenu.</dd>
+<dt><code>win2k-menu-item</code></dt><dd>A row: a button or a link. <code>aria-disabled</code>, <code>aria-checked</code> and <code>role="menuitemradio"</code> show as grayed, ticked and dotted. A 16px <code>&lt;img&gt;</code> takes the place of the tick.</dd>
+<dt><code>win2k-menu-shortcut</code></dt><dd>Text at the right end of a row.</dd>
+<dt><code>win2k-separator</code></dt><dd>The etched line. Also works on an <code>&lt;hr&gt;</code> and, standing up, in a toolbar.</dd>
+<dt><code>win2k-flip</code></dt><dd>On a submenu that opens to the left. The module sets it at the edge of the screen.</dd>
+</dl>
+<h2>Modules</h2>
+<x-code lang="js">import { contextMenu, createMenu, menubar, menuButton } from "win2kcss/js/menu.js";
+
+menubar(document.querySelector(".win2k-menubar"));
+menuButton(document.querySelector("#more")); // one button with a menu after it
+
+contextMenu(list, createMenu([
+  { label: "&amp;Open\tEnter", action: open },
+  { label: "&amp;Large icons", checked: true, action: toggleSize },
+  "-",
+  { label: "&amp;New", items: [{ label: "&amp;Folder", action: newFolder }] },
+]));</x-code>
+<p>Labels use the notation of resource files: <code>&amp;</code> before the access key, a tab before the shortcut. <code>menuLabel()</code> turns one into markup. The shortcut is only text; listening for it is up to you.</p>
+<dl class="reference">
+<dt><code>click</code></dt><dd>Choosing an item clicks it. By then the menu is closed, focus is back where it was and a check mark has changed.</dd>
+<dt><code>win2k:select</code></dt><dd>Follows on the item, and bubbles, so one listener can serve all menus.</dd>
+</dl>

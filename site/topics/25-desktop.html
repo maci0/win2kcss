@@ -1,0 +1,36 @@
+<!-- title: Desktop and taskbar | section: Components | description: Icons, the taskbar, the Start menu and a window manager. -->
+<p>Drag the window, minimize it, press Start. <code>auto.js</code> runs all of this from the markup.</p>
+<x-example name="desktop"></x-example>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-desktop</code></dt><dd>The area windows live in. Give it a height. Windows directly inside are positioned by <code>left</code> and <code>top</code>.</dd>
+<dt><code>win2k-icons</code></dt><dd>A grid of icons that fills columns from the top left.</dd>
+<dt><code>win2k-icon</code></dt><dd>A button or link with a 32px image and a label.</dd>
+<dt><code>win2k-icon-label</code></dt><dd>The label: two lines, and the whole name when selected. <code>--win2k-desktop-text</code> is its color on a desktop.</dd>
+<dt><code>win2k-taskbar</code></dt><dd>The bar below the desktop.</dd>
+<dt><code>win2k-start</code></dt><dd>With <code>win2k-button</code>: the Start button.</dd>
+<dt><code>win2k-start-menu</code></dt><dd>With <code>win2k-menu</code>, right after the Start button. Its first level has 32px icons.</dd>
+<dt><code>win2k-start-banner</code></dt><dd>The text up the left side of the Start menu.</dd>
+<dt><code>win2k-tasks</code></dt><dd>Where the window buttons go.</dd>
+<dt><code>win2k-task</code></dt><dd>With <code>win2k-button</code>: one window button. <code>aria-pressed="true"</code> marks the window in use.</dd>
+<dt><code>win2k-tray</code></dt><dd>The sunken field at the right.</dd>
+<dt><code>win2k-tray-icon</code></dt><dd>A 16px icon button in it.</dd>
+<dt><code>win2k-clock</code></dt><dd>The time.</dd>
+<dt><code>win2k-flyout</code></dt><dd>With <code>win2k-window</code>, inside the taskbar: a small window above the tray, such as a volume control.</dd>
+</dl>
+<h2>Module</h2>
+<x-code lang="js">import { clock, desktop } from "win2kcss/js/desktop.js";
+import { icons } from "win2kcss/js/list.js";
+
+const shell = desktop(document.querySelector(".win2k-desktop"), {
+  tasks: document.querySelector(".win2k-tasks"),
+});
+shell.open(notepad); // shows a window, raises it and gives it focus
+clock(document.querySelector(".win2k-clock"));
+icons(document.querySelector(".win2k-icons"));</x-code>
+<p>Windows drag, stack, minimize to the taskbar, maximize and close. A right click on a title bar or a taskbar button opens the system menu, where Move and Size work with the arrow keys. <code>shell</code> has <code>open</code>, <code>close</code>, <code>minimize</code>, <code>raise</code>, <code>adopt</code> for a window you add later, and <code>windows()</code>.</p>
+<dl class="reference">
+<dt><code>win2k:open</code></dt><dd>Fires on a window when it is shown.</dd>
+<dt><code>win2k:close</code></dt><dd>Fires before it is hidden. Call <code>preventDefault()</code> to keep it open.</dd>
+<dt><code>win2k:activate</code></dt><dd>Fires on an icon for a double click, Enter or a tap.</dd>
+</dl>

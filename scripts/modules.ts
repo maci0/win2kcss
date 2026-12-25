@@ -1,0 +1,73 @@
+/** Reads the type declarations of the modules into the module reference. */
+import { escapeHtml, highlight } from "./highlight.ts";
+
+/** Order on the page, with the title of each module. */
+const order: Record<string, string> = {
+  enhance: "Everything at once",
+  window: "Windows",
+  desktop: "Desktop",
+  dialog: "Dialogs",
+  menu: "Menus",
+  list: "Lists and icons",
+  tabs: "Tabs",
+  tree: "Trees",
+  spinner: "Spinners",
+  tooltip: "Tooltips",
+};
+
+/** A doc comment as HTML, without its tags. An indented block is an example. */
+function prose(comment: string): string {
+  const lines = comment.split("\n").map((line) => line.replace(/^\s*\*? ?/, ""));
+  const text = lines
+    .join("\n")
+    .replace(/(^|\s)@(?:param|returns|typedef|property)[\s\S]*$/, "")
+    .trim();
+  return text
+    .split(/\n\s*\n/)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith("    ")
+        ? ""
+        : `<p>${escapeHtml(part.replace(/\s+/g, " ")).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>`,
+    )
+    .join("\n");
+}
+
+/** What `@returns {type} text` says, if it says something. */
+const returns = (comment: string) => comment.match(/@returns \{.+?\} ([A-Z][^\n]*)/)?.[1];
+
+export interface Module {
+  name: string;
+  html: string;
+}
+
+export async function modules(dir: string): Promise<Module[]> {
+  const index = await Bun.file(`${dir}/index.js`).text();
+  const names = new Set(
+    [...index.matchAll(/export \{([^}]+)\}/g)].flatMap((m) => (m[1] ?? "").split(",").map((n) => n.trim())),
+  );
+  const out: Module[] = [];
+  for (const [name, title] of Object.entries(order)) {
+    const text = await Bun.file(`${dir}/${name}.d.ts`).text();
+    const parts: string[] = [];
+    for (const m of text.matchAll(
+      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\nexport declare (function|const) (\w+)([\s\S]*?);\n(?=\/\*\*|export|$)/g,
+    )) {
+      const [, comment = "", , fn = "", rest = ""] = m;
+      if (!names.delete(fn)) continue;
+      const signature = `${fn}${rest}`
+        .replace(/\{ signal(?:, tasks)? \}\?: (\w+|\{\s*signal\?: AbortSignal;\s*\})/, "options?")
+        .replace(/ = \{\}/g, "");
+      const result = returns(comment);
+      parts.push(
+        `<dt id="${fn}"><code>${highlight(signature.replace(/\n {4}/g, "\n  "), "js")}</code></dt><dd>${prose(comment)}${result ? `<p>Returns ${escapeHtml(result.charAt(0).toLowerCase() + result.slice(1)).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>` : ""}</dd>`,
+      );
+    }
+    out.push({
+      name,
+      html: `<h2>${title}</h2><p><code>win2kcss/js/${name}.js</code></p><dl class="reference functions">${parts.join("\n")}</dl>`,
+    });
+  }
+  if (names.size) throw new Error(`exports without a doc comment: ${[...names].join(", ")}`);
+  return out;
+}

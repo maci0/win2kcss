@@ -1,0 +1,19 @@
+<!-- title: Edges | section: Components | description: The bevels everything is made of, as classes and as custom properties. -->
+<x-example name="sunken"></x-example>
+<dl class="reference">
+<dt><code>win2k-raised</code></dt><dd>A box that stands out.</dd>
+<dt><code>win2k-sunken</code></dt><dd>A box set in, for content on white.</dd>
+</dl>
+<h2>Console text</h2>
+<x-example name="console"></x-example>
+<dl class="reference">
+<dt><code>win2k-console</code></dt><dd>A black box for terminal output, on a <code>&lt;pre&gt;</code> or an element with <code>role="log"</code>.</dd>
+</dl>
+<h2>As custom properties</h2>
+<p>For your own elements, use the property. Each is a list of <code>background</code> layers. Give the box a transparent border of <code>--win2k-edge</code>, or <code>--win2k-px</code> for the thin ones, and put your background color last:</p>
+<x-code lang="css">.my-panel {
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-etched), var(--sys-face);
+}</x-code>
+<x-edges></x-edges>
+<p>At 125%, 150% and 175% zoom a line stays exactly one device pixel wide, where a CSS pixel would blur across two.</p>

@@ -1,0 +1,17 @@
+<!-- title: Dialogs | section: Components | description: Modal dialogs on the native dialog element, and message boxes. -->
+<p>Use the native <code>&lt;dialog&gt;</code>. The browser then keeps focus inside, makes the page behind it inert and closes it with Escape.</p>
+<x-example name="dialog" script></x-example>
+<p><code>openDialog()</code> adds what Windows did: the title bar moves the dialog, Enter presses the default button from any field, and the promise gives you the value of the button that closed it, or an empty string.</p>
+<h2>Message box</h2>
+<x-example name="messagebox" script></x-example>
+<p><code>messageBox()</code> builds the dialog for you and resolves with the caption of the button. <code>icon</code> is <code>info</code>, <code>question</code>, <code>warning</code>, <code>error</code> or the address of an image. The markup it makes:</p>
+<x-example name="msgbox"></x-example>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-dialog</code></dt><dd>With <code>win2k-window</code>: as wide as its content, with the thinner frame of a window that cannot be sized.</dd>
+<dt><code>win2k-buttons</code></dt><dd>A row of push buttons on the right.</dd>
+<dt><code>win2k-columns</code></dt><dd>Contents on the left, a column of <code>win2k-buttons</code> on the right.</dd>
+<dt><code>win2k-msgbox</code></dt><dd>On a message box. Centers the buttons.</dd>
+<dt><code>win2k-msgbox-text</code></dt><dd>The 32px icon and the text.</dd>
+</dl>
+<p><code>win2k-msgbox</code> and <code>win2k-columns</code> are in <code>dialogs.css</code>, the rest in <code>core.css</code>. For Open, Font and Color see <a href="../common-dialogs/">common dialogs</a>.</p>

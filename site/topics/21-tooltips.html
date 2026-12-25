@@ -1,0 +1,11 @@
+<!-- title: Tooltips and balloons | section: Components | description: Tooltips for pointer and keyboard, balloon tips and notes. -->
+<x-example name="tooltip"></x-example><x-example name="balloon"></x-example><x-example name="callout"></x-example>
+<dl class="reference">
+<dt><code>win2k-tooltip</code></dt><dd>The small yellow box.</dd>
+<dt><code>win2k-balloon</code></dt><dd>A box with a tail that points up at the thing it explains. Leaves room for the tail above it.</dd>
+<dt><code>win2k-callout</code></dt><dd>A note in running text, in the same colors.</dd>
+<dt><code>data-tooltip</code></dt><dd>On any element: the text <code>tooltips()</code> shows after half a second of hovering, or at once on keyboard focus. Screen readers get it as the description. Escape hides it.</dd>
+</dl>
+<x-code lang="js">import { tooltips } from "win2kcss/js/tooltip.js";
+
+tooltips(); // the whole page</x-code>

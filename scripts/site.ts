@@ -1,0 +1,345 @@
+/**
+ * Builds _site/: the desktop, one page per topic, and a copy of dist/.
+ *
+ * Topics are HTML fragments with a few elements of their own (x-example,
+ * x-code, x-sizes and so on) that are expanded here. Class, property and module
+ * references come from the topics and the sources, and the build fails when
+ * one of the two knows a name the other does not.
+ */
+import { cp, readdir, rm } from "node:fs/promises";
+import { build } from "./build.ts";
+import { escapeHtml, highlight, type Language } from "./highlight.ts";
+import { modules } from "./modules.ts";
+import { sizes } from "./sizes.ts";
+
+const root = new URL("..", import.meta.url).pathname;
+const out = `${root}_site`;
+const base = "https://maci0.github.io/win2kcss/";
+const read = (path: string) => Bun.file(`${root}${path}`).text();
+
+interface Topic {
+  slug: string;
+  title: string;
+  section: string;
+  description: string;
+  body: string;
+}
+
+const kilobytes = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+const slugify = (text: string) =>
+  text
+    .replace(/<[^>]+>|&\w+;/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const plain = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+async function topics(): Promise<Topic[]> {
+  const files = (await readdir(`${root}site/topics`)).sort();
+  return Promise.all(
+    files.map(async (file) => {
+      const text = await read(`site/topics/${file}`);
+      const head = text.match(/^<!-- title: (.+?) \| section: (.+?) \| description: (.+?) -->\n/);
+      if (!head) throw new Error(`${file}: the first line must name title, section and description`);
+      const [line, title = "", section = "", description = ""] = head;
+      const slug = file.replace(/^\d+-|\.html$/g, "");
+      return { slug, title, section, description, body: text.slice(line.length) };
+    }),
+  );
+}
+
+/** Inline styles of the examples, moved to classes: the site's policy blocks style attributes. */
+class Styles {
+  readonly #names = new Map<string, string>();
+
+  extract(html: string): string {
+    return html.replace(/<[a-z][^>]* style="([^"]*)"[^>]*>/g, (tag, style: string) => {
+      const name = this.#names.get(style) ?? `x${this.#names.size + 1}`;
+      this.#names.set(style, name);
+      const bare = tag.replace(` style="${style}"`, "");
+      return / class="/.test(bare)
+        ? bare.replace(/ class="/, ` class="${name} `)
+        : bare.replace(/^<[a-z0-9]+/, (start) => `${start} class="${name}"`);
+    });
+  }
+
+  /** `:root` and the doubled class stand in for the weight of a style attribute. */
+  sheet(): string {
+    return [...this.#names].map(([style, name]) => `:root .${name}.${name} { ${style} }\n`).join("");
+  }
+}
+
+const code = (text: string, language: Language) =>
+  `<div class="code"><pre tabindex="0" aria-label="${language}"><code>${highlight(text.trim(), language)}</code></pre></div>`;
+
+const table = (label: string, head: string[], rows: string[][]) =>
+  `<div class="win2k-listview" tabindex="0" role="region" aria-label="${label}"><table class="win2k-table">
+<thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("\n")}</tbody></table></div>`;
+
+const sheetNotes: Record<string, string> = {
+  tokens: "Colors, edges, glyphs and metrics as custom properties",
+  core: "Windows, menus, dialogs, buttons, fields, check boxes, scroll bars",
+  shell: "Desktop, icons, taskbar and Start menu",
+  controls: "Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text",
+  explorer: "Toolbars, trees, list views, headers and status bars",
+  dialogs: "Message box, wizard, and the file, font and color dialogs",
+  cursors: "Pointers, resize arrows and the rest",
+  native: "The same look for plain elements without classes",
+  win2k: "All of the above except native.css",
+};
+
+/** Names defined by the stylesheets, with the sheet each is in. */
+async function defined(pattern: RegExp): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  for (const sheet of ["tokens", "core", "shell", "controls", "explorer", "dialogs", "cursors"]) {
+    const css = (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, name = ""] of css.matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
+  }
+  return found;
+}
+
+/** Throws when the documented and the existing names differ. */
+function compare(kind: string, documented: Iterable<string>, existing: Iterable<string>): void {
+  const [a, b] = [new Set(documented), new Set(existing)];
+  const missing = [...b.difference(a)].map((name) => `${name} is not documented`);
+  const stale = [...a.difference(b)].map((name) => `${name} is documented but does not exist`);
+  const problems = [...missing, ...stale];
+  if (problems.length) throw new Error(`${kind}:\n  ${problems.join("\n  ")}`);
+}
+
+export async function site(): Promise<void> {
+  const { version } = await Bun.file(`${root}package.json`).json();
+  const all = await topics();
+  const gzip = await sizes();
+  const styles = new Styles();
+  const icons = (await readdir(`${root}src/icons`)).map((file) => file.replace(".svg", "")).sort();
+  const exported = await modules(`${root}dist/js`);
+
+  const classes = new Map<string, { topic: Topic; use: string }>();
+  for (const topic of all) {
+    for (const [, name = "", use = ""] of topic.body.matchAll(
+      /<dt><code>(win2k-[\w-]+)<\/code><\/dt><dd>(.*?)<\/dd>/g,
+    )) {
+      if (classes.has(name)) throw new Error(`${name} is documented twice`);
+      classes.set(name, { topic, use });
+    }
+  }
+  const sheetOf = await defined(/\.(win2k-[\w-]+)/g);
+  const modes = ["win2k-accurate"];
+  const parts = ["win2k-sunken", "win2k-raised"];
+  compare("classes", [...classes.keys(), ...modes], [...sheetOf.keys(), ...parts]);
+
+  const properties = await defined(/(--(?:sys|win2k)-[\w-]+)(?=\s*[:,)])/g);
+  const defaults = new Map<string, string>();
+  for (const sheet of ["cursors", "tokens"]) {
+    const css = (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, name = "", value = ""] of css.matchAll(/(--(?:sys|win2k)-[\w-]+):\s*([^;]+);/g)) {
+      if (!defaults.has(name)) defaults.set(name, value.replace(/\s+/g, " ").trim());
+    }
+  }
+  const described = all.flatMap((t) => [...t.body.matchAll(/<x-property name="([^"]+)">/g)].map((m) => m[1] ?? ""));
+  compare("custom properties", described, properties.keys());
+
+  const property = (name: string, use: string) => {
+    const value = defaults.get(name) ?? "";
+    const chip = /^#[0-9a-f]{6}$/.test(value)
+      ? `<i class="chip ${styles.extract(`<i style="background: ${value}">`).slice(10, -2)}"></i> `
+      : "";
+    const shown = value.length > 40 || !value ? "" : `${chip}<code>${escapeHtml(value)}</code>`;
+    return `<tr id="${name.slice(2)}"><td><code>${name}</code></td><td>${shown}</td><td>${use}</td></tr>`;
+  };
+
+  const expand: [RegExp, (...groups: string[]) => string | Promise<string>][] = [
+    [/<x-version><\/x-version>/g, () => version],
+    [/<x-count icons><\/x-count>/g, () => String(icons.length)],
+    [
+      /<x-code lang="(\w+)">([\s\S]*?)<\/x-code>/g,
+      (language, text) => code(text.replaceAll("&amp;", "&"), language as Language),
+    ],
+    [
+      /<x-example name="([\w-]+)"( script)?><\/x-example>/g,
+      async (name, script) => {
+        const markup = await read(`site/examples/${name}.html`);
+        const live = styles.extract(markup).replaceAll('"icons/', '"../../dist/icons/');
+        const js = script ? code(await read(`site/examples/${name}.js`), "js") : "";
+        const run = script ? `<script type="module" src="../../examples/${name}.js"></script>` : "";
+        return `<div class="example"><div class="demo">${live}</div>${code(markup, "html")}${js}${run}</div>`;
+      },
+    ],
+    [
+      /<x-sizes><\/x-sizes>/g,
+      () =>
+        table(
+          "Stylesheets",
+          ["Sheet", "Contents", "Size"],
+          Object.entries(sheetNotes).map(([name, note]) => [
+            `<code>${name}.css</code>`,
+            note,
+            kilobytes(gzip.get(`css/${name}`) ?? 0),
+          ]),
+        ),
+    ],
+    [
+      /<x-edges><\/x-edges>/g,
+      () =>
+        `<div class="edges">${["raised", "pressed", "frame", "sunken", "etched", "raised-thin", "sunken-thin"]
+          .map((name) => `<div class="edge edge-${name}"><code>--win2k-${name}</code></div>`)
+          .join("")}</div>`,
+    ],
+    [
+      /<x-classes><\/x-classes>/g,
+      () =>
+        table(
+          "Classes",
+          ["Class", "Use", "Sheet"],
+          [...classes]
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([name, { topic, use }]) => [
+              `<a href="../${topic.slug}/#${name}"><code>${name}</code></a>`,
+              use,
+              `${sheetOf.get(name) ?? "core"}.css`,
+            ]),
+        ),
+    ],
+    [
+      /<x-properties>([\s\S]*?)<\/x-properties>/g,
+      (body) => {
+        const rows = body.replace(/<x-property name="([^"]+)">(.*?)<\/x-property>/g, (_, name, use) =>
+          property(name, use),
+        );
+        return `<div class="win2k-listview" tabindex="0" role="region" aria-label="Custom properties"><table class="win2k-table">
+<thead><tr><th scope="col">Property</th><th scope="col">Default</th><th scope="col">Use</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      },
+    ],
+    [/<x-modules><\/x-modules>/g, () => exported.map((m) => m.html).join("\n")],
+    [
+      /<x-icons><\/x-icons>/g,
+      () =>
+        `<ul class="icons">${icons
+          .map(
+            (name) =>
+              `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" alt=""><code>${name}</code></li>`,
+          )
+          .join("")}</ul>`,
+    ],
+  ];
+
+  const render = async (body: string) => {
+    let html = body;
+    for (const [pattern, replace] of expand) {
+      const done = await Promise.all(
+        [...html.matchAll(pattern)].map((m) => replace(...m.slice(1).map((g) => g ?? ""))),
+      );
+      html = html.replace(pattern, () => done.shift() ?? "");
+    }
+    return html
+      .replace(/<dt><code>([\w:-]+)<\/code><\/dt>/g, (_, name) => `<dt id="${slugify(name)}"><code>${name}</code></dt>`)
+      .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${slugify(text)}">${text}</h2>`);
+  };
+
+  const sections = [...new Set(all.map((topic) => topic.section))];
+  const contents = (current: Topic) =>
+    sections
+      .map(
+        (
+          section,
+        ) => `<li><details open><summary class="win2k-tree-label"><img src="../../dist/icons/help.svg" width="16" height="16" alt=""> ${section}</summary><ul>
+${all
+  .filter((topic) => topic.section === section)
+  .map(
+    (topic) =>
+      `<li><a class="win2k-tree-label" href="../${topic.slug}/"${topic === current ? ' aria-current="page"' : ""}><img src="../../dist/icons/text.svg" width="16" height="16" alt=""> ${topic.title}</a></li>`,
+  )
+  .join("\n")}</ul></details></li>`,
+      )
+      .join("\n");
+
+  await rm(out, { recursive: true, force: true });
+  await cp(`${root}dist`, `${out}/dist`, { recursive: true, filter: (path) => !path.endsWith(".zig") });
+  for (const dir of ["css", "icons"]) await cp(`${root}site/${dir}`, `${out}/${dir}`, { recursive: true });
+
+  const toolLink = (topic: Topic | undefined, label: string, icon: string, rel: string) =>
+    topic
+      ? `<a class="win2k-tool" rel="${rel}" href="../${topic.slug}/" title="${topic.title}"><img src="../../dist/icons/${icon}.svg" alt=""> ${label}</a>`
+      : "";
+  const template = await read("site/topic.html");
+  for (const [i, topic] of all.entries()) {
+    const values: Record<string, string> = {
+      title: topic.title,
+      description: topic.description,
+      url: `${base}docs/${topic.slug}/`,
+      image: `${base}social.png`,
+      contents: contents(topic),
+      previous: toolLink(all[i - 1], "Previous", "back", "prev"),
+      next: toolLink(all[i + 1], "Next", "forward", "next"),
+      body: await render(topic.body),
+    };
+    await Bun.write(`${out}/docs/${topic.slug}/index.html`, fill(template, values));
+  }
+  await Bun.write(`${out}/docs/demo.css`, styles.sheet());
+  const first = all[0]?.slug;
+  await Bun.write(
+    `${out}/docs/index.html`,
+    `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>win2kcss Help</title>\n<meta http-equiv="refresh" content="0; url=${first}/">\n<link rel="canonical" href="${base}docs/${first}/">\n</head>\n<body><p><a href="${first}/">win2kcss Help</a></p></body>\n</html>\n`,
+  );
+
+  const values: Record<string, string> = {
+    version,
+    url: base,
+    image: `${base}social.png`,
+    icons: String(icons.length),
+    ...Object.fromEntries([...gzip].map(([name, size]) => [`size:${name}`, kilobytes(size)])),
+    topics: sections
+      .map(
+        (section) =>
+          `<tbody data-section="${section}">${all
+            .filter((topic) => topic.section === section)
+            .map(
+              (topic) =>
+                `<tr><td><img src="dist/icons/text.svg" width="16" height="16" alt=""> <a href="docs/${topic.slug}/">${topic.title}</a></td><td>${topic.description}</td></tr>`,
+            )
+            .join("\n")}</tbody>`,
+      )
+      .join("\n"),
+  };
+  for (const page of ["index.html", "404.html"]) {
+    await Bun.write(`${out}/${page}`, fill(await read(`site/${page}`), values));
+  }
+
+  /** The published files have no package names to resolve, so point to the copy of dist/. */
+  for (const dir of ["js", "examples"]) {
+    for (const file of await readdir(`${root}site/${dir}`)) {
+      if (!file.endsWith(".js")) continue;
+      const js = await read(`site/${dir}/${file}`);
+      await Bun.write(`${out}/${dir}/${file}`, js.replaceAll('from "win2kcss"', 'from "../dist/js/index.min.js"'));
+    }
+  }
+  if (await Bun.file(`${root}site/social.png`).exists()) await cp(`${root}site/social.png`, `${out}/social.png`);
+  const urls = [base, ...all.map((topic) => `${base}docs/${topic.slug}/`)];
+  await Bun.write(
+    `${out}/sitemap.xml`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`,
+  );
+  console.log(
+    `_site: ${all.length} topics, ${classes.size} classes, ${described.length} properties, ${plain(String(icons.length))} icons`,
+  );
+}
+
+function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{\{([\w:/+-]+)\}\}/g, (_, name: string) => {
+    const value = values[name];
+    if (value === undefined) throw new Error(`no value for {{${name}}}`);
+    return value;
+  });
+}
+
+if (import.meta.main) {
+  await build();
+  await site();
+}

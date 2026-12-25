@@ -1,0 +1,11 @@
+<!-- title: Spinners | section: Components | description: A number field with up and down buttons. -->
+<x-example name="spinner"></x-example>
+<dl class="reference">
+<dt><code>win2k-spinner</code></dt><dd>Around a <code>win2k-edit</code> number field and the two buttons.</dd>
+<dt><code>win2k-spin-up</code></dt><dd>The upper button.</dd>
+<dt><code>win2k-spin-down</code></dt><dd>The lower button.</dd>
+</dl>
+<x-code lang="js">import { spinner } from "win2kcss/js/spinner.js";
+
+spinner(document.querySelector(".win2k-spinner"));</x-code>
+<p>The module makes the buttons step the field and repeat while held. <code>min</code>, <code>max</code>, <code>step</code> and the arrow keys are the browser's. The field fires <code>input</code> for each step and <code>change</code> when the button is released.</p>

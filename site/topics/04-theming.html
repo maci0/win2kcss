@@ -1,0 +1,13 @@
+<!-- title: Theming | section: Getting started | description: Change every color through the --sys custom properties. -->
+<p>Every color is a <code>--sys-*</code> custom property named after its <code>GetSysColor</code> index. Set the ones you want on <code>:root</code>:</p>
+<x-code lang="css">:root {
+  --sys-desktop: #2d4a3e;
+  --sys-title: #1f5c43;
+  --sys-title-grad: #4f7f69;
+  --sys-sel: #1f5c43;
+}</x-code>
+<p>Display Properties on <a href="../../">the desktop</a> changes them live and gives you the CSS to copy.</p>
+<h2>A subtree with its own colors</h2>
+<p>The edges are computed from the colors where they are declared, so a container that changes <code>--sys-*</code> also needs the class <code>win2k</code>:</p>
+<x-code lang="html"><div class="win2k night">...</div></x-code>
+<p>Keep text readable: the pairs to check are listed under <a href="../accurate/">accurate or accessible</a>. All properties are in the <a href="../properties/">reference</a>.</p>
