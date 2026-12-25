@@ -31,10 +31,10 @@ if (!zig) console.log("skipped zig: not installed");
 
 await stage(
   step("lint and format", [bun, "x", "biome", "check", "--error-on-warnings", "."]),
-  step("types", [bun, "x", "tsc", "--noEmit"]),
   step("build", [bun, "scripts/build.ts"]),
 );
 await stage(
+  step("types", [bun, "check", "--no-script"]),
   step("sizes", [bun, "scripts/sizes.ts"]),
   step("unit tests", [bun, "test", "./tests/unit"]),
   step("site", [bun, "scripts/site.ts", "--built"]),

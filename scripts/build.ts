@@ -66,11 +66,6 @@ export function minify(name: string, code: string): string {
   return result.code.toString();
 }
 
-async function run(cmd: string[]): Promise<void> {
-  const proc = Bun.spawn(cmd, { cwd: root, stdout: "inherit", stderr: "inherit" });
-  if ((await proc.exited) !== 0) throw new Error(`${cmd.join(" ")} failed`);
-}
-
 export async function build(): Promise<void> {
   await rm(dist, { recursive: true, force: true });
   await mkdir(`${dist}/css`, { recursive: true });
@@ -90,10 +85,20 @@ export async function build(): Promise<void> {
   for (const file of await readdir(`${root}src/icons`)) {
     await Bun.write(`${dist}/icons/${file}`, Bun.file(`${root}src/icons/${file}`));
   }
-  for (const file of await readdir(`${root}src/js`)) {
-    if (file.endsWith(".js")) await Bun.write(`${dist}/js/${file}`, Bun.file(`${root}src/js/${file}`));
+  const modules = (await readdir(`${root}src/js`)).filter((file) => file.endsWith(".js"));
+  for (const file of modules) {
+    await Bun.write(`${dist}/js/${file}`, Bun.file(`${root}src/js/${file}`));
   }
-  await run(["bunx", "tsc", "-p", "tsconfig.build.json"]);
+  const declarations = await Bun.build({
+    entrypoints: modules.map((file) => `${root}src/js/${file}`),
+    root: `${root}src/js`,
+    target: "browser",
+    dts: true,
+  });
+  if (!declarations.success) throw new AggregateError(declarations.logs, "declarations failed");
+  for (const output of declarations.outputs) {
+    if (output.kind === "declaration") await Bun.write(`${dist}/js/${output.path}`, output);
+  }
   const bundle = await Bun.build({
     entrypoints: [`${root}src/js/index.js`, `${root}src/js/auto.js`],
     outdir: `${dist}/js`,

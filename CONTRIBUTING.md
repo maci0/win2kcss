@@ -42,7 +42,7 @@ Nothing may come from Windows: no fonts, bitmaps, icons, cursors or sounds, and 
 
 ## Modules
 
-- One file per component in `src/js/`, plain JavaScript with JSDoc types, no dependencies. `tsc` checks them and writes the declarations.
+- One file per component in `src/js/`, plain JavaScript with JSDoc types, no dependencies. `bun check` checks them and `Bun.build` writes the declarations.
 - A function takes elements that exist: `listbox(box, { signal })`. It adds what the markup lacks (`tabindex`, ids), and returns functions only when the page needs to act on the component. Constructors and classes are not used.
 - Every function accepts `{ signal }`. Aborting it removes each listener, timer and element the call added.
 - Events are `CustomEvent`s named `win2k:verb`, dispatched on the element they are about, bubbling, with data in `detail`. An event that announces something that can be stopped is cancelable. Existing verbs: `open`, `close`, `change`, `activate`, `select`, `toggle`, `move`, `resize`.
