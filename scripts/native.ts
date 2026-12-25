@@ -1,7 +1,4 @@
-/**
- * Generates native.css: the component rules, retargeted from win2k-* classes
- * to the bare elements they are usually put on, inside an opted-in subtree.
- */
+/** Generates native.css by retargeting `win2k-*` rules to bare elements inside opted-in subtrees. */
 import { type Selector, type SelectorComponent, transform } from "lightningcss";
 
 const scope = ':where(.win2k, [data-theme="win2k"])';

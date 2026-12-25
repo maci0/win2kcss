@@ -39,12 +39,11 @@ function prepare(dialog) {
 }
 
 /**
- * Opens a `<dialog class="win2k-window win2k-dialog">` as modal. The title bar
- * moves it, Escape and the close button cancel it, Enter presses the
- * `win2k-default` button, and a button with a `value` in `.win2k-buttons`
- * closes it with that value. Focus returns to where it was.
+ * Opens `<dialog class="win2k-window win2k-dialog">` modally: draggable title
+ * bar, Escape/close cancels, Enter triggers `win2k-default`, buttons with `value`
+ * in `.win2k-buttons` close with that value, and prior focus restores.
  * @param {HTMLDialogElement} dialog
- * @returns {Promise<string>} The value of the button, or "" when cancelled.
+ * @returns {Promise<string>} Button value, or "" when cancelled.
  */
 export function openDialog(dialog) {
   prepare(dialog);

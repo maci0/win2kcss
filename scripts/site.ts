@@ -1,10 +1,6 @@
 /**
- * Builds _site/: the desktop, one page per topic, and a copy of dist/.
- *
- * Topics are HTML fragments with a few elements of their own (x-example,
- * x-code, x-sizes and so on) that are expanded here. Class, property and module
- * references come from the topics and the sources, and the build fails when
- * one of the two knows a name the other does not.
+ * Builds _site/: desktop, topic pages (expanding `x-*` tags), and `dist/`.
+ * Fails if documented and defined classes, properties, or exports diverge.
  */
 import { cp, readdir, rm } from "node:fs/promises";
 import { build } from "./build.ts";

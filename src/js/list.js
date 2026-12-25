@@ -37,14 +37,12 @@ export function typeahead() {
 }
 
 /**
- * Runs a `.win2k-listbox` with `role="listbox"`, or a `.win2k-listview` around
- * a table. The box takes focus and names the current row with
- * `aria-activedescendant`; `aria-selected` carries the selection. With
- * `aria-multiselectable="true"`, Ctrl and Shift select more than one row.
+ * Runs a `.win2k-listbox` (`role="listbox"`) or table `.win2k-listview`. Manages
+ * focus via `aria-activedescendant` and selection via `aria-selected` (Ctrl/Shift
+ * multi-select when `aria-multiselectable="true"`).
  *
- * Fires `win2k:change` when the selection changes, and `win2k:activate` on the
- * row for Enter or a double click. Rows are looked up on every event, so you can
- * replace them at any time.
+ * Fires `win2k:change` on selection change and `win2k:activate` on the row for
+ * Enter/double-click. Rows are queried dynamically so DOM updates work anytime.
  * @param {HTMLElement} box @param {Options} [options]
  */
 export function listbox(box, { signal } = {}) {
@@ -146,9 +144,9 @@ export function listbox(box, { signal } = {}) {
 }
 
 /**
- * Runs a grid of `.win2k-icon` buttons, such as `.win2k-icons` on a desktop. A
- * click selects; a double click, Enter or a tap fires `win2k:activate` on the
- * icon, and follows it if it is a link. Arrow keys go to the nearest icon in that direction.
+ * Runs a `.win2k-icon` grid (e.g. `.win2k-icons`). Click selects; double-click,
+ * Enter, or tap emits `win2k:activate` (and follows links). Arrow keys move to
+ * the nearest icon in that direction.
  * @param {HTMLElement} root @param {Options} [options]
  */
 export function icons(root, { signal } = {}) {

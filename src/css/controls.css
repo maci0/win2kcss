@@ -44,8 +44,7 @@
   forced-color-adjust: none;
 }
 
-/* The chosen tab grows by two pixels on three sides and covers the page's top
-   line. */
+/* Active tab expands 2px on three sides to cover the panel top border. */
 .win2k-tab[aria-selected="true"] {
   position: relative;
   z-index: 1;
@@ -141,8 +140,7 @@
   clip-path: var(--_whole);
 }
 
-/* Without a value, three blocks walk through. One rule for each way to make
-   the bar: an engine drops a whole rule over a pseudo-element it lacks. */
+/* Indeterminate walking blocks; separate rules prevent engines dropping unknown pseudo-elements. */
 .win2k-progress:not([value], [aria-valuenow]) {
   --_whole: none;
   --_bar:
@@ -254,8 +252,7 @@
 
 /* ===== Spinner ===== */
 
-/* An edit with two half-height buttons inside its edge. The buttons are for a
-   pointer; the arrow keys reach the same steps from the field. */
+/* Input with two half-height pointer buttons inside its edge; arrow keys step from the field. */
 .win2k-spinner {
   display: inline-grid;
   grid-template: 1fr 1fr / minmax(0, 1fr) 15px;

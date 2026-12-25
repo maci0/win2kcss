@@ -1,12 +1,11 @@
 /** The volume control of the tray. */
 
 /**
- * Opens a `.win2k-flyout` with a click on its tray button and closes it with
- * another, with Escape or a press elsewhere. The flyout holds a
- * `.win2k-trackbar` and, if you like, a check box that mutes.
+ * Toggles a `.win2k-flyout` containing a `.win2k-trackbar` and optional mute
+ * check box from its tray button; closes on second click, Escape, or outside press.
  *
- * Fires `win2k:change` on the flyout with `detail.volume`, 0 to 1, and
- * `detail.muted`, while the thumb moves too.
+ * Fires `win2k:change` on the flyout (`detail.volume` in 0..1, `detail.muted`),
+ * including while dragging.
  * @param {HTMLElement} button @param {HTMLElement} flyout @param {{ signal?: AbortSignal }} [options]
  */
 export function volume(button, flyout, { signal } = {}) {

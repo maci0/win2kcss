@@ -1,7 +1,6 @@
 /*
- * win2kcss dialogs: layouts of the common dialogs. Message box, wizard, and
- * the file, font, color and page setup dialogs. Needs core.css; the file and font dialogs
- * also use list boxes from controls.css.
+ * win2kcss dialogs: common dialog layouts (message box, wizard, file, font, color,
+ * page setup). Needs core.css; file and font dialogs also need controls.css.
  */
 
 /* ===== Any dialog ===== */
@@ -281,8 +280,7 @@
 
 /* ===== Page Setup ===== */
 
-/* A small sheet of paper. What is inside it stands for the text, so its padding
-   is the margins. Swap the sides of aspect-ratio for landscape. */
+/* Paper preview; padding acts as margins. Invert aspect-ratio for landscape. */
 .win2k-paper {
   aspect-ratio: 210 / 297;
   height: 113px;

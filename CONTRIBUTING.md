@@ -1,63 +1,63 @@
 # Contributing
 
-You need [Bun](https://bun.sh), and Docker for the browser tests. Zig is optional.
+Requires [Bun](https://bun.sh), Docker (browser tests), and optionally Zig.
 
 ```sh
 bun install
-bun run check   # everything CI runs
-bun run test    # only the browser tests; arguments go to Playwright
-bun run site    # builds _site/
+bun run check   # full CI suite
+bun run test    # browser tests (args pass to Playwright)
+bun run site    # build _site/
 ```
 
-Pictures for visual regression only match in the Playwright container, which `bun run test` starts. After an intended change, run `bun run test --update-snapshots` and look at every picture you commit.
+Visual regression baselines only match inside the Playwright container started by `bun run test`. After intended visual changes, run `bun run test --update-snapshots` and inspect every committed PNG.
 
-## What belongs here
+## Scope
 
-Parts of the Windows 2000 interface that more than one project can use. An app's own mark, wallpaper, content and protocol stay in the app. Where there is a choice, accuracy comes first, then behavior and keyboard support, then size.
+Windows 2000 UI parts reusable across projects; app-specific marks, wallpapers, content, and protocols stay in apps. Priority order: accuracy, then behavior and keyboard support, then size.
 
-Nothing may come from Windows: no fonts, bitmaps, icons, cursors or sounds, and no tracing of them. Measure lengths and colors, draw pictures yourself.
+Nothing may come from Windows (no fonts, bitmaps, icons, cursors, sounds, or tracings). Measure lengths and colors; draw assets from scratch.
 
 ## Stylesheets
 
-| Sheet      | Holds                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `tokens`   | Custom properties only                                                                       |
-| `core`     | What a first paint needs: windows, menus, dialogs, buttons, fields, check boxes, scroll bars |
-| `shell`    | Desktop, icons, taskbar, Start menu                                                          |
-| `controls` | Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text                 |
-| `explorer` | Toolbars, panes, trees, list views, status bars                                              |
-| `dialogs`  | Layouts of the common dialogs                                                                |
-| `listview` | What the virtualized list view adds to `win2k-listview`                                      |
-| `extras`   | Rubber band, balloon parts, Alt+Tab switcher, volume popup                                   |
-| `cursors`  | Pointers                                                                                     |
+| Sheet      | Contents                                                                           |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `tokens`   | Custom properties only                                                             |
+| `core`     | First-paint UI: windows, menus, dialogs, buttons, fields, check boxes, scroll bars |
+| `shell`    | Desktop, icons, taskbar, Start menu                                                |
+| `controls` | Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text       |
+| `explorer` | Toolbars, panes, trees, list views, status bars                                    |
+| `dialogs`  | Common dialog layouts                                                              |
+| `listview` | Virtualized list view additions to `win2k-listview`                                |
+| `extras`   | Rubber band, balloon parts, Alt+Tab switcher, volume popup                         |
+| `cursors`  | Pointers                                                                           |
 
-- Classes start with `win2k-`. A part of a component repeats its name: `win2k-listview-label`. Private custom properties start with `--_`.
-- State comes from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never from a class of its own. The exceptions are `win2k-inactive`, `win2k-default`, `win2k-flip` and `win2k-flash`, which ARIA has no words for.
-- An edge is a transparent border with `background: var(--win2k-raised), var(--sys-face)`. Do not draw edges with `box-shadow`: it lies over content and scroll bars, and blurs at 125% zoom.
-- Every color is a `--sys-*` property. Every height a pointer has to hit is `max(period height, var(--win2k-target))`.
-- A sheet refers to no other file. Glyphs are gradients or `data:` URIs.
-- Rules must not touch elements without a `win2k-` class, outside `.win2k` and `[data-theme="win2k"]`.
-- In forced colors, a part drawn with gradients or masks gets `forced-color-adjust: none`; the tokens are already mapped to system colors.
-- Animations stop under `prefers-reduced-motion`.
+- Classes start with `win2k-`; parts repeat the component name (`win2k-listview-label`). Private custom properties start with `--_`.
+- Derive state from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never extra classes—except `win2k-inactive`, `win2k-default`, `win2k-flip`, and `win2k-flash` (no ARIA equivalents).
+- Draw edges with a transparent border and `background: var(--win2k-raised), var(--sys-face)`, never `box-shadow` (covers content/scrollbars and blurs at 125% zoom).
+- Use `--sys-*` for all colors. Pointer-target heights must be `max(period height, var(--win2k-target))`.
+- Sheets must be self-contained; glyphs use gradients or `data:` URIs.
+- Never style elements lacking a `win2k-` class outside `.win2k` and `[data-theme="win2k"]`.
+- Under forced colors, gradient/mask-drawn parts need `forced-color-adjust: none` (tokens map to system colors).
+- Stop animations under `prefers-reduced-motion`.
 
 ## Modules
 
-- One file per component in `src/js/`, plain JavaScript with JSDoc types, no dependencies. `bun check` checks them and `Bun.build` writes the declarations.
-- A function takes elements that exist: `listbox(box, { signal })`. It adds what the markup lacks (`tabindex`, ids), and returns functions only when the page needs to act on the component. Constructors and classes are not used.
-- Every function accepts `{ signal }`. Aborting it removes each listener, timer and element the call added.
-- Events are `CustomEvent`s named `win2k:verb`, dispatched on the element they are about, bubbling, with data in `detail`. An event that announces something that can be stopped is cancelable. Existing verbs: `open`, `close`, `change`, `activate`, `select`, `toggle`, `move`, `resize`.
-- Styles are set through the style object, so the page's policy needs no `unsafe-inline`. No `innerHTML` with data, no `eval`.
-- Coordinates come from pointer events with capture. A drag ends when the button is no longer down, and Escape cancels it.
-- The doc comment of an export is its text in the reference on the site. Say what it does, what markup it expects and which events it fires.
+- One file per component in `src/js/`: plain JS with JSDoc types, zero dependencies. `bun check` type-checks them; `Bun.build` emits declarations.
+- Functions take existing elements (`listbox(box, { signal })`), add missing `tabindex`/ids, and return APIs only when callers must act on the component. No constructors or classes.
+- Every function accepts `{ signal }`; aborting removes all added listeners, timers, and elements.
+- Events are bubbling `CustomEvent`s named `win2k:verb` on the target element with data in `detail`, cancelable when preventable. Verbs: `open`, `close`, `change`, `activate`, `select`, `toggle`, `move`, `resize`.
+- Set styles via `element.style` (no `unsafe-inline`), no `innerHTML` with data, no `eval`.
+- Use pointer events with capture; end drags when the button releases; cancel with Escape.
+- Export doc comments become site reference text: state behavior, expected markup, and emitted events.
 
-## Names are API
+## API stability
 
-From the first release on, class names, custom properties, exports and event names change only in a major version. Record a removal or rename in the changelog.
+From the first release on, class names, custom properties, exports, and event names only change in major versions. Record removals/renames in `CHANGELOG.md`.
 
-## Every change
+## Change checklist
 
-- Add or change the example in `site/examples/` and the topic in `site/topics/`. The site build fails when a class, property or export is not documented.
-- Add a test: `tests/pixels.spec.ts` for lengths and colors, `tests/behavior.spec.ts` for modules, or a new file of the same kind.
-- Keep within the limits in `scripts/sizes.ts`.
-- Add an entry to `docs/provenance.md` with the reason and the evidence.
-- Commit messages are one lowercase imperative line, with a body if the reason is not obvious.
+- Update `site/examples/` and `site/topics/` (site build fails on undocumented classes, properties, or exports).
+- Add tests: `tests/pixels.spec.ts` (lengths/colors), `tests/behavior.spec.ts` (modules), or matching spec files.
+- Stay within `scripts/sizes.ts` limits.
+- Append an entry with rationale and evidence to `docs/provenance.md`.
+- Commit messages: one lowercase imperative subject line, with body when rationale is non-obvious.

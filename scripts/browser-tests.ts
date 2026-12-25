@@ -1,8 +1,7 @@
 /**
- * Runs the browser tests, one process per engine. Pictures only match in the
- * Playwright image they were made in, so outside it this starts that image with
- * docker. Arguments go to Playwright: `bun run test --update-snapshots`. Options
- * `--project=NAME` limit the run to those engines.
+ * Runs Playwright tests per engine inside the matching Playwright Docker image
+ * (required for snapshot parity) unless already inside `/ms-playwright`.
+ * Forwards args (`--update-snapshots`); `--project=NAME` filters engines.
  */
 import { existsSync } from "node:fs";
 

@@ -1,7 +1,6 @@
 /**
- * Writes dist/: every stylesheet readable and minified, the bundle, the
- * generated native.css, the icons, the modules, their type declarations, and
- * the classic scripts for pages without modules.
+ * Builds dist/: readable/minified CSS, bundle, generated native.css, icons,
+ * ES modules, `.d.ts` declarations, classic `win2k` scripts, and `win2kcss.zig`.
  */
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { transform } from "lightningcss";
@@ -13,10 +12,7 @@ const dist = `${root}dist`;
 /** Order of the bundle. Each sheet may rely on the ones before it. */
 const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
 
-/**
- * Classic scripts, by file name: what each adds to the global `win2k`. A page
- * may load global-shell first and global-controls when it needs them.
- */
+/** Classic IIFE bundles extending global `win2k` (all-in-one or split shell/controls). */
 const globals: Record<string, string> = {
   global: 'export * from "./index.js";',
   "global-shell": `export * from "./window.js";

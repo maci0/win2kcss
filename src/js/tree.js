@@ -2,13 +2,11 @@
 import { typeahead } from "./list.js";
 
 /**
- * Runs a `.win2k-tree` with `role="tree"`. Items are
- * `<li role="treeitem">` with a `.win2k-tree-label` and, for a branch,
- * `aria-expanded` and a `<ul role="group">`.
+ * Runs a `.win2k-tree` (`role="tree"`). Items are `<li role="treeitem">` with
+ * `.win2k-tree-label` (branches add `aria-expanded` and `<ul role="group">`).
  *
- * Fires `win2k:change` when the selection moves, `win2k:toggle` on a branch
- * that opened or closed, and `win2k:activate` on an item for Enter or a double
- * click. Trees made of `<details>` work without this.
+ * Fires `win2k:change` on selection move, `win2k:toggle` on branch expand/collapse,
+ * and `win2k:activate` on Enter/double-click. `<details>` trees need no script.
  * @param {HTMLElement} root @param {{ signal?: AbortSignal }} [options]
  */
 export function tree(root, { signal } = {}) {

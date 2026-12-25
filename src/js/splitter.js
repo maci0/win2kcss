@@ -5,10 +5,8 @@ import { track } from "./drag.js";
 const MIN = 40;
 
 /**
- * Lets a `.win2k-splitter` in `.win2k-panes` size the pane before it, by
- * dragging or with the arrow keys; Home and End go to the limits, and Escape
- * undoes a drag. Fires `win2k:resize` on the bar, with the width of the pane as
- * `detail.width`.
+ * Resizes the pane before a `.win2k-splitter` inside `.win2k-panes` via drag or
+ * arrow/Home/End keys (Escape cancels drag). Fires `win2k:resize` on the bar (`detail.width`).
  * @param {HTMLElement} bar @param {{ signal?: AbortSignal }} [options]
  */
 export function splitter(bar, { signal } = {}) {

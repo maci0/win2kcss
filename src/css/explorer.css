@@ -173,8 +173,7 @@
 
 /* ===== Tree ===== */
 
-/* Each level is 19px in: a dotted stem, a branch and a 9px box. The stem and
-   branch need the middle of a row. */
+/* 19px per level: dotted stem, branch, and 9px box aligned to row center. */
 .win2k-tree {
   --_mid: calc(max(16px, var(--win2k-target)) / 2);
 }
@@ -266,8 +265,7 @@
 
 /* ===== Selection ===== */
 
-/* The name in a list view: with one in it, only that part of a selected row is
-   highlighted, as in Explorer. Without, the whole row is. */
+/* When present, highlight only the label in selected rows (Explorer style); otherwise highlight the full row. */
 .win2k-listview-label {
   display: inline-block;
   max-width: 100%;

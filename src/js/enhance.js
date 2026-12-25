@@ -12,9 +12,8 @@ import { tree } from "./tree.js";
 import { volume } from "./volume.js";
 
 /**
- * Runs every component below `root` that says by its class and role that it
- * wants to be run. Call it again on markup you add later, with that markup's
- * container.
+ * Initializes all matching components under `root` by class and role. Re-run on
+ * dynamically added containers.
  * @param {ParentNode} [root] @param {{ signal?: AbortSignal }} [options]
  */
 export function enhance(root = document, options = {}) {

@@ -1,7 +1,4 @@
-/**
- * Everything CI runs, as one command. Steps that do not depend on each other
- * run at the same time. `--quick` leaves out the browser tests.
- */
+/** Runs all CI stages in parallel where independent; `--quick` skips browser tests. */
 const root = new URL("..", import.meta.url).pathname;
 const quick = process.argv.includes("--quick");
 

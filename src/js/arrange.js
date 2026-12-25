@@ -2,15 +2,13 @@
 import { track } from "./drag.js";
 
 /**
- * Adds a selection of several icons to `.win2k-icons`: with a rubber band, Ctrl
- * and a click, or Ctrl+A. A mouse drags the selected icons to other cells. The
- * selection is `aria-selected` on icons with `role="option"` and `aria-pressed`
- * on others. Call it after `icons()`. Needs extras.css.
+ * Adds multi-selection (rubber band, Ctrl+click, Ctrl+A) and mouse drag-to-cell
+ * placement to `.win2k-icons`. Uses `aria-selected` on `role="option"` icons and
+ * `aria-pressed` otherwise. Call after `icons()`; needs `extras.css`.
  *
- * Fires `win2k:change` with `detail.items` when the selection changes, and a
- * cancelable `win2k:move` with `detail.items` and `detail.target` on a drop. The
- * target is the icon below the pointer, if there is one; prevent the event when
- * you did something with it, and the icons go back.
+ * Fires `win2k:change` (`detail.items`) and cancelable `win2k:move`
+ * (`detail.items`, `detail.target` = icon under pointer, if any; preventing
+ * reverts the drop).
  * @param {HTMLElement} root @param {{ signal?: AbortSignal }} [options]
  */
 export function arrange(root, { signal } = {}) {
@@ -63,7 +61,7 @@ export function arrange(root, { signal } = {}) {
     return { x: Math.round(cell.offsetLeft / width), y: Math.round(cell.offsetTop / height) };
   };
 
-  /** Puts icons in their cells. One whose cell is outside flows with the rest until there is room again. */
+  /** Places icons in saved cells; out-of-bounds cells flow normally until space returns. */
   const place = () => {
     const { across, down } = grid();
     for (const [cell, { x, y }] of spots) {
@@ -221,8 +219,7 @@ export function arrange(root, { signal } = {}) {
     select,
     selected,
     /**
-     * Fills the columns from the top again. With `compare` the icons get that
-     * order, on the page too; without it they keep theirs ("Line up").
+     * Reflows icons from top-left. With `compare`, reorders DOM and grid; without it, lines up in place.
      * @param {(a: HTMLElement, b: HTMLElement) => number} [compare]
      */
     arrange: (compare) => {

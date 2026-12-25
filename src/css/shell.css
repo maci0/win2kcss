@@ -77,8 +77,7 @@
   line-clamp: var(--_lines, 2);
 }
 
-/* On a desktop the label brings its own background, so a wallpaper cannot make
-   it unreadable. */
+/* Desktop labels carry a background so wallpaper cannot obscure them. */
 .win2k-desktop .win2k-icon {
   --_label: var(--sys-desktop);
   --_ink: var(--win2k-desktop-text, #fff);
@@ -106,8 +105,7 @@
   outline-offset: -1px;
 }
 
-/* Windows dithers a selected icon. That takes the picture as a mask, which
-   icons() sets as --win2k-icon; without it there is the tint. */
+/* Selected icon dither requires icon image as mask (--win2k-icon set by icons()); falls back to tint. */
 .win2k-icon[style*="--win2k-icon"] {
   --_tint: none;
 }
@@ -291,8 +289,7 @@
   rotate: none;
 }
 
-/* Rows for 32px icons. Later levels have small ones, and so does the first with
-   win2k-small-icons. */
+/* 32px icon rows; submenus and .win2k-small-icons use small icons. */
 .win2k-start-menu .win2k-menu-item {
   min-height: max(20px, var(--win2k-target));
   padding-left: 24px;

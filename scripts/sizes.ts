@@ -4,9 +4,8 @@ import { gzipSync } from "node:zlib";
 const root = new URL("..", import.meta.url).pathname;
 
 /**
- * Bytes, of the minified files. A sum counts files compressed as one. What a page
- * needs before its first paint stays below 8 KB, controls below 2 KB and dialogs
- * below 3 KB: zine loads them at those moments.
+ * Minified gzip byte limits (`+` = combined gzip). Budgets reflect zine load stages:
+ * first paint <8 KB, controls <2 KB, dialogs <3 KB.
  */
 const limits: Record<string, number> = {
   "css/tokens+css/core+css/shell+css/cursors": 7168,

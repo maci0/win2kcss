@@ -1,14 +1,12 @@
 /** Sorting a table by its column headers. */
 
 /**
- * Sorts the rows of a table when a `<button>` in one of its headers is clicked,
- * and turns the order around on the next click. The header carries the order as
- * `aria-sort`. Cells compare by their `data-sort` attribute, or else by their
- * text, with whole numbers by value. Dates and grouped digits (12,345) need the
- * attribute.
+ * Sorts table rows on header `<button>` clicks (toggling `aria-sort`). Compares
+ * `data-sort` if present, else cell text (whole numbers numerically; dates and
+ * grouped digits like 12,345 need `data-sort`).
  *
- * Fires a cancelable `win2k:sort` on the header first, with `detail.column`, its
- * index, and `detail.descending`. Prevent it to order the rows yourself.
+ * Fires cancelable `win2k:sort` on the header (`detail.column`, `detail.descending`);
+ * prevent it for custom sorting.
  * @param {HTMLTableElement} table @param {{ signal?: AbortSignal }} [options]
  */
 export function sortable(table, { signal } = {}) {

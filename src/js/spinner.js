@@ -5,10 +5,9 @@ const HOLD = 400;
 const REPEAT = 60;
 
 /**
- * Runs a `.win2k-spinner`: an `<input type="number" class="win2k-edit">` with a
- * `.win2k-spin-up` and a `.win2k-spin-down` button. The field keeps the
- * browser's own arrow keys and its `min`, `max` and `step`. A button fires
- * `input` on the field for each step and `change` when it is released.
+ * Runs a `.win2k-spinner` (`<input type="number" class="win2k-edit">` with
+ * `.win2k-spin-up`/`.win2k-spin-down`). Preserves native arrow keys and
+ * `min`/`max`/`step`; buttons emit `input` per step and `change` on release.
  * @param {HTMLElement} root @param {{ signal?: AbortSignal }} [options]
  */
 export function spinner(root, { signal } = {}) {

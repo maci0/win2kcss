@@ -1,14 +1,12 @@
 /** A balloon that points at something, such as an icon beside the clock. */
 
 /**
- * Shows a `.win2k-balloon` over `anchor`, with its tail on it. It goes away
- * after `timeout` milliseconds, unless the pointer is on it, or with its close
- * button. A click elsewhere on it fires `win2k:activate` on `anchor`; when it
- * is gone, `anchor` gets `win2k:close`. It never takes the focus. Needs
- * extras.css.
+ * Shows a non-focusing `.win2k-balloon` anchored over `anchor` (needs `extras.css`).
+ * Dismisses after `timeout` ms (paused on hover) or via close button. Clicking
+ * the body emits `win2k:activate` on `anchor`; closing emits `win2k:close`.
  * @param {HTMLElement} anchor
  * @param {{ title?: string, text: string, timeout?: number, signal?: AbortSignal }} options
- *   A `timeout` of 0 keeps it open.
+ *   `timeout: 0` keeps it open.
  * @returns {() => void} Closes it.
  */
 export function balloon(anchor, { title, text, timeout = 10_000, signal }) {
