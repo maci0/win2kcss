@@ -13,11 +13,10 @@ import { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize,
  * @property {boolean | (() => boolean)} [outline] Drag a dotted frame instead of the window.
  */
 
-/** @param {HTMLElement} win @param {string} selector */
-const inTitle = (win, selector) => win.querySelector(`:scope > .win2k-titlebar ${selector}`);
-
 /** @param {HTMLElement} win */
-const titleRect = (win) => win.querySelector(":scope > .win2k-titlebar")?.getBoundingClientRect();
+const titleBar = (win) => win.querySelector(":scope > .win2k-titlebar");
+/** @param {HTMLElement} win @param {string} selector */
+const inTitle = (win, selector) => titleBar(win)?.querySelector(selector) ?? null;
 
 /**
  * Manages child `.win2k-window` elements of `root`: dragging, stacking, sizing
@@ -68,7 +67,7 @@ export function desktop(root, { signal, tasks, outline } = {}) {
     raise(win);
     paint();
     clamp(win);
-    zoomTitle(from, titleRect(win));
+    zoomTitle(from, titleBar(win)?.getBoundingClientRect());
     if (!win.contains(document.activeElement)) win.focus({ preventScroll: true });
     if (shown) emit(win, "open", undefined, true);
   };
@@ -83,7 +82,7 @@ export function desktop(root, { signal, tasks, outline } = {}) {
 
   /** Hides a window and keeps its taskbar button. @param {HTMLElement} win */
   const minimize = (win) => {
-    const from = titleRect(win);
+    const from = titleBar(win)?.getBoundingClientRect();
     minimized.add(win);
     hide(win);
     zoomTitle(from, buttons.get(win)?.getBoundingClientRect());
@@ -117,8 +116,7 @@ export function desktop(root, { signal, tasks, outline } = {}) {
         item.setAttribute("aria-disabled", String(off[i]));
       });
     };
-    const bar = win.querySelector(":scope > .win2k-titlebar");
-    const targets = [bar, buttons.get(win)].filter((el) => el instanceof HTMLElement);
+    const targets = [titleBar(win), buttons.get(win)].filter((el) => el instanceof HTMLElement);
     for (const target of targets) target.addEventListener("contextmenu", update, { signal });
     contextMenu(targets, menu, { signal });
     signal?.addEventListener("abort", () => menu.remove());

@@ -83,11 +83,16 @@ function fit(menu) {
   if (dx || dy) menu.style.translate = `${Math.max(dx, -box.left)}px ${Math.max(dy, -box.top)}px`;
 }
 
+/** @param {Element | null | undefined} container */
+function collapseInside(container) {
+  for (const inner of container?.querySelectorAll('[aria-expanded="true"]') ?? []) {
+    inner.setAttribute("aria-expanded", "false");
+  }
+}
+
 /** @param {HTMLElement} trigger */
 function collapse(trigger) {
-  const menu = menuOf(trigger);
-  for (const inner of menu?.querySelectorAll('[aria-expanded="true"]') ?? [])
-    inner.setAttribute("aria-expanded", "false");
+  collapseInside(menuOf(trigger));
   trigger.setAttribute("aria-expanded", "false");
 }
 
@@ -156,17 +161,13 @@ function behave(root, { signal, button, open, close, onEdge }) {
       else if (key === "Home") items[0]?.focus();
       else if (key === "End") items.at(-1)?.focus();
       else if (key === "ArrowRight" && item.matches(TRIGGER)) expand(item, "first");
-      else if (key === "ArrowLeft" && nested && parent) {
+      else if ((key === "ArrowLeft" || key === "Escape") && nested && parent) {
         collapse(parent);
         parent.focus();
       } else if (key === "ArrowRight" || key === "ArrowLeft") {
         if (parent) onEdge?.(event, parent);
-      } else if (key === "Escape") {
-        if (nested && parent) {
-          collapse(parent);
-          parent.focus();
-        } else close("title");
-      } else if (key === "Tab") {
+      } else if (key === "Escape") close("title");
+      else if (key === "Tab") {
         close("title");
         return;
       } else if ((key === "Enter" || key === " ") && item.matches(TRIGGER)) expand(item, "first");
@@ -219,9 +220,7 @@ function behave(root, { signal, button, open, close, onEdge }) {
       later(() => {
         if (!open()) return;
         if (item.matches(TRIGGER)) expand(item);
-        else
-          for (const other of menu?.querySelectorAll('[aria-expanded="true"]') ?? [])
-            collapse(/** @type {HTMLElement} */ (other));
+        else collapseInside(menu);
       });
     },
     { signal },
@@ -411,7 +410,7 @@ export function contextMenu(targets, menu, { signal } = {}) {
   const back = focusMemory(menu, signal);
   const close = (/** @type {Refocus} */ refocus) => {
     menu.hidden = true;
-    for (const inner of menu.querySelectorAll('[aria-expanded="true"]')) inner.setAttribute("aria-expanded", "false");
+    collapseInside(menu);
     if (refocus !== "stay") back();
   };
   prepare(menu);

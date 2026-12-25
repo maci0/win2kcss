@@ -92,12 +92,13 @@ const sheetNotes: Record<string, string> = {
   win2k: "All of the above except native.css",
 };
 
+const readCss = async (sheet: string) => (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
+
 /** Names defined by the stylesheets, with the sheet each is in. */
 async function defined(pattern: RegExp): Promise<Map<string, string>> {
   const found = new Map<string, string>();
   for (const sheet of sheets) {
-    const css = (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const [, name = ""] of css.matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
+    for (const [, name = ""] of (await readCss(sheet)).matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
   }
   return found;
 }
@@ -135,8 +136,7 @@ export async function site(): Promise<void> {
   const properties = await defined(/(--(?:sys|win2k)-[\w-]+)(?=\s*[:,)])/g);
   const defaults = new Map<string, string>();
   for (const sheet of ["cursors", "tokens"]) {
-    const css = (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const [, name = "", value = ""] of css.matchAll(/(--(?:sys|win2k)-[\w-]+):\s*([^;]+);/g)) {
+    for (const [, name = "", value = ""] of (await readCss(sheet)).matchAll(/(--(?:sys|win2k)-[\w-]+):\s*([^;]+);/g)) {
       if (!defaults.has(name)) defaults.set(name, value.replace(/\s+/g, " ").trim());
     }
   }
@@ -239,15 +239,13 @@ export async function site(): Promise<void> {
       .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${slugify(text)}">${text}</h2>`);
   };
 
-  const sections = [...new Set(all.map((topic) => topic.section))];
+  const grouped = [...Map.groupBy(all, (topic) => topic.section)];
   const contents = (current: Topic) =>
-    sections
+    grouped
       .map(
-        (
-          section,
-        ) => `<li><details open><summary class="win2k-tree-label"><img src="../../dist/icons/help.svg" width="16" height="16" alt=""> ${section}</summary><ul>
-${all
-  .filter((topic) => topic.section === section)
+        ([section, items]) =>
+          `<li><details open><summary class="win2k-tree-label"><img src="../../dist/icons/help.svg" width="16" height="16" alt=""> ${section}</summary><ul>
+${items
   .map(
     (topic) =>
       `<li><a class="win2k-tree-label" href="../${topic.slug}/"${topic === current ? ' aria-current="page"' : ""}><img src="../../dist/icons/text.svg" width="16" height="16" alt=""> ${topic.title}</a></li>`,
@@ -292,11 +290,10 @@ ${all
     image: `${base}social.png`,
     icons: String(icons.length),
     ...Object.fromEntries([...gzip].map(([name, size]) => [`size:${name}`, kilobytes(size)])),
-    topics: sections
+    topics: grouped
       .map(
-        (section) =>
-          `<tbody data-section="${section}">${all
-            .filter((topic) => topic.section === section)
+        ([section, items]) =>
+          `<tbody data-section="${section}">${items
             .map(
               (topic) =>
                 `<tr><td><img src="dist/icons/text.svg" alt=""><a class="win2k-listview-label" href="docs/${topic.slug}/">${topic.title}</a></td><td>${topic.description}</td></tr>`,
