@@ -53,6 +53,19 @@ test("a class of the page beats the native sheet", async ({ page }) => {
   expect(await page.locator(".mine").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(1, 2, 3)");
 });
 
+test("native sheet keeps hidden elements and closed dialogs hidden", async ({ page }) => {
+  await show(
+    page,
+    '<button id="hb" hidden>Nope</button><details id="hd" hidden><summary>S</summary></details><dialog id="dlg">D</dialog>',
+    {
+      css: ["win2k", "native"],
+    },
+  );
+  for (const id of ["#hb", "#hd", "#dlg"]) {
+    expect(await page.locator(id).evaluate((el) => getComputedStyle(el).display), id).toBe("none");
+  }
+});
+
 test("no component needs unsafe-inline", async ({ page }) => {
   const violations: string[] = [];
   page.on("console", (message) => {

@@ -132,5 +132,8 @@ export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
  * the selectors weigh nothing, so any class of yours wins.
  */
 
-${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}`;
+${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(:where(.win2k, [data-theme="win2k"]) :is([hidden], dialog:not([open]), [popover]:not(:popover-open))) {
+  display: none;
+}
+`;
 }

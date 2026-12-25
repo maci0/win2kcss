@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## 0.3.1 - 2026-12-26
+
+### Fixed
+
+- `native.css` now restores `display: none` for `[hidden]`, closed `<dialog>`, and closed `[popover]` elements so author-origin `display` rules on native controls never reveal hidden markup.
+
 ## 0.3.0 - 2026-12-25
 
 ### Added
