@@ -46,7 +46,7 @@
       }
     },
     {
-      "includes": ["site/**"],
+      "includes": ["site/**", "_site/**"],
       "linter": {
         "rules": {
           "a11y": {

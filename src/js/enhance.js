@@ -3,6 +3,8 @@ import { clock, desktop } from "./desktop.js";
 import { icons, listbox } from "./list.js";
 import { menuButton, menubar } from "./menu.js";
 import { spinner } from "./spinner.js";
+import { splitter } from "./splitter.js";
+import { sortable } from "./table.js";
 import { tabs } from "./tabs.js";
 import { tooltips } from "./tooltip.js";
 import { tree } from "./tree.js";
@@ -25,6 +27,8 @@ export function enhance(root = document, options = {}) {
   each('.win2k-tree[role="tree"]', (el) => tree(el, options));
   each(".win2k-icons", (el) => icons(el, options));
   each(".win2k-spinner", (el) => spinner(el, options));
+  each(".win2k-splitter", (el) => splitter(el, options));
+  each(".win2k-table:has(th > button)", (el) => sortable(/** @type {HTMLTableElement} */ (el), options));
   each(".win2k-clock", (el) => clock(el, options));
   each(".win2k-desktop", (el) =>
     desktop(el, { ...options, tasks: el.parentElement?.querySelector(".win2k-tasks") ?? null }),

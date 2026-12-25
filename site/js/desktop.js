@@ -22,7 +22,7 @@ const area = $("#desktop");
 /* ===== Windows ===== */
 
 // The desktop is started here, to keep its window functions. enhance() does the rest.
-const shell = desktop(area, { tasks: $(".win2k-tasks") });
+const shell = desktop(area, { tasks: $(".win2k-tasks"), outline: () => load().outline === true });
 area.classList.remove("win2k-desktop");
 enhance();
 area.classList.add("win2k-desktop");
@@ -165,28 +165,27 @@ const scheme = find("#scheme", HTMLSelectElement);
 const css = find("#scheme-css", HTMLTextAreaElement);
 const pickers = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll("[data-seed]")]);
 const standard = /** @type {import("./schemes.js").Seeds} */ (schemes.Standard);
-const eras = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll('[name="era"]')]);
+const contrast = find("#effect-contrast", HTMLInputElement);
+const drag = find("#effect-drag", HTMLInputElement);
 
 let seeds = settings.seeds ?? standard;
-let accurate = settings.accurate === true;
 
 /** Shows the chosen colors everywhere. */
 function paint() {
   const colors = derive(seeds);
   for (const name of [...root.style]) if (name.startsWith("--sys-")) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
-  root.classList.toggle("win2k-accurate", accurate);
+  root.classList.toggle("win2k-accessible", contrast.checked);
   const same = Object.entries(schemes).find(([, other]) => pack(other) === pack(seeds));
   scheme.value = same?.[0] ?? "Custom";
   for (const input of pickers)
     input.value = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
-  for (const input of eras) input.checked = (input.value === "accurate") === accurate;
   const lines = Object.entries(colors).map(([name, value]) => `  ${name}: ${value};\n`);
   css.value = lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n";
 }
 function change() {
   paint();
-  save({ ...load(), seeds, accurate, colors: derive(seeds) });
+  save({ ...load(), seeds, accessible: contrast.checked, outline: !drag.checked, colors: derive(seeds) });
 }
 
 scheme.append(...[...Object.keys(schemes), "Custom"].map((name) => new Option(name)));
@@ -200,16 +199,14 @@ for (const input of pickers) {
     change();
   });
 }
-for (const input of eras) {
-  input.addEventListener("change", () => {
-    accurate = input.value === "accurate" && input.checked;
-    change();
-  });
-}
+contrast.checked = settings.accessible === true;
+drag.checked = settings.outline !== true;
+for (const input of [contrast, drag]) input.addEventListener("change", change);
 onClick("#display-ok", () => shell.close($("#display")));
 onClick("#display-reset", () => {
   seeds = standard;
-  accurate = false;
+  contrast.checked = false;
+  drag.checked = true;
   change();
 });
 onClick("#copy-css", () => copy(css.value, "The CSS"));

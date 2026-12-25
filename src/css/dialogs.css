@@ -1,6 +1,6 @@
 /*
  * win2kcss dialogs: layouts of the common dialogs. Message box, wizard, and
- * the file, font and color dialogs. Needs core.css; the file and font dialogs
+ * the file, font, color and page setup dialogs. Needs core.css; the file and font dialogs
  * also use list boxes from controls.css.
  */
 
@@ -99,6 +99,13 @@
   background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0) 0 0 / 100% 2px no-repeat;
 }
 
+/* No room for the picture on a phone. */
+@media (max-width: 480px) {
+  .win2k-wizard-banner {
+    display: none;
+  }
+}
+
 /* ===== Open and Save As ===== */
 
 .win2k-filedlg {
@@ -165,6 +172,19 @@
 .win2k-place:focus-visible {
   outline: 1px dotted currentColor;
   outline-offset: -3px;
+}
+
+/* On a phone the places lie above the files, and scroll. */
+@media (max-width: 480px) {
+  .win2k-filedlg-main {
+    grid-template: "places" auto "list" 200px "fields" auto / minmax(0, 1fr);
+  }
+  .win2k-places {
+    flex-direction: row;
+  }
+  .win2k-place {
+    flex: 1 0 auto;
+  }
 }
 
 /* ===== Font ===== */
@@ -257,4 +277,25 @@
 .win2k-color::-moz-color-swatch {
   border: 0;
   border-radius: 0;
+}
+
+/* ===== Page Setup ===== */
+
+/* A small sheet of paper. What is inside it stands for the text, so its padding
+   is the margins. Swap the sides of aspect-ratio for landscape. */
+.win2k-paper {
+  aspect-ratio: 210 / 297;
+  height: 113px;
+  margin: 0 auto 4px;
+  padding: 11px;
+  border: 1px solid;
+  background: #fff;
+  box-shadow: 4px 4px var(--sys-shadow);
+  color: #000;
+  forced-color-adjust: none;
+}
+.win2k-paper > * {
+  height: 100%;
+  border: 1px dotted #808080;
+  background: repeating-linear-gradient(#0000 0 2px, #808080 0 3px) 2px 0 / calc(100% - 4px) no-repeat;
 }

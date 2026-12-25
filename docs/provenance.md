@@ -19,3 +19,5 @@
   - Verified with the unit, pixel, behavior and safety tests in Chromium, Firefox and WebKit. The reference pictures of `tests/visual.spec.ts` predate the merge and are not yet renewed.
 
 - 2026-12-25: Clicks on the edge of a check box in a list could reach the box below, because its hit area was 25px in rows of 18px. Hit areas of check boxes, radio buttons and caption buttons now follow `--win2k-target`. Covered by "a click on the edge of a control reaches it" in `tests/safety.spec.ts`.
+
+- 2026-12-25: Outline drag, splitter panes, sortable tables, editable combo box, Find, Print and Page Setup layouts, property sheet, waiting dialog and taskbar bands added, because zine needs them before it can drop its copy. Escape now undoes a drag. Three defects surfaced in the tests and are fixed: a window in a body without `position` jumped by the body's margin; WebKit selected the text a drag passes and dragged that text on the next press; Safari ignored `user-select` without its prefix. Verified with `tests/behavior.spec.ts` and `tests/safety.spec.ts` in Chromium, Firefox and WebKit, and by looking at the rendered examples in the first two.

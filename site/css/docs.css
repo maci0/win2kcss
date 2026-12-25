@@ -210,6 +210,7 @@ article > .win2k-listview td:first-child {
   font: 12px / 1.45 var(--win2k-font-mono);
   tab-size: 2;
   cursor: var(--win2k-cursor-text, text);
+  -webkit-user-select: text; /* Safari */
   user-select: text;
 }
 .code > pre:focus-visible,

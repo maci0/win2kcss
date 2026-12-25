@@ -29,14 +29,14 @@ for (const pre of /** @type {NodeListOf<HTMLElement>} */ (document.querySelector
 }
 
 const root = document.documentElement;
-const toggle = document.querySelector("#accurate");
+const toggle = document.querySelector("#accessible");
 if (toggle instanceof HTMLButtonElement) {
   toggle.hidden = false;
-  toggle.setAttribute("aria-pressed", String(root.classList.contains("win2k-accurate")));
+  toggle.setAttribute("aria-pressed", String(root.classList.contains("win2k-accessible")));
   toggle.addEventListener("click", () => {
-    const on = root.classList.toggle("win2k-accurate");
+    const on = root.classList.toggle("win2k-accessible");
     toggle.setAttribute("aria-pressed", String(on));
-    save({ ...load(), accurate: on });
+    save({ ...load(), accessible: on });
   });
 }
 

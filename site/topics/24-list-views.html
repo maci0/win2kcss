@@ -1,9 +1,19 @@
 <!-- title: List views | section: Components | description: Column headers and rows on a plain table. -->
 <x-example name="listview"></x-example>
+<p>With a <code>win2k-listview-label</code> around the name, a selected row highlights only the name, as Explorer did. A <code>&lt;button&gt;</code> in a header makes its column sort. <code>aria-sort</code> on the header shows the arrow:</p>
+<x-example name="sortable"></x-example>
 <dl class="reference">
 <dt><code>win2k-listview</code></dt><dd>The box around it, which scrolls. The headers stay in view.</dd>
 <dt><code>win2k-table</code></dt><dd>The <code>&lt;table&gt;</code>.</dd>
+<dt><code>win2k-listview-label</code></dt><dd>The name in the first cell, after an optional 16px image.</dd>
 <dt><code>win2k-header</code></dt><dd>A row of headers without a table.</dd>
 <dt><code>win2k-header-item</code></dt><dd>One of them. The last takes the free space.</dd>
 </dl>
+<h2>Modules</h2>
+<x-code lang="js">import { listbox } from "win2kcss/js/list.js";
+import { sortable } from "win2kcss/js/table.js";
+
+listbox(document.querySelector("#files"));              // selects rows
+sortable(document.querySelector("#files > table"));     // sorts them</x-code>
+<p>Columns sort by the text of their cells, with whole numbers in order. Give cells <code>data-sort</code> where the text is no guide, as with dates and grouped digits. <code>win2k:sort</code> fires on the header first; prevent it to order the rows yourself, for example on a server.</p>
 <p><a href="../list-boxes/"><code>listbox()</code></a> makes the rows selectable. For icons instead of rows, put <a href="../desktop/"><code>win2k-icon</code></a> elements into the box.</p>

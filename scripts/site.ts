@@ -75,7 +75,7 @@ class Styles {
 }
 
 const code = (text: string, language: Language) =>
-  `<div class="code"><pre tabindex="0" aria-label="${language}"><code>${highlight(text.trim(), language)}</code></pre></div>`;
+  `<div class="code"><pre tabindex="0" role="group" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
 
 const table = (label: string, head: string[], rows: string[][]) =>
   `<div class="win2k-listview" tabindex="0" role="region" aria-label="${label}"><table class="win2k-table">
@@ -87,8 +87,8 @@ const sheetNotes: Record<string, string> = {
   core: "Windows, menus, dialogs, buttons, fields, check boxes, scroll bars",
   shell: "Desktop, icons, taskbar and Start menu",
   controls: "Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text",
-  explorer: "Toolbars, trees, list views, headers and status bars",
-  dialogs: "Message box, wizard, and the file, font and color dialogs",
+  explorer: "Toolbars, panes, trees, list views, headers and status bars",
+  dialogs: "Message box, wizard, and the file, font, color and page setup dialogs",
   cursors: "Pointers, resize arrows and the rest",
   native: "The same look for plain elements without classes",
   win2k: "All of the above except native.css",
@@ -131,9 +131,8 @@ export async function site(): Promise<void> {
     }
   }
   const sheetOf = await defined(/\.(win2k-[\w-]+)/g);
-  const modes = ["win2k-accurate"];
-  const parts = ["win2k-sunken", "win2k-raised"];
-  compare("classes", [...classes.keys(), ...modes], [...sheetOf.keys(), ...parts]);
+  const modes = ["win2k-accurate", "win2k-accessible"];
+  compare("classes", [...classes.keys(), ...modes], sheetOf.keys());
 
   const properties = await defined(/(--(?:sys|win2k)-[\w-]+)(?=\s*[:,)])/g);
   const defaults = new Map<string, string>();
@@ -302,7 +301,7 @@ ${all
             .filter((topic) => topic.section === section)
             .map(
               (topic) =>
-                `<tr><td><img src="dist/icons/text.svg" width="16" height="16" alt=""> <a href="docs/${topic.slug}/">${topic.title}</a></td><td>${topic.description}</td></tr>`,
+                `<tr><td><img src="dist/icons/text.svg" alt=""><a class="win2k-listview-label" href="docs/${topic.slug}/">${topic.title}</a></td><td>${topic.description}</td></tr>`,
             )
             .join("\n")}</tbody>`,
       )
@@ -340,6 +339,6 @@ function fill(template: string, values: Record<string, string>): string {
 }
 
 if (import.meta.main) {
-  await build();
+  if (!process.argv.includes("--built")) await build();
   await site();
 }

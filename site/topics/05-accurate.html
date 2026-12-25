@@ -1,26 +1,32 @@
-<!-- title: Accurate or accessible | section: Getting started | description: The defaults fix contrast and target size. One class restores the 1999 values. -->
-<p>Windows 2000 had gray text at 2.6:1 on its background, white titles that faded into light blue, and list rows 13 pixels high. The defaults here change those few values. The class <code>win2k-accurate</code> next to <code>win2k</code> puts them back:</p>
-<x-code lang="html"><html lang="en" class="win2k win2k-accurate"></x-code>
+<!-- title: Accurate or accessible | section: Getting started | description: The real 1999 values, and one class for higher contrast and larger targets. -->
+<p>By default the colors and heights are those of Windows 2000, except where they made ordinary text hard to read. Two classes next to <code>win2k</code> go further in either direction:</p>
+<x-code lang="html"><html lang="en" class="win2k win2k-accessible"></x-code>
+<dl class="reference">
+<dt><code>win2k-accessible</code></dt><dd>4.5:1 for disabled text and the whole title bar, and targets of 24 pixels, 44 for a finger. The colors also apply by themselves when the reader asks the system for more contrast.</dd>
+<dt><code>win2k-accurate</code></dt><dd>The unchanged values of the Windows Standard scheme.</dd>
+</dl>
 <div class="win2k-listview" tabindex="0" role="region" aria-label="Values that differ"><table class="win2k-table">
-<thead><tr><th scope="col">Property</th><th scope="col">Default</th><th scope="col">win2k-accurate</th><th scope="col">Why</th></tr></thead>
+<thead><tr><th scope="col">Property</th><th scope="col">Default</th><th scope="col">Accessible</th><th scope="col">Accurate</th></tr></thead>
 <tbody>
-<tr><td><code>--win2k-target</code></td><td>24px</td><td>0px</td><td>Smallest height of anything clickable, WCAG 2.5.8</td></tr>
-<tr><td><code>--sys-gray-text</code></td><td>#595959</td><td>#808080</td><td>4.6:1 on the face, was 2.6:1</td></tr>
-<tr><td><code>--sys-title-grad</code></td><td>#2f5d8a</td><td>#a6caf0</td><td>6.7:1 under a white title, was 1.7:1</td></tr>
-<tr><td><code>--sys-ititle</code></td><td>#707070</td><td>#808080</td><td>5:1 under the title text</td></tr>
-<tr><td><code>--sys-ititle-grad</code></td><td>#757575</td><td>#c0c0c0</td><td>4.6:1, was 1.2:1</td></tr>
-<tr><td><code>--sys-ititle-text</code></td><td>#ffffff</td><td>#d4d0c8</td><td>Goes with the two above</td></tr>
-<tr><td><code>--sys-app-workspace</code></td><td>#707070</td><td>#808080</td><td>5:1 under white labels, was 3.9:1</td></tr>
+<tr><td><code>--sys-gray-text</code></td><td>#808080</td><td>#595959</td><td>#808080</td></tr>
+<tr><td><code>--sys-title-grad</code></td><td>#a6caf0</td><td>#2f5d8a</td><td>#a6caf0</td></tr>
+<tr><td><code>--sys-ititle</code></td><td>#707070</td><td>#707070</td><td>#808080</td></tr>
+<tr><td><code>--sys-ititle-grad</code></td><td>#c0c0c0</td><td>#757575</td><td>#c0c0c0</td></tr>
+<tr><td><code>--sys-ititle-text</code></td><td>#ffffff</td><td>#ffffff</td><td>#d4d0c8</td></tr>
+<tr><td><code>--sys-app-workspace</code></td><td>#707070</td><td>#707070</td><td>#808080</td></tr>
+<tr><td><code>--win2k-target</code>, mouse</td><td>0px</td><td>24px</td><td>0px</td></tr>
+<tr><td><code>--win2k-target</code>, finger</td><td>36px</td><td>44px</td><td>0px</td></tr>
 </tbody></table></div>
-<p>With the class on, every line below is where Windows put it. The switch in the toolbar above changes this page, so you can compare.</p>
+<p>The High contrast button in the toolbar above switches this page to <code>win2k-accessible</code>, so you can compare.</p>
 <x-example name="fields"></x-example>
-<h2>In both modes</h2>
+<h2>The title bar</h2>
+<p>White on the light end of the real gradient has a contrast of 1.7:1. So the gradient has a middle color, <code>--sys-title-mid</code>, where the text ends, at 9:1. The rest of the way to the light end lies behind the text's end, however long the title is. <code>win2k-accurate</code> draws one straight gradient instead.</p>
+<h2>In every mode</h2>
 <ul>
-  <li>Focus is a dotted line, as it was, on every control. Edit fields and check boxes get one too, where Windows showed only the caret.</li>
-  <li>Small parts such as title bar buttons and check boxes keep their size and take clicks from a larger area around them.</li>
+  <li>Focus shows on every control. Fields have the caret, everything else a dotted line.</li>
   <li>State is read from ARIA and native attributes, so markup that looks right also reads right to a screen reader.</li>
   <li>In forced colors mode the parts use the reader's own palette.</li>
-  <li>Nothing animates.</li>
+  <li>Nothing animates but a progress bar without a value, and that stops under <code>prefers-reduced-motion</code>.</li>
 </ul>
 <h2>Where the pixels come from</h2>
-<p>Tabs, trees, list views, status bars, trackbars and the rest of the common controls were measured from <code>comctl32.dll</code> 5.81 as shipped with Windows 2000, colors from its setup files. Frames, push buttons, menus and scroll bars were measured from Wine, which draws them after the documented behavior of <code>DrawEdge</code> and <code>DrawFrameControl</code>. If you see a pixel that Windows 2000 painted differently, please <a href="https://github.com/maci0/win2kcss/issues">open an issue</a>.</p>
+<p>Tabs, trees, list views, status bars, trackbars and the rest of the common controls were measured from <code>comctl32.dll</code> 5.81, colors from the setup files of Windows 2000. Frames, push buttons, menus and scroll bars were measured from Wine, which draws them after the documented behavior of <code>DrawEdge</code> and <code>DrawFrameControl</code>. If you see a pixel that Windows 2000 painted differently, please <a href="https://github.com/maci0/win2kcss/issues">open an issue</a>.</p>

@@ -151,7 +151,7 @@ Bundlers, Zig and themes for existing sites: see Help.
       <span class="win2k-separator"></span>
       <button type="button" class="win2k-tool" id="components-folders" aria-pressed="true"><img src="dist/icons/folder.svg" alt=""> Folders</button>
     </div>
-    <div class="explorer">
+    <div class="win2k-panes explorer">
       <ul class="win2k-tree" id="components-tree" role="tree" aria-label="Folders">
         <li role="treeitem" aria-expanded="true" aria-selected="false">
           <span class="win2k-tree-label"><img src="dist/icons/help.svg" width="16" height="16" alt=""> win2kcss</span>
@@ -162,9 +162,10 @@ Bundlers, Zig and themes for existing sites: see Help.
           </ul>
         </li>
       </ul>
+      <div class="win2k-splitter"></div>
       <div class="win2k-listview" id="components-list" tabindex="0" role="region" aria-label="Topics">
         <table class="win2k-table">
-          <thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
+          <thead><tr><th scope="col" aria-sort="ascending"><button type="button">Name</button></th><th scope="col"><button type="button">Description</button></th></tr></thead>
 {{topics}}
         </table>
       </div>
@@ -199,15 +200,13 @@ Bundlers, Zig and themes for existing sites: see Help.
           <label for="color-window">Window:</label>
           <input type="color" class="win2k-color" id="color-window" data-seed="window">
         </div>
-        <p>Edges and text colors follow from these. Text stays at 4.5:1 or better.</p>
+        <p>Edges and text colors follow from these, so that text stays readable.</p>
       </div>
       <div class="win2k-tab-page" role="tabpanel" id="display-effects" aria-labelledby="display-tab-2" hidden>
         <fieldset class="win2k-groupbox">
-          <legend>Colors and sizes</legend>
-          <label class="win2k-label"><input type="radio" class="win2k-radio" name="era" value="readable" checked> Readable</label>
-          <p class="indent">Contrast of 4.5:1 and rows at least 24 pixels high.</p>
-          <label class="win2k-label"><input type="radio" class="win2k-radio" name="era" value="accurate"> As they were in 1999</label>
-          <p class="indent">Pale gray text, light blue title bars, 13 pixel rows.</p>
+          <legend>Visual effects</legend>
+          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-drag" checked> Show window contents while dragging</label>
+          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-contrast"> Use higher contrast and larger targets</label>
         </fieldset>
       </div>
       <div class="win2k-tab-page" role="tabpanel" id="display-css" aria-labelledby="display-tab-3" hidden>
@@ -289,11 +288,11 @@ Bundlers, Zig and themes for existing sites: see Help.
       <table class="win2k-table">
         <thead><tr><th scope="col">Name</th><th scope="col">Original location</th><th scope="col">Size</th></tr></thead>
         <tbody>
-          <tr><td><img src="dist/icons/image.svg" width="16" height="16" alt=""> corner-top-left.gif</td><td>buttons</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/image.svg" width="16" height="16" alt=""> corner-top-left-hover.gif</td><td>buttons</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/image.svg" width="16" height="16" alt=""> spacer.gif</td><td>everywhere</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/text.svg" width="16" height="16" alt=""> border-radius.htc</td><td>hacks</td><td>12 KB</td></tr>
-          <tr><td><img src="dist/icons/folder.svg" width="16" height="16" alt=""> node_modules</td><td>of the consumer</td><td>412 MB</td></tr>
+          <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">corner-top-left.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">corner-top-left-hover.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">spacer.gif</span></td><td>everywhere</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/text.svg" alt=""><span class="win2k-listview-label">border-radius.htc</span></td><td>hacks</td><td>12 KB</td></tr>
+          <tr><td><img src="dist/icons/folder.svg" alt=""><span class="win2k-listview-label">node_modules</span></td><td>of the consumer</td><td>412 MB</td></tr>
         </tbody>
       </table>
     </div>

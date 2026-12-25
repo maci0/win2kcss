@@ -235,6 +235,7 @@ body {
     var(--sys-face);
   color: var(--sys-text);
   font: 700 calc(var(--cell) * 0.7) / 1 var(--win2k-font);
+  -webkit-user-select: none; /* Safari */
   user-select: none;
   -webkit-touch-callout: none;
 }

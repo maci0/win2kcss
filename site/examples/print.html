@@ -1,0 +1,37 @@
+<div class="win2k-window win2k-dialog" role="group" aria-labelledby="ex-print-title" style="width: 380px">
+  <div class="win2k-titlebar">
+    <span class="win2k-titlebar-text" id="ex-print-title">Print</span>
+    <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+  </div>
+  <div class="win2k-content" style="display: grid; gap: 8px">
+    <fieldset class="win2k-groupbox">
+      <legend>Printer</legend>
+      <div class="win2k-fields">
+        <label for="ex-printer">Name:</label>
+        <select class="win2k-select" id="ex-printer"><option>Save as PDF</option><option>Second floor</option></select>
+        <span>Status:</span><span>Ready</span>
+      </div>
+    </fieldset>
+    <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 8px">
+      <fieldset class="win2k-groupbox">
+        <legend>Page Range</legend>
+        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range" checked> All</label><br>
+        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range"> Pages:</label>
+        <input class="win2k-edit" aria-label="Pages" value="1-65535" size="8">
+      </fieldset>
+      <fieldset class="win2k-groupbox">
+        <legend>Copies</legend>
+        <label for="ex-copies">Number:</label>
+        <span class="win2k-spinner">
+          <input type="number" class="win2k-edit" id="ex-copies" value="1" min="1" max="999" style="width: 40px">
+          <button type="button" class="win2k-spin-up" aria-label="More"></button>
+          <button type="button" class="win2k-spin-down" aria-label="Fewer"></button>
+        </span>
+      </fieldset>
+    </div>
+    <div class="win2k-buttons">
+      <button type="button" class="win2k-button win2k-default">Print</button>
+      <button type="button" class="win2k-button">Cancel</button>
+    </div>
+  </div>
+</div>

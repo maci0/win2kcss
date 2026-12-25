@@ -1,10 +1,20 @@
-<!-- title: Toolbars and status bars | section: Components | description: Flat tool buttons and the panes at the bottom of a window. -->
+<!-- title: Toolbars, panes and status bars | section: Components | description: Flat tool buttons, an address bar, panes with a bar to drag, and the fields at the bottom. -->
 <x-example name="toolbar"></x-example><x-example name="statusbar"></x-example>
+<p>All of it in one window. An address bar is a toolbar with a label and a field:</p>
+<x-example name="panes"></x-example>
 <dl class="reference">
 <dt><code>win2k-toolbar</code></dt><dd>The bar, with an etched line above it.</dd>
 <dt><code>win2k-tool</code></dt><dd>A flat button that rises under the pointer. Holds a 16px image, text or both. <code>aria-pressed="true"</code> latches it.</dd>
+<dt><code>win2k-gripper</code></dt><dd>The raised handle at the start of a bar.</dd>
+<dt><code>win2k-panes</code></dt><dd>Panes side by side that fill the window. Give the first a width and the last <code>flex: 1</code>.</dd>
+<dt><code>win2k-splitter</code></dt><dd>The bar between two panes.</dd>
 <dt><code>win2k-statusbar</code></dt><dd>The bar at the bottom of a window.</dd>
 <dt><code>win2k-statusbar-pane</code></dt><dd>A sunken field. The first one takes the free space.</dd>
 <dt><code>win2k-grip</code></dt><dd>The ribbed corner of a window that can be sized, after the last pane.</dd>
 </dl>
-<p>In <code>explorer.css</code>, with the tree and the list view.</p>
+<h2>Module</h2>
+<x-code lang="js">import { splitter } from "win2kcss/js/splitter.js";
+
+splitter(document.querySelector(".win2k-splitter"));</x-code>
+<p>Drag the bar, or focus it and use the arrow keys, Home and End. Each change fires <code>win2k:resize</code> on the bar, with <code>detail.width</code>.</p>
+<p>All of these are in <code>explorer.css</code>, with the tree and the list view; <code>win2k-tool</code> and <code>win2k-gripper</code> are in <code>core.css</code>.</p>

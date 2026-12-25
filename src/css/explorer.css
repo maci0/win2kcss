@@ -118,6 +118,7 @@
 :is(.win2k-header-item, .win2k-table th) > button {
   display: block;
   width: 100%;
+  min-height: max(13px, var(--win2k-target));
   margin: 0;
   padding: 0 4px;
   overflow: hidden;

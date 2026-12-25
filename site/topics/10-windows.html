@@ -18,6 +18,7 @@
 <dt><code>win2k-help</code></dt><dd>Glyph.</dd>
 <dt><code>win2k-content</code></dt><dd>Fills the rest of the window, with the usual margin, and scrolls.</dd>
 <dt><code>win2k-resize</code></dt><dd>A sizing handle. <code>resizable()</code> adds the eight of them.</dd>
+<dt><code>win2k-drag-frame</code></dt><dd>The dotted frame of an outline drag. The modules add it.</dd>
 </dl>
 <h2>Moving and sizing</h2>
 <x-code lang="js">import { draggable, resizable, toggleMaximize } from "win2kcss/js/window.js";
@@ -26,7 +27,8 @@ draggable(win);       // by the title bar, with mouse, pen or finger
 resizable(win);       // by the frame, down to the 112 by 27 pixels Windows allowed
 toggleMaximize(win);  // and back</x-code>
 <p>The window needs <code>position: absolute</code> or <code>fixed</code>. It cannot leave its container by the top, and 48 pixels of it stay reachable at the other sides. <code>clamp(win)</code> brings it back when the container has shrunk, and <code>moveWithKeys(win, "move")</code> or <code>"size"</code> does the same with the arrow keys. <code>isMaximized(win)</code> tells the state.</p>
+<p>With <code>{ outline: true }</code> a dotted frame moves and the window follows on release, as with "Show window contents while dragging" off. Escape undoes a drag of either kind.</p>
 <dl class="reference">
-<dt><code>win2k:move</code></dt><dd>Fires on the window when a drag ends.</dd>
-<dt><code>win2k:resize</code></dt><dd>Fires when sizing ends, and on maximize and restore.</dd>
+<dt><code>win2k:move</code></dt><dd>Fires on the window when a drag has moved it.</dd>
+<dt><code>win2k:resize</code></dt><dd>Fires when its size has changed, and on maximize and restore.</dd>
 </dl>

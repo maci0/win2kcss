@@ -49,6 +49,7 @@
   text-align: center;
   text-decoration: none;
   cursor: var(--win2k-cursor-arrow, default);
+  -webkit-user-select: none; /* Safari */
   user-select: none;
   touch-action: manipulation;
 }
@@ -145,6 +146,7 @@
     var(--sys-face);
   color: var(--sys-text);
   font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 

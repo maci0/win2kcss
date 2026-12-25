@@ -39,6 +39,7 @@
   text-decoration: none;
   white-space: nowrap;
   cursor: var(--win2k-cursor-arrow, default);
+  -webkit-user-select: none; /* Safari */
   user-select: none;
   forced-color-adjust: none;
 }
@@ -107,6 +108,7 @@
 
 .win2k-progress {
   --_bar: repeating-linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 10px);
+  --_whole: inset(0 mod(100% + 2px, 10px) 0 0); /* only whole blocks */
   display: block;
   width: 100%;
   height: 17px;
@@ -119,25 +121,30 @@
 
 .win2k-progress-smooth {
   --_bar: var(--sys-sel);
+  --_whole: none;
 }
 
 .win2k-progress-fill {
   height: 100%;
   background: var(--_bar);
+  clip-path: var(--_whole);
 }
 .win2k-progress::-webkit-progress-bar {
   background: none;
 }
 .win2k-progress::-webkit-progress-value {
   background: var(--_bar);
+  clip-path: var(--_whole);
 }
 .win2k-progress::-moz-progress-bar {
   background: var(--_bar);
+  clip-path: var(--_whole);
 }
 
 /* Without a value, three blocks walk through. One rule for each way to make
    the bar: an engine drops a whole rule over a pseudo-element it lacks. */
 .win2k-progress:not([value], [aria-valuenow]) {
+  --_whole: none;
   --_bar:
     linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 10px, var(--sys-sel) 0 18px, #0000 0 20px, var(--sys-sel) 0)
     50% 0 / 28px 100% no-repeat;

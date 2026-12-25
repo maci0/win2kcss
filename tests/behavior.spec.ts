@@ -416,6 +416,55 @@ test.describe("desktop", () => {
   });
 });
 
+test("a splitter sizes the pane before it, and Escape undoes a drag", async ({ page }) => {
+  await show(page, example("panes").replaceAll('"icons/', '"/icons/'), { auto: true });
+  const bar = page.getByRole("separator");
+  const width = async () => (await page.locator(".win2k-tree").boundingBox())?.width ?? 0;
+  await expect(bar).toHaveAttribute("aria-valuenow", /^3\d$/);
+  expect(await width()).toBe(150);
+  const box = await bar.boundingBox();
+  const [x, y] = [(box?.x ?? 0) + 2, (box?.y ?? 0) + 40];
+  const drag = async () => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 50, y, { steps: 3 });
+    await expect.poll(width).toBe(200);
+  };
+  await drag();
+  await page.keyboard.press("Escape");
+  expect(await width()).toBe(150);
+  await page.mouse.up();
+  await drag();
+  await page.mouse.up();
+  expect(await width()).toBe(200);
+  await bar.focus();
+  await page.keyboard.press("ArrowLeft");
+  expect(await width()).toBe(190);
+  await page.keyboard.press("Home");
+  expect(await width()).toBe(40);
+  await page.keyboard.press("End");
+  expect((await page.locator(".win2k-listview").boundingBox())?.width).toBe(40);
+});
+
+test("a header button sorts its column, unless the page prevents it", async ({ page }) => {
+  await show(page, bare("sortable"), auto);
+  const names = () => page.locator("tbody td:first-child").allTextContents();
+  const size = page.getByRole("columnheader", { name: "Size" });
+  await size.getByRole("button").click();
+  await expect(size).toHaveAttribute("aria-sort", "ascending");
+  expect((await names())[1]).toBe("track 10.wav");
+  await size.getByRole("button").press("Enter");
+  await expect(size).toHaveAttribute("aria-sort", "descending");
+  expect((await names()).at(-1)).toBe("Demos");
+  await page.getByRole("columnheader", { name: "Modified" }).getByRole("button").click();
+  expect((await names())[0]).toContain("side a.wav");
+  await expect(page.locator("[aria-sort]")).toHaveCount(1);
+  await page.evaluate(() => document.addEventListener("win2k:sort", (e) => e.preventDefault()));
+  const before = await names();
+  await page.getByRole("columnheader", { name: "Name" }).getByRole("button").click();
+  expect(await names()).toEqual(before);
+});
+
 test("tooltips appear on hover and on focus", async ({ page }) => {
   await show(page, '<button data-tooltip="Copies the text">Copy</button><button>Other</button>', auto);
   const tip = page.getByRole("tooltip");

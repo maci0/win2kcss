@@ -5,6 +5,8 @@ export { enhance } from "./enhance.js";
 export { icons, listbox } from "./list.js";
 export { contextMenu, createMenu, menuButton, menubar, menuLabel } from "./menu.js";
 export { spinner } from "./spinner.js";
+export { splitter } from "./splitter.js";
+export { sortable } from "./table.js";
 export { tabs } from "./tabs.js";
 export { tooltips } from "./tooltip.js";
 export { tree } from "./tree.js";

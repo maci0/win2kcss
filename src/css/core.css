@@ -56,6 +56,7 @@
 .win2k-button,
 .win2k-label {
   cursor: var(--win2k-cursor-arrow, default);
+  -webkit-user-select: none; /* Safari */
   user-select: none;
 }
 
@@ -469,7 +470,8 @@
   background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0);
 }
 .win2k-separator[aria-orientation="vertical"],
-.win2k-toolbar > .win2k-separator {
+.win2k-toolbar > .win2k-separator,
+.win2k-taskbar > .win2k-separator {
   flex: none;
   align-self: stretch;
   width: 2px;
@@ -771,8 +773,10 @@ textarea.win2k-edit {
     content: "";
   }
 
-  /* The arrow button is painted: a select takes no pseudo-elements. */
-  .win2k-select {
+  /* The arrow button is painted: a select takes no pseudo-elements. A field with
+     a <datalist> is a combo box you can type in, and gets the same button. */
+  .win2k-select,
+  .win2k-edit[list] {
     padding-right: 20px;
     background:
       var(--win2k-arrow-down) right 7px top calc(50% - 0.5px) / 7px 4px,
@@ -792,6 +796,17 @@ textarea.win2k-edit {
   .win2k-select > * {
     background-color: var(--sys-window);
     color: var(--sys-window-text);
+  }
+
+  /* The browser's own button lies over the painted one and takes the clicks. */
+  .win2k-edit[list]::-webkit-calendar-picker-indicator {
+    display: block;
+    width: 16px;
+    height: 100%;
+    margin: 0 -18px 0 0;
+    padding: 0;
+    opacity: 0;
+    cursor: var(--win2k-cursor-arrow, default);
   }
 
   /* The focus fills the value with the selection color. */
@@ -914,6 +929,20 @@ textarea.win2k-edit {
   }
   [class*="win2k-"]:focus-visible {
     outline: 2px solid Highlight;
+  }
+}
+
+/* ===== Paper ===== */
+
+/* Edges and glyphs are backgrounds, which browsers leave out when printing. */
+@media print {
+  [class*="win2k-"],
+  [class*="win2k-"]::before,
+  [class*="win2k-"]::after {
+    print-color-adjust: exact;
+  }
+  .win2k-content {
+    overflow: visible;
   }
 }
 

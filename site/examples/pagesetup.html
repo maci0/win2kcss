@@ -1,0 +1,36 @@
+<div class="win2k-window win2k-dialog" role="group" aria-labelledby="ex-setup-title" style="width: 370px">
+  <div class="win2k-titlebar">
+    <span class="win2k-titlebar-text" id="ex-setup-title">Page Setup</span>
+    <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+  </div>
+  <div class="win2k-content" style="display: grid; gap: 8px">
+    <div class="win2k-paper" aria-hidden="true"><div></div></div>
+    <fieldset class="win2k-groupbox">
+      <legend>Paper</legend>
+      <div class="win2k-fields">
+        <label for="ex-size">Size:</label>
+        <select class="win2k-select" id="ex-size"><option>A4</option><option>Letter</option></select>
+      </div>
+    </fieldset>
+    <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px">
+      <fieldset class="win2k-groupbox">
+        <legend>Orientation</legend>
+        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-orientation" checked> Portrait</label><br>
+        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-orientation"> Landscape</label>
+      </fieldset>
+      <fieldset class="win2k-groupbox">
+        <legend>Margins (millimeters)</legend>
+        <div class="win2k-fields" style="grid-template-columns: auto 1fr auto 1fr">
+          <label for="ex-left">Left:</label><input class="win2k-edit" id="ex-left" value="20" size="3">
+          <label for="ex-right">Right:</label><input class="win2k-edit" id="ex-right" value="20" size="3">
+          <label for="ex-top">Top:</label><input class="win2k-edit" id="ex-top" value="25" size="3">
+          <label for="ex-bottom">Bottom:</label><input class="win2k-edit" id="ex-bottom" value="25" size="3">
+        </div>
+      </fieldset>
+    </div>
+    <div class="win2k-buttons">
+      <button type="button" class="win2k-button win2k-default">OK</button>
+      <button type="button" class="win2k-button">Cancel</button>
+    </div>
+  </div>
+</div>

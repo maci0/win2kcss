@@ -1,0 +1,29 @@
+<section class="win2k-window" aria-labelledby="ex-panes-title" style="width: 440px; height: 230px">
+  <div class="win2k-titlebar"><img src="icons/folder-open.svg" width="16" height="16" alt=""><h2 class="win2k-titlebar-text" id="ex-panes-title">My Documents</h2></div>
+  <div class="win2k-toolbar">
+    <label for="ex-address">Address</label>
+    <input class="win2k-edit" id="ex-address" list="ex-places" value="C:\My Documents" autocomplete="off" spellcheck="false">
+    <datalist id="ex-places"><option value="C:\"></option><option value="C:\My Documents"></option></datalist>
+    <button type="button" class="win2k-tool"><img src="icons/forward.svg" alt=""> Go</button>
+  </div>
+  <div class="win2k-panes">
+    <ul class="win2k-tree" role="tree" aria-label="Folders" style="width: 150px">
+      <li role="treeitem" aria-expanded="true" aria-selected="false">
+        <span class="win2k-tree-label"><img src="icons/drive.svg" width="16" height="16" alt=""> Local Disk (C:)</span>
+        <ul role="group">
+          <li role="treeitem" aria-selected="true"><span class="win2k-tree-label"><img src="icons/folder-open.svg" width="16" height="16" alt=""> My Documents</span></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="win2k-splitter"></div>
+    <div class="win2k-listview" tabindex="0" role="listbox" aria-label="Files" style="flex: 1">
+      <table class="win2k-table" role="presentation">
+        <tbody>
+          <tr role="option" aria-selected="false"><td><img src="icons/text.svg" alt=""><span class="win2k-listview-label">letter.txt</span></td></tr>
+          <tr role="option" aria-selected="true"><td><img src="icons/image.svg" alt=""><span class="win2k-listview-label">window.png</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="win2k-statusbar"><span class="win2k-statusbar-pane" role="status">2 object(s)</span><span class="win2k-statusbar-pane">My Computer</span></div>
+</section>

@@ -66,7 +66,7 @@ test("no component needs unsafe-inline", async ({ page }) => {
     )
     .join("");
   await show(page, body, { auto: true, csp: strict });
-  await expect(page.locator(".win2k-task")).toHaveCount(1);
+  await expect(page.locator(".win2k-task", { hasText: "Notes" })).toHaveCount(1);
   expect(violations).toEqual([]);
 });
 
@@ -120,8 +120,9 @@ for (const mode of ["win2k", "win2k win2k-accessible"]) {
         for (const x of [left + 1, right - 1]) {
           for (const y of [top + 1, bottom - 1]) {
             const hit = document.elementFromPoint(x, y);
-            // The selected tab lies 2px over its neighbors.
-            if (!hit || el.contains(hit) || hit.contains(el) || hit.matches("[role=tab][aria-selected=true]")) continue;
+            // The selected tab lies 2px over its neighbors, a splitter takes 4px of them.
+            const over = "[role=tab][aria-selected=true], .win2k-splitter";
+            if (!hit || el.contains(hit) || hit.contains(el) || hit.matches(over)) continue;
             out.push(`${el.className} at ${x - left},${y - top}: ${hit.className}`);
           }
         }

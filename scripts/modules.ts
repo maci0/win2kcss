@@ -12,6 +12,8 @@ const order: Record<string, string> = {
   tabs: "Tabs",
   tree: "Trees",
   spinner: "Spinners",
+  splitter: "Panes",
+  table: "Sorting",
   tooltip: "Tooltips",
 };
 
@@ -56,7 +58,10 @@ export async function modules(dir: string): Promise<Module[]> {
       const [, comment = "", , fn = "", rest = ""] = m;
       if (!names.delete(fn)) continue;
       const signature = `${fn}${rest}`
-        .replace(/\{ signal(?:, tasks)? \}\?: (\w+|\{\s*signal\?: AbortSignal;\s*\})/, "options?")
+        .replace(
+          /\{ (?:signal|tasks|outline)(?:, (?:signal|tasks|outline))* \}\?: ((?:\w|[<>", ])+|\{\s*signal\?: AbortSignal;\s*\})/,
+          "options?",
+        )
         .replace(/ = \{\}/g, "");
       const result = returns(comment);
       parts.push(

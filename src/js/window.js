@@ -5,6 +5,7 @@
  * which a `style-src 'self'` policy allows. A window moves within its offset
  * parent, or within the viewport when it is fixed or a modal dialog.
  */
+import { track } from "./pointer.js";
 
 /** @typedef {{ left: number, top: number, width: number, height: number }} Rect */
 /**
@@ -18,9 +19,6 @@
 /** SM_CXMINTRACK and SM_CYMINTRACK: the smallest size Windows lets you drag to. */
 const MIN_WIDTH = 112;
 const MIN_HEIGHT = 27;
-
-/** SM_CXDRAG: how far a pointer goes before it drags. */
-const THRESHOLD = 4;
 
 /** Pixels of title bar that stay reachable at the sides. */
 const KEEP = 48;
@@ -145,50 +143,6 @@ function change(win, name, outline) {
       }
     },
   };
-}
-
-/**
- * Follows a pointer from `pointerdown` until it is released, or Escape or the
- * browser cancels it.
- * @param {HTMLElement} target @param {PointerEvent} down
- * @param {(dx: number, dy: number) => void} move @param {(keep: boolean) => void} done
- */
-function track(target, down, move, done) {
-  const ended = new AbortController();
-  const options = { signal: ended.signal };
-  let moved = false;
-  // Capture is released with the next pointer event, too late for Escape, so
-  // the drag does not wait for that.
-  const end = (/** @type {boolean} */ keep) => {
-    ended.abort();
-    if (target.hasPointerCapture(down.pointerId)) target.releasePointerCapture(down.pointerId);
-    done(keep);
-  };
-  target.setPointerCapture(down.pointerId);
-  target.addEventListener(
-    "pointermove",
-    (event) => {
-      if (event.pointerId !== down.pointerId) return;
-      // The release got lost, for example over a browser dialog.
-      if (event.buttons === 0) return end(true);
-      const [dx, dy] = [event.clientX - down.clientX, event.clientY - down.clientY];
-      moved ||= Math.hypot(dx, dy) >= THRESHOLD;
-      if (moved) move(dx, dy);
-    },
-    options,
-  );
-  target.addEventListener("pointercancel", () => end(false), options);
-  target.addEventListener("lostpointercapture", () => end(true), options);
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault(); // It must not also close a dialog.
-      event.stopImmediatePropagation();
-      end(false);
-    },
-    { ...options, capture: true },
-  );
 }
 
 /**
