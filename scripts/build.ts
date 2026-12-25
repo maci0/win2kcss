@@ -2,7 +2,7 @@
  * Builds dist/: readable/minified CSS, bundle, generated native.css, icons,
  * ES modules, `.d.ts` declarations, and classic `win2k` scripts.
  */
-import { mkdir, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { transform } from "lightningcss";
 import { nativeSheet } from "./native.ts";
 
@@ -10,7 +10,7 @@ const root = new URL("..", import.meta.url).pathname;
 const dist = `${root}dist`;
 
 /** Order of the bundle. Each sheet may rely on the ones before it. */
-const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
+export const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
 
 /** Classic IIFE bundles extending global `win2k` (all-in-one or split shell/controls). */
 const globals: Record<string, string> = {
@@ -78,9 +78,7 @@ export async function build(): Promise<void> {
     await Bun.write(`${dist}/css/${name}.min.css`, banner + minify(name, css));
   }
 
-  for (const file of await readdir(`${root}src/icons`)) {
-    await Bun.write(`${dist}/icons/${file}`, Bun.file(`${root}src/icons/${file}`));
-  }
+  await cp(`${root}src/icons`, `${dist}/icons`, { recursive: true });
   const modules = (await readdir(`${root}src/js`)).filter((file) => file.endsWith(".js"));
   for (const file of modules) {
     await Bun.write(`${dist}/js/${file}`, Bun.file(`${root}src/js/${file}`));

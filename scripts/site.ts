@@ -3,7 +3,7 @@
  * Fails if documented and defined classes, properties, or exports diverge.
  */
 import { cp, readdir, rm } from "node:fs/promises";
-import { build } from "./build.ts";
+import { build, sheets } from "./build.ts";
 import { escapeHtml, highlight, type Language } from "./highlight.ts";
 import { modules } from "./modules.ts";
 import { sizes } from "./sizes.ts";
@@ -28,12 +28,6 @@ const slugify = (text: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-
-const plain = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
 
 async function topics(): Promise<Topic[]> {
   const files = (await readdir(`${root}site/topics`)).sort();
@@ -73,10 +67,16 @@ class Styles {
 const code = (text: string, language: Language) =>
   `<div class="code" data-language="${language}"><pre tabindex="0" role="group" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
 
-const table = (label: string, head: string[], rows: string[][]) =>
+const listTable = (label: string, head: string[], body: string) =>
   `<div class="win2k-listview" tabindex="0" role="region" aria-label="${label}"><table class="win2k-table">
-<thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join("")}</tr></thead>
-<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("\n")}</tbody></table></div>`;
+<thead><tr>${head.map((cell) => `<th scope="col">${cell}</th>`).join("")}</tr></thead>${body}</table></div>`;
+
+const table = (label: string, head: string[], rows: string[][]) =>
+  listTable(
+    label,
+    head,
+    `\n<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("\n")}</tbody>`,
+  );
 
 const sheetNotes: Record<string, string> = {
   tokens: "Colors, edges, glyphs and metrics as custom properties",
@@ -95,7 +95,7 @@ const sheetNotes: Record<string, string> = {
 /** Names defined by the stylesheets, with the sheet each is in. */
 async function defined(pattern: RegExp): Promise<Map<string, string>> {
   const found = new Map<string, string>();
-  for (const sheet of ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"]) {
+  for (const sheet of sheets) {
     const css = (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, name = ""] of css.matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
   }
@@ -206,13 +206,12 @@ export async function site(): Promise<void> {
     ],
     [
       /<x-properties>([\s\S]*?)<\/x-properties>/g,
-      (body) => {
-        const rows = body.replace(/<x-property name="([^"]+)">(.*?)<\/x-property>/g, (_, name, use) =>
-          property(name, use),
-        );
-        return `<div class="win2k-listview" tabindex="0" role="region" aria-label="Custom properties"><table class="win2k-table">
-<thead><tr><th scope="col">Property</th><th scope="col">Default</th><th scope="col">Use</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-      },
+      (body) =>
+        listTable(
+          "Custom properties",
+          ["Property", "Default", "Use"],
+          `<tbody>${body.replace(/<x-property name="([^"]+)">(.*?)<\/x-property>/g, (_, name, use) => property(name, use))}</tbody>`,
+        ),
     ],
     [/<x-modules><\/x-modules>/g, () => exported.map((m) => m.html).join("\n")],
     [
@@ -325,7 +324,7 @@ ${all
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`,
   );
   console.log(
-    `_site: ${all.length} topics, ${classes.size} classes, ${described.length} properties, ${plain(String(icons.length))} icons`,
+    `_site: ${all.length} topics, ${classes.size} classes, ${described.length} properties, ${icons.length} icons`,
   );
 }
 

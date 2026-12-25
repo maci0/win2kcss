@@ -21,19 +21,19 @@ export const elements: Record<string, string> = {
   "win2k-table": "table",
 };
 
-/** Lets lightningcss parse a selector into its syntax tree. */
-function parse(selector: string): Selector {
-  let found: Selector | undefined;
+/** Transforms a synthetic style rule through lightningcss. */
+const transformSelector = (selector: string, style: (rule: { value: { selectors: Selector[] } }) => unknown) =>
   transform({
     filename: "selector.css",
     code: Buffer.from(`${selector}{color:red}`),
-    visitor: {
-      Rule: {
-        style(rule) {
-          found ??= rule.value.selectors[0];
-        },
-      },
-    },
+    visitor: { Rule: { style: style as never } },
+  });
+
+/** Lets lightningcss parse a selector into its syntax tree. */
+function parse(selector: string): Selector {
+  let found: Selector | undefined;
+  transformSelector(selector, (rule) => {
+    found ??= rule.value.selectors[0];
   });
   if (!found) throw new Error(`no selector in ${selector}`);
   return found;
@@ -75,22 +75,12 @@ function retarget(selector: Selector): Result {
 /** The selector list after retargeting, or undefined when nothing is left. */
 function retargetList(selectors: string): string | undefined {
   let kept = 0;
-  const { code } = transform({
-    filename: "selector.css",
-    code: Buffer.from(`${selectors}{color:red}`),
-    visitor: {
-      Rule: {
-        style(rule) {
-          const results = rule.value.selectors.map(retarget).filter((r) => r?.mapped);
-          kept = results.length;
-          if (kept === 0) return [];
-          return {
-            ...rule,
-            value: { ...rule.value, selectors: results.map((r) => (r as { selector: Selector }).selector) },
-          };
-        },
-      },
-    },
+  const { code } = transformSelector(selectors, (rule) => {
+    const results = rule.value.selectors.map(retarget).filter((r) => r?.mapped);
+    kept = results.length;
+    return kept
+      ? { ...rule, value: { ...rule.value, selectors: results.map((r) => (r as { selector: Selector }).selector) } }
+      : [];
   });
   if (kept > 0) return code.toString().replace(/\s*\{[^{}]*\}\s*$/, "");
 }
