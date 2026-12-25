@@ -62,6 +62,7 @@ export function balloon(anchor, { title, text, timeout = 10_000, signal }) {
     hide();
   });
   window.addEventListener("resize", place, { signal: gone.signal });
+  document.addEventListener("scroll", place, { signal: gone.signal, capture: true, passive: true });
   signal?.addEventListener("abort", hide, { signal: gone.signal });
   return hide;
 }

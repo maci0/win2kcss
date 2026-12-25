@@ -477,6 +477,24 @@ test("tooltips appear on hover and on focus", async ({ page }) => {
   await expect(tip).toBeVisible();
 });
 
+test("classic scripts share one global and find the icons", async ({ page }) => {
+  const files = ["global-shell", "global-controls"].map((name) => `<script src="/js/${name}.min.js"></script>`);
+  await show(page, "", { csp: strict, head: files.join("") });
+  const names = await page.evaluate(() => Object.keys((window as unknown as { win2k: object }).win2k).sort());
+  const all = await page.evaluate(async () => Object.keys(await import(`${location.origin}/js/index.js`)).sort());
+  // enhance() needs every module, so only global.min.js has it.
+  expect(names).toEqual(all.filter((name) => name !== "enhance"));
+  await page.evaluate(() => {
+    const { win2k } = window as unknown as { win2k: { messageBox(options: object): Promise<string> } };
+    void win2k.messageBox({ text: "Saved.", icon: "info" });
+  });
+  await expect(page.locator(".win2k-msgbox img")).toHaveJSProperty("naturalWidth", 32);
+  await show(page, bare("tabs"), { csp: strict, head: '<script defer src="/js/global.min.js"></script>' });
+  await page.evaluate(() => (window as unknown as { win2k: { enhance(): void } }).win2k.enhance());
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await expect(page.getByRole("tabpanel")).toHaveText("Select a screen area.");
+});
+
 test("aborting the signal takes the behavior away again", async ({ page }) => {
   await show(page, bare("tabs"), { csp: strict });
   await page.evaluate(async () => {

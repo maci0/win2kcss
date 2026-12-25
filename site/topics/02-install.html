@@ -14,6 +14,12 @@
 <x-code lang="html"><link rel="stylesheet" href="dist/css/tokens.min.css">
 <link rel="stylesheet" href="dist/css/core.min.css">
 <link rel="stylesheet" href="dist/css/controls.min.css"></x-code>
+<h2>Without modules</h2>
+<p>For pages that load classic scripts, <code>global.min.js</code> puts every function on one object, <code>win2k</code>. It also comes in two halves: <code>global-shell.min.js</code> for windows, menus, dialogs and the desktop, and <code>global-controls.min.js</code> for the rest.</p>
+<x-code lang="html"><script src="dist/js/global.min.js"></script>
+<script src="app.js"></script></x-code>
+<x-code lang="js">win2k.enhance();
+win2k.messageBox({ title: "Setup", text: "Done.", icon: "info" });</x-code>
 <h2>A bundler</h2>
 <p>The package is not on npm yet. Install the release archive by its address; the exports map is in place.</p>
 <x-code lang="sh">bun add https://github.com/maci0/win2kcss/releases/download/v<x-version></x-version>/win2kcss-<x-version></x-version>.tar.gz</x-code>
@@ -32,6 +38,7 @@ const core = @import("win2kcss").get("css/core.min.css");
 for (@import("win2kcss").files) |file| {
     try serve(file.path, file.content_type, file.bytes);
 }</x-code>
+<p>The module also has <code>version</code> and <code>license</code>, the text of the license, for a list of the software you ship.</p>
 <p>To run a file through your own build steps, take its path with <code>win2kcss.path("dist/css/core.min.css")</code>.</p>
 <h2>Content security policy</h2>
 <p>Everything works under <code>default-src 'self'; img-src 'self' data:</code>. Glyphs and cursors are <code>data:</code> images, and the modules set positions through the style object, which needs no <code>unsafe-inline</code>.</p>

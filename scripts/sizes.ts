@@ -22,6 +22,9 @@ const limits: Record<string, number> = {
   "css/native": 2816,
   "css/win2k": 10752,
   "js/index": 14336,
+  "js/global": 14848,
+  "js/global-shell": 8192,
+  "js/global-controls": 8192,
 };
 
 const text = async (name: string) => {
