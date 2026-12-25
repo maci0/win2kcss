@@ -1,0 +1,156 @@
+/*
+ * win2kcss extras: the rubber band and drag pictures of arrange.js, the balloon
+ * of balloon.js, the Alt+Tab window and the volume control. Needs core.css,
+ * shell.css and controls.css.
+ */
+
+/* ===== Desktop icons ===== */
+
+/* Every other pixel white over black, so it shows on any wallpaper. */
+.win2k-rubber-band {
+  position: absolute;
+  border: 1px solid #fff;
+  outline: 1px dotted #000;
+  outline-offset: -1px;
+  pointer-events: none;
+}
+
+.win2k-icon-ghost {
+  position: absolute;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Focus on an icon that is not in the selection: the dotted line alone. */
+.win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) {
+  --_label: initial;
+  --_ink: initial;
+  --_dots: initial;
+  --_tint: initial;
+}
+.win2k-desktop .win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) {
+  --_label: var(--sys-desktop);
+  --_ink: var(--win2k-desktop-text, #fff);
+}
+
+/* ===== Balloon over the tray ===== */
+
+.win2k-balloon-over {
+  position: fixed;
+  inset: auto;
+  max-width: min(300px, 100vw - 8px);
+  margin: 0;
+  padding-right: 28px;
+  overflow: visible;
+}
+.win2k-balloon-over::before,
+.win2k-balloon-over::after {
+  top: 100%;
+  left: calc(var(--_tail, 100% - 24px) - 25px);
+  clip-path: polygon(0 0, 15px 0, 100% 100%);
+}
+.win2k-balloon-over::after {
+  top: calc(100% - 1px);
+  clip-path: polygon(2px 0, 14px 0, 24px 13.3px);
+}
+
+.win2k-balloon-close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: max(16px, var(--win2k-target));
+  height: max(16px, var(--win2k-target));
+  margin: 0;
+  padding: 0;
+  border: var(--win2k-px) solid transparent;
+  background:
+    linear-gradient(45deg, #0000 46%, currentColor 0 54%, #0000 0) center / 8px 8px no-repeat,
+    linear-gradient(-45deg, #0000 46%, currentColor 0 54%, #0000 0) center / 8px 8px no-repeat;
+  color: inherit;
+}
+.win2k-balloon-close:is(:hover, :focus-visible) {
+  border-color: currentColor;
+}
+
+/* ===== Alt+Tab ===== */
+
+.win2k-switcher {
+  margin: auto;
+  padding: 14px 14px 12px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-frame), var(--sys-face);
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+}
+
+/* Seven to a row. */
+.win2k-switcher > * {
+  max-width: min(301px, 80vw);
+}
+.win2k-switcher-icons {
+  display: flex;
+  flex-wrap: wrap;
+}
+.win2k-switcher-icons > * {
+  box-sizing: border-box;
+  width: 43px;
+  height: 43px;
+  padding: 3.5px;
+  border: 2px solid transparent;
+}
+.win2k-switcher-icons > [aria-current] {
+  border-color: var(--sys-sel);
+}
+.win2k-switcher-icons img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.win2k-switcher-name {
+  margin-top: 10px;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Volume control ===== */
+
+/* A flyout with a name, a trackbar between two scales, and a check box. */
+.win2k-volume {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 82px;
+  padding: 7px 2px 8px;
+}
+
+/* Long marks at the ends and in the middle, short ones between. */
+.win2k-volume-scale {
+  --_long: linear-gradient(90deg, var(--sys-shadow) 6px, #0000 0 calc(100% - 6px), var(--sys-shadow) 0);
+  --_short: linear-gradient(
+    90deg,
+    #0000 3px,
+    var(--sys-shadow) 0 6px,
+    #0000 0 calc(100% - 6px),
+    var(--sys-shadow) 0 calc(100% - 3px),
+    #0000 0
+  );
+  display: flex;
+  justify-content: center;
+  width: max(46px, var(--win2k-target) + 16px);
+  margin: 6px 0 8px;
+  background:
+    var(--_long) 0 6% / 100% 1px no-repeat,
+    var(--_short) 0 28% / 100% 1px no-repeat,
+    var(--_long) 0 50% / 100% 1px no-repeat,
+    var(--_short) 0 72% / 100% 1px no-repeat,
+    var(--_long) 0 94% / 100% 1px no-repeat;
+}
+.win2k-volume-scale > .win2k-trackbar {
+  height: 98px;
+}
