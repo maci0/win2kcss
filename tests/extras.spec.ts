@@ -1,0 +1,295 @@
+/** Rubber band, icon drags, balloon, Alt+Tab window and volume control. */
+import { expect, type Page, test } from "@playwright/test";
+import { example, show, strict } from "./page.ts";
+
+const plain = (html: string) => html.replace(/ style="[^"]*"/g, "").replaceAll('"icons/', '"/icons/');
+const read = <T>(page: Page, name: string) =>
+  page.evaluate((key) => (window as unknown as Record<string, T>)[key], name);
+const middle = async (page: Page, selector: string) => {
+  const box = await page.locator(selector).boundingBox();
+  if (!box) throw new Error(`no ${selector}`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+test.describe("desktop icons", () => {
+  const names = ["Computer", "Trash", "Documents", "Network", "Notes"];
+  test.beforeEach(async ({ page }) => {
+    const icons = names.map(
+      (name) =>
+        `<button type="button" class="win2k-icon" id="${name}"><img src="/icons/file.svg" alt=""><span class="win2k-icon-label">${name}</span></button>`,
+    );
+    await show(
+      page,
+      `<div class="win2k-desktop" id="desk"><div class="win2k-icons" role="group" aria-label="Desktop">${icons.join("")}</div></div>`,
+      { csp: strict },
+    );
+    await page.evaluate(async () => {
+      const { icons, arrange } = await import(`${location.origin}/js/index.js`);
+      const desk = document.querySelector("#desk") as HTMLElement;
+      Object.assign(desk.style, { width: "400px", height: "310px" });
+      const root = desk.firstElementChild as HTMLElement;
+      const log: unknown[] = [];
+      icons(root);
+      const shell = arrange(root);
+      root.addEventListener("win2k:change", (event) => {
+        log.push((event as CustomEvent).detail.items.map((item: HTMLElement) => item.id).join());
+      });
+      root.addEventListener("win2k:activate", () => log.push("activate"));
+      Object.assign(window, { shell, log, root });
+    });
+  });
+  const pressed = (page: Page) =>
+    page.locator('.win2k-icon[aria-pressed="true"]').evaluateAll((all) => all.map((el) => el.id));
+  /** Column and row of each icon. */
+  const cells = (page: Page) =>
+    page.locator(".win2k-icon").evaluateAll((all) =>
+      Object.fromEntries(
+        all.map((el) => {
+          const [a, b] = [el.getBoundingClientRect(), (el.parentElement as Element).getBoundingClientRect()];
+          return [el.id, `${Math.round((a.left - b.left) / 75)},${Math.round((a.top - b.top) / 75)}`];
+        }),
+      ),
+    );
+  const drag = async (page: Page, from: string, dx: number, dy: number) => {
+    const { x, y } = await middle(page, from);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+  };
+
+  test("a rubber band selects what it touches", async ({ page }) => {
+    const { x, y } = await middle(page, "#desk");
+    await page.mouse.move(x, y + 40);
+    await page.mouse.down();
+    await page.mouse.move(20, 100, { steps: 4 });
+    await expect(page.locator(".win2k-rubber-band")).toBeVisible();
+    await page.mouse.up();
+    await expect(page.locator(".win2k-rubber-band")).toHaveCount(0);
+    expect(await pressed(page)).toEqual(["Trash", "Documents"]);
+    await page.mouse.click(x, y);
+    expect(await pressed(page)).toEqual([]);
+  });
+
+  test("Escape during a rubber band brings the selection back", async ({ page }) => {
+    await page.click("#Computer");
+    const { x, y } = await middle(page, "#desk");
+    await page.mouse.move(x, y + 40);
+    await page.mouse.down();
+    await page.mouse.move(20, 100, { steps: 4 });
+    await page.keyboard.press("Escape");
+    expect(await pressed(page)).toEqual(["Computer"]);
+    await page.mouse.up();
+    expect(await pressed(page)).toEqual(["Computer"]);
+  });
+
+  test("Ctrl and a click, Ctrl+A and arrow keys", async ({ page }) => {
+    await page.click("#Computer");
+    await page.click("#Trash", { modifiers: ["Control"] });
+    expect(await pressed(page)).toEqual(["Computer", "Trash"]);
+    await page.click("#Trash", { modifiers: ["Control"] });
+    expect(await pressed(page)).toEqual(["Computer"]);
+    // It has the focus, and is not painted as selected.
+    const label = page.locator("#Trash .win2k-icon-label");
+    await expect(page.locator("#Trash")).toBeFocused();
+    await expect(label).toHaveCSS("background-color", "rgb(58, 110, 165)");
+    await page.keyboard.press("Control+a");
+    expect((await pressed(page)).length).toBe(5);
+    await page.keyboard.press("ArrowUp");
+    await expect(page.locator("#Computer")).toBeFocused();
+    await page.click("#Computer");
+    expect(await pressed(page)).toEqual(["Computer"]);
+    await page.keyboard.press("ArrowDown");
+    expect(await pressed(page)).toEqual(["Trash"]);
+    expect(await read<unknown[]>(page, "log")).not.toContain("activate");
+  });
+
+  test("a drag moves the selected icons to free cells and leaves the rest", async ({ page }) => {
+    const before = await cells(page);
+    expect(before).toEqual({ Computer: "0,0", Trash: "0,1", Documents: "0,2", Network: "0,3", Notes: "1,0" });
+    await page.click("#Computer");
+    await page.click("#Trash", { modifiers: ["Control"] });
+    await drag(page, "#Computer", 155, 80);
+    await expect(page.locator(".win2k-icon-ghost")).toHaveCount(2);
+    await page.mouse.up();
+    await expect(page.locator(".win2k-icon-ghost")).toHaveCount(0);
+    expect(await cells(page)).toEqual({ ...before, Computer: "2,1", Trash: "2,2" });
+    expect(await pressed(page)).toEqual(["Computer", "Trash"]);
+    // An occupied cell sends it back.
+    await page.mouse.click(350, 280);
+    await drag(page, "#Notes", -75, 150);
+    await page.mouse.up();
+    expect((await cells(page)).Notes).toBe("1,0");
+    // Too small for its cell: it flows, and returns with the room.
+    await page.evaluate(() => {
+      (document.querySelector("#desk") as HTMLElement).style.width = "150px";
+    });
+    await expect.poll(async () => Number((await cells(page)).Computer?.split(",")[0])).toBeLessThan(2);
+    await page.evaluate(() => {
+      (document.querySelector("#desk") as HTMLElement).style.width = "400px";
+    });
+    await expect.poll(async () => (await cells(page)).Computer).toBe("2,1");
+    await page.evaluate(() => (window as unknown as { shell: { arrange(): void } }).shell.arrange());
+    expect(await cells(page)).toEqual(before);
+  });
+
+  test("Escape and a prevented drop leave everything in place", async ({ page }) => {
+    const before = await cells(page);
+    await drag(page, "#Notes", 100, 100);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".win2k-icon-ghost")).toHaveCount(0);
+    await page.mouse.up();
+    expect(await cells(page)).toEqual(before);
+    await page.evaluate(() => {
+      document.addEventListener("win2k:move", (event) => {
+        const { items, target } = (event as CustomEvent).detail;
+        Object.assign(window, { dropped: `${items.map((item: HTMLElement) => item.id)} on ${target?.id}` });
+        event.preventDefault();
+      });
+    });
+    await drag(page, "#Notes", -75, 75);
+    await page.mouse.up();
+    expect(await read(page, "dropped")).toBe("Notes on Trash");
+    expect(await cells(page)).toEqual(before);
+  });
+
+  test("arranging by name orders the page as well", async ({ page }) => {
+    await page.evaluate(() => {
+      const { shell } = window as unknown as {
+        shell: { arrange(by: (a: HTMLElement, b: HTMLElement) => number): void };
+      };
+      shell.arrange((a, b) => a.id.localeCompare(b.id));
+    });
+    expect(Object.keys(await cells(page))).toEqual([...names].sort());
+    expect(await cells(page)).toMatchObject({ Computer: "0,0", Documents: "0,1", Trash: "1,0" });
+  });
+});
+
+test.describe("balloon", () => {
+  const start = async (page: Page, timeout: number) => {
+    await show(page, '<button id="tray">Tray</button>', { csp: strict });
+    await page.evaluate(async (timeout) => {
+      const { balloon } = await import(`${location.origin}/js/balloon.js`);
+      const anchor = document.querySelector("#tray") as HTMLElement;
+      Object.assign(anchor.style, { position: "fixed", right: "60px", bottom: "4px", width: "20px" });
+      const log: string[] = [];
+      for (const verb of ["activate", "close"]) anchor.addEventListener(`win2k:${verb}`, () => log.push(verb));
+      balloon(anchor, { title: "Connected", text: "3 programs <b>run</b>.", timeout });
+      Object.assign(window, { log });
+    }, timeout);
+  };
+  const el = (page: Page) => page.locator(".win2k-balloon");
+
+  test("stands over its anchor inside the page and says its text", async ({ page }) => {
+    await start(page, 0);
+    await expect(page.getByRole("status")).toHaveText("Connected3 programs <b>run</b>.");
+    const [box, anchor, view] = [
+      await el(page).boundingBox(),
+      await page.locator("#tray").boundingBox(),
+      page.viewportSize(),
+    ];
+    if (!box || !anchor || !view) throw new Error("not shown");
+    expect(box.y + box.height).toBeLessThan(anchor.y);
+    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+    expect(box.x < anchor.x && box.x + box.width > anchor.x + 10).toBe(true);
+    await expect(page.locator("#tray")).not.toBeFocused();
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(el(page)).toHaveCount(0);
+    expect(await read(page, "log")).toEqual(["close"]);
+  });
+
+  test("a click on it activates, and it leaves by itself unless the pointer is on it", async ({ page }) => {
+    await start(page, 0);
+    await page.getByText("Connected").click();
+    expect(await read(page, "log")).toEqual(["activate", "close"]);
+    await page.clock.install();
+    await start(page, 5000);
+    await page.getByText("Connected").hover();
+    await page.clock.runFor(9000);
+    await expect(el(page)).toBeVisible();
+    await page.mouse.move(5, 5);
+    await page.clock.runFor(5100);
+    await expect(el(page)).toHaveCount(0);
+  });
+});
+
+test("the switcher steps through the windows and opens one", async ({ page }) => {
+  const win = (id: string) =>
+    `<section class="win2k-window" id="${id}" data-icon="/icons/file.svg"><div class="win2k-titlebar"><h2 class="win2k-titlebar-text">${id}</h2></div></section>`;
+  await show(page, `<div class="win2k-desktop" id="desk">${["One", "Two", "Three"].map(win).join("")}</div>`, {
+    csp: strict,
+  });
+  await page.evaluate(async () => {
+    const { desktop, switcher } = await import(`${location.origin}/js/index.js`);
+    const root = document.querySelector("#desk") as HTMLElement;
+    root.style.height = "300px";
+    const shell = desktop(root);
+    switcher(shell);
+    Object.assign(window, { shell });
+  });
+  const name = page.locator(".win2k-switcher-name");
+  await page.keyboard.down("Control");
+  await page.keyboard.press("Backquote");
+  await expect(name).toHaveText("Two");
+  await page.keyboard.press("Backquote");
+  await expect(name).toHaveText("One");
+  await expect(page.locator(".win2k-switcher-icons > *").nth(2)).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("Shift+Backquote");
+  await expect(name).toHaveText("Two");
+  await page.keyboard.up("Control");
+  await expect(page.locator(".win2k-switcher")).toHaveCount(0);
+  await expect(page.locator("#Two")).not.toHaveClass(/win2k-inactive/);
+  await page.keyboard.down("Control");
+  await page.keyboard.press("Backquote");
+  await expect(name).toHaveText("Three");
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Control");
+  await expect(page.locator("#Two")).not.toHaveClass(/win2k-inactive/);
+  // It offers minimized windows, and not closed ones.
+  await page.evaluate(() => {
+    const { shell } = window as unknown as { shell: { close(w: unknown): void; minimize(w: unknown): void } };
+    shell.close(document.querySelector("#Three"));
+    shell.minimize(document.querySelector("#One"));
+  });
+  await page.keyboard.down("Control");
+  await page.keyboard.press("Backquote");
+  await expect(page.locator(".win2k-switcher-icons > *")).toHaveCount(2);
+  await expect(name).toHaveText("One");
+  await page.keyboard.up("Control");
+  await expect(page.locator("#One")).toBeVisible();
+});
+
+test("the volume control opens, tells its state and closes", async ({ page }) => {
+  await show(page, `<p id="outside">Outside</p>${plain(example("volume"))}`, { csp: strict });
+  await page.evaluate(async () => {
+    const { volume } = await import(`${location.origin}/js/volume.js`);
+    const flyout = document.querySelector("#ex-volume") as HTMLElement;
+    Object.assign(flyout.style, { bottom: "auto", top: "80px", right: "auto", left: "100px" });
+    const log: unknown[] = [];
+    flyout.addEventListener("win2k:change", (event) => log.push((event as CustomEvent).detail));
+    Object.assign(window, { log, control: volume(document.querySelector('[aria-controls="ex-volume"]'), flyout) });
+  });
+  const button = page.getByRole("button", { name: "Volume" });
+  const track = page.locator("#ex-volume input[type=range]");
+  await expect(track).toBeHidden();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(track).toBeFocused();
+  await expect(track).toHaveAttribute("aria-valuetext", "70%");
+  await page.keyboard.press("ArrowUp");
+  await page.getByLabel("Mute").check();
+  await expect(track).toHaveAttribute("aria-valuetext", "Muted");
+  expect(await read(page, "log")).toEqual([
+    { volume: 0.71, muted: false },
+    { volume: 0.71, muted: true },
+  ]);
+  await page.keyboard.press("Escape");
+  await expect(track).toBeHidden();
+  await expect(button).toBeFocused();
+  await button.click();
+  await page.locator("#outside").click();
+  await expect(track).toBeHidden();
+  await page.evaluate(() =>
+    (window as unknown as { control: { set(next: object): void } }).control.set({ volume: 0.2, muted: false }),
+  );
+  await expect(track).toHaveAttribute("aria-valuetext", "20%");
+});

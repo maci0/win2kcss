@@ -9,6 +9,19 @@
 <dt><code>win2k-header</code></dt><dd>A row of headers without a table.</dd>
 <dt><code>win2k-header-item</code></dt><dd>One of them. The last takes the free space.</dd>
 </dl>
+<h2>Thousands of rows</h2>
+<p><code>listview()</code> fills an empty box from an array. Only the rows in view exist, so it stays fast at any length. Drag the edges of the headers to size the columns, or double-click one to fit it. Below 460 pixels each row gets two lines.</p>
+<x-example name="listview-large" script></x-example>
+<p>It returns <code>setItems()</code>, <code>sort()</code>, <code>select()</code> and <code>selected()</code>, and needs <code>listview.css</code>. The classes below are the ones it writes, for when you want to style them:</p>
+<dl class="reference">
+<dt><code>win2k-listview-rows</code></dt><dd>The area as high as all rows.</dd>
+<dt><code>win2k-listview-row</code></dt><dd>A row.</dd>
+<dt><code>win2k-listview-cell</code></dt><dd>A cell.</dd>
+<dt><code>win2k-listview-number</code></dt><dd>A header or cell aligned to the end.</dd>
+<dt><code>win2k-listview-empty</code></dt><dd>What an empty list says.</dd>
+<dt><code>win2k-listview-compact</code></dt><dd>On the box while it is narrow.</dd>
+<dt><code>win2k-header-grip</code></dt><dd>The edge of a header that sizes its column.</dd>
+</dl>
 <h2>Modules</h2>
 <x-code lang="js">import { listbox } from "win2kcss/js/list.js";
 import { sortable } from "win2kcss/js/table.js";

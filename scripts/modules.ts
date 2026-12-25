@@ -9,12 +9,17 @@ const order: Record<string, string> = {
   dialog: "Dialogs",
   menu: "Menus",
   list: "Lists and icons",
+  listview: "Large lists",
+  arrange: "Arranging icons",
   tabs: "Tabs",
   tree: "Trees",
   spinner: "Spinners",
   splitter: "Panes",
   table: "Sorting",
   tooltip: "Tooltips",
+  balloon: "Balloons",
+  switcher: "Alt+Tab",
+  volume: "Volume control",
 };
 
 /** A doc comment as HTML, without its tags. An indented block is an example. */

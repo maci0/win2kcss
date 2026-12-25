@@ -17,7 +17,8 @@ const TYPING = 1000;
 
 /**
  * Finds the next item that starts with the letters typed so far.
- * @returns {(key: string, items: HTMLElement[], from: number) => HTMLElement | undefined}
+ * @template {{ textContent: string | null }} [T=HTMLElement]
+ * @returns {(key: string, items: T[], from: number) => T | undefined}
  */
 export function typeahead() {
   let typed = "";

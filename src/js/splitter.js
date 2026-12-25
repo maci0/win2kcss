@@ -1,5 +1,5 @@
 /** The bar between two panes. */
-import { track } from "./pointer.js";
+import { track } from "./drag.js";
 
 /** Pixels that stay of either pane. */
 const MIN = 40;

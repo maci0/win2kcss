@@ -176,7 +176,14 @@ export function desktop(root, { signal, tasks, outline } = {}) {
     adopt(/** @type {HTMLElement} */ (win));
   window.addEventListener("resize", () => visible().forEach(clamp), { signal });
 
-  return { open, close, minimize, raise, adopt, windows: () => [...stack] };
+  return {
+    open,
+    close,
+    minimize,
+    raise,
+    adopt,
+    windows: () => stack.filter((win) => !win.hidden || minimized.has(win)),
+  };
 }
 
 /**

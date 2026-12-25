@@ -5,7 +5,7 @@
  * which a `style-src 'self'` policy allows. A window moves within its offset
  * parent, or within the viewport when it is fixed or a modal dialog.
  */
-import { track } from "./pointer.js";
+import { track } from "./drag.js";
 
 /** @typedef {{ left: number, top: number, width: number, height: number }} Rect */
 /**

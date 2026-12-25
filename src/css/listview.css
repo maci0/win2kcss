@@ -1,0 +1,97 @@
+/*
+ * win2kcss listview: what the virtualized list view of listview.js adds to
+ * win2k-listview. Needs core.css and explorer.css.
+ */
+
+/* The columns are in --_cols, which the module sets. Free space at the end
+   belongs to a header without a name. */
+.win2k-listview > .win2k-header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: var(--_cols) minmax(0, 1fr);
+  width: max-content;
+  min-width: 100%;
+}
+.win2k-listview > .win2k-header::after {
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+  content: "";
+}
+
+.win2k-listview > .win2k-header > .win2k-header-item {
+  position: relative;
+  overflow: visible;
+}
+
+/* Lies over the line between two headers. */
+.win2k-header-grip {
+  position: absolute;
+  z-index: 1;
+  inset: -2px -6px -2px auto;
+  width: 8px;
+  cursor: var(--win2k-cursor-ew, col-resize);
+  touch-action: none;
+}
+
+.win2k-listview-rows {
+  position: relative;
+  min-width: 100%;
+}
+
+.win2k-listview-row {
+  position: absolute;
+  left: 0;
+  display: grid;
+  grid-template-columns: var(--_cols);
+  align-items: center;
+  min-width: 100%;
+  height: max(17px, var(--win2k-target));
+  white-space: nowrap;
+}
+
+.win2k-listview-cell {
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.win2k-listview-cell:first-child {
+  display: flex;
+  align-items: center;
+  padding: 0 0 0 2px;
+}
+.win2k-listview-cell > img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.win2k-listview-number {
+  text-align: end;
+}
+
+.win2k-listview-empty {
+  padding: 8px;
+}
+
+/* A narrow list: the name over the second line, and something at the end. */
+.win2k-listview-compact > .win2k-header {
+  display: none;
+}
+.win2k-listview-compact .win2k-listview-row {
+  grid-template: 1fr 1fr / minmax(0, 1fr) auto;
+  width: 100%;
+  height: 44px;
+  border-bottom: 1px solid var(--sys-face);
+}
+.win2k-listview-compact .win2k-listview-cell:first-child {
+  align-self: end;
+}
+.win2k-listview-compact .win2k-listview-cell:nth-child(2) {
+  grid-row: 2;
+  align-self: start;
+}
+.win2k-listview-compact .win2k-listview-cell:nth-child(3) {
+  grid-area: 1 / 2 / 3;
+}

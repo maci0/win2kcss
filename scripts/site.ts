@@ -87,6 +87,8 @@ const sheetNotes: Record<string, string> = {
   core: "Windows, menus, dialogs, buttons, fields, check boxes, scroll bars",
   shell: "Desktop, icons, taskbar and Start menu",
   controls: "Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text",
+  listview: "Columns for any number of rows",
+  extras: "Rubber band, balloon over the tray, Alt+Tab window, volume control",
   explorer: "Toolbars, panes, trees, list views, headers and status bars",
   dialogs: "Message box, wizard, and the file, font, color and page setup dialogs",
   cursors: "Pointers, resize arrows and the rest",
@@ -97,7 +99,7 @@ const sheetNotes: Record<string, string> = {
 /** Names defined by the stylesheets, with the sheet each is in. */
 async function defined(pattern: RegExp): Promise<Map<string, string>> {
   const found = new Map<string, string>();
-  for (const sheet of ["tokens", "core", "shell", "controls", "explorer", "dialogs", "cursors"]) {
+  for (const sheet of ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"]) {
     const css = (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, name = ""] of css.matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
   }
