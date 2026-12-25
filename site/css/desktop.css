@@ -118,18 +118,20 @@ body {
 }
 
 .explorer {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 3px;
-  min-height: 0;
   padding: 2px 0;
 }
-.explorer.wide {
-  grid-template-columns: minmax(0, 1fr);
+#components-tree {
+  flex: none;
+  width: 170px;
 }
-.explorer.wide > .win2k-tree {
+#components-list {
+  flex: 1;
+}
+.explorer.wide > :is(.win2k-tree, .win2k-splitter) {
   display: none;
+}
+#components-list tr > :first-child {
+  white-space: nowrap;
 }
 #components-list tr > :last-child {
   white-space: normal;
@@ -333,8 +335,14 @@ body {
     --cell: 32px;
   }
   .explorer {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    flex-direction: column;
+  }
+  #components-tree {
+    width: auto;
+    max-height: 140px;
+  }
+  .explorer > .win2k-splitter {
+    display: none;
   }
   .win2k-tasks {
     overflow: hidden;

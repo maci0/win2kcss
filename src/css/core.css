@@ -730,6 +730,7 @@ textarea.win2k-edit {
 
 :is(.win2k-edit, .win2k-select, .win2k-checkbox, .win2k-radio):disabled {
   --_fill: var(--sys-face);
+  --_arrow: var(--sys-gray-text);
   background-color: var(--sys-face);
   color: var(--sys-gray-text);
   opacity: 1;
@@ -789,7 +790,8 @@ textarea.win2k-edit {
     --_i: calc(var(--_e) + var(--_p));
     padding-right: 20px;
     background:
-      var(--win2k-arrow-down) right calc(var(--_e) + 5px) top calc(50% - 0.5px) / 7px 4px,
+      conic-gradient(from -45deg at 50% 100%, var(--_arrow, var(--sys-text)) 90deg, #0000 0) right calc(var(--_e) + 5px)
+      top calc(50% - 0.5px) / 7px 4px,
       var(--_d) right var(--_e) top var(--_e) / var(--_p) calc(100% - 2 * var(--_e)),
       var(--_d) right var(--_e) bottom var(--_e) / 16px var(--_p),
       var(--_s) right var(--_i) top var(--_i) / var(--_p) calc(100% - 2 * var(--_i)),

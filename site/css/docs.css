@@ -205,13 +205,16 @@ article > .win2k-listview td:first-child {
 .code > pre {
   max-height: 330px;
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px 72px 10px 12px;
   overflow: auto;
   font: 12px / 1.45 var(--win2k-font-mono);
   tab-size: 2;
   cursor: var(--win2k-cursor-text, text);
   -webkit-user-select: text; /* Safari */
   user-select: text;
+}
+.code > pre.scrolls {
+  padding-right: 90px;
 }
 .code > pre:focus-visible,
 #topic:focus-visible {

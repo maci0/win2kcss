@@ -140,7 +140,7 @@
   min-height: 28px;
   padding: 4px 2px 2px;
   background:
-    linear-gradient(var(--sys-hilight) 0 0) 0 1px / 100% 1px no-repeat,
+    linear-gradient(var(--sys-hilight) 0 0) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat,
     var(--sys-face);
   color: var(--sys-text);
   font: var(--win2k-font-size) / 1.182 var(--win2k-font);
@@ -158,6 +158,9 @@
 
 .win2k-start {
   font-weight: 700;
+}
+.win2k-start:focus-visible {
+  outline-offset: -3px;
 }
 
 .win2k-start > img,
@@ -269,9 +272,9 @@
   position: absolute;
   inset: 1px auto 1px 1px;
   width: 21px;
-  padding: 0 0 6px;
+  padding: 6px 0 0;
   overflow: hidden;
-  background: linear-gradient(0deg, var(--sys-title), var(--sys-title-grad));
+  background: linear-gradient(180deg, var(--sys-title), var(--sys-title-mid) 55%, var(--sys-title-grad));
   color: var(--sys-title-text);
   font-size: 15px;
   font-weight: 700;
@@ -285,6 +288,7 @@
   display: flex;
   align-items: flex-end;
   padding: 0;
+  background: linear-gradient(0deg, var(--sys-title), var(--sys-title-mid) 55%, var(--sys-title-grad));
   writing-mode: horizontal-tb;
   rotate: none;
 }
