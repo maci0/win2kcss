@@ -1,6 +1,6 @@
 # Contributing
 
-Requires [Bun](https://bun.sh), Docker (browser tests), and optionally Zig.
+Requires [Bun](https://bun.sh) and Docker (browser tests).
 
 ```sh
 bun install

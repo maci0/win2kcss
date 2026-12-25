@@ -23,8 +23,6 @@ async function stage(...steps: Promise<boolean>[]): Promise<void> {
 }
 
 const bun = process.execPath;
-const zig = Bun.which("zig");
-if (!zig) console.log("skipped zig: not installed");
 
 await stage(
   step("lint and format", [bun, "x", "biome", "check", "--error-on-warnings", "."]),
@@ -35,7 +33,6 @@ await stage(
   step("sizes", [bun, "scripts/sizes.ts"]),
   step("unit tests", [bun, "test", "./tests/unit"]),
   step("site", [bun, "scripts/site.ts", "--built"]),
-  ...(zig ? [step("zig", [zig, "build", "test"]), step("zig fmt", [zig, "fmt", "--check", "build.zig"])] : []),
 );
 await stage(
   step("lint the site", [

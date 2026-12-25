@@ -3,7 +3,4 @@ node_modules/
 dist/
 _site/
 test-results/
-.zig-cache/
-zig-out/
-zig-pkg/
 .DS_Store

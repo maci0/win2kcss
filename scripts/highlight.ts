@@ -1,6 +1,6 @@
 /** Colors for the code samples: one pass with one expression per language. */
 
-export type Language = "html" | "css" | "js" | "zig" | "sh";
+export type Language = "html" | "css" | "js" | "sh";
 
 export const escapeHtml = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -12,7 +12,6 @@ const grammar: Record<Language, RegExp> = {
   html: /(?<c><!--[\s\S]*?-->)|(?<t><!?\/?[a-z][a-z0-9]*|\/?>)|(?<a>\s[a-z][\w-]*(?==)|(?<=\s)(?:disabled|checked|open|hidden|autofocus|selected)(?=[\s>]))|(?<s>"[^"]*")/gi,
   css: /(?<c>\/\*[\s\S]*?\*\/)|(?<s>"[^"]*")|(?<a>--[\w-]+|(?<=[{;]\s*)[\w-]+(?=:\s))/g,
   js: new RegExp(`(?<c>//.*|/\\*[\\s\\S]*?\\*/)|(?<s>"[^"\\n]*"|\`[^\`]*\`)|(?<k>\\b(?:${words})\\b)`, "g"),
-  zig: new RegExp(`(?<c>//.*)|(?<s>"[^"\\n]*")|(?<k>\\b(?:${words})\\b|@\\w+)`, "g"),
   sh: /(?<c>^#.*)/gm,
 };
 

@@ -258,7 +258,7 @@ ${all
       .join("\n");
 
   await rm(out, { recursive: true, force: true });
-  await cp(`${root}dist`, `${out}/dist`, { recursive: true, filter: (path) => !path.endsWith(".zig") });
+  await cp(`${root}dist`, `${out}/dist`, { recursive: true });
   for (const dir of ["css", "icons"]) await cp(`${root}site/${dir}`, `${out}/${dir}`, { recursive: true });
 
   const toolLink = (topic: Topic | undefined, label: string, icon: string, rel: string) =>

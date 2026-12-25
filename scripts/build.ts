@@ -1,6 +1,6 @@
 /**
  * Builds dist/: readable/minified CSS, bundle, generated native.css, icons,
- * ES modules, `.d.ts` declarations, classic `win2k` scripts, and `win2kcss.zig`.
+ * ES modules, `.d.ts` declarations, and classic `win2k` scripts.
  */
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { transform } from "lightningcss";
@@ -105,54 +105,6 @@ export async function build(): Promise<void> {
   if (!bundle.success) throw new AggregateError(bundle.logs, "bundling failed");
   await Promise.all(Object.entries(globals).map(([name, exports]) => classic(name, exports, banner)));
   await Bun.write(`${dist}/LICENSE`, Bun.file(`${root}LICENSE`));
-  await Bun.write(`${dist}/win2kcss.zig`, await zigModule(version));
-}
-
-const mime: Record<string, string> = {
-  css: "text/css; charset=utf-8",
-  js: "text/javascript; charset=utf-8",
-  svg: "image/svg+xml",
-};
-
-/** A Zig module with every file the browser may ask for. */
-async function zigModule(version: string): Promise<string> {
-  const files = [...new Bun.Glob("{css,js,icons}/*.{css,js,svg}").scanSync(dist)].sort();
-  return `//! win2kcss ${version}: the files of the release, embedded.
-
-pub const version = "${version}";
-
-/// The text of the license, for a list of the software you ship.
-pub const license = @embedFile("LICENSE");
-
-/// One file, as a web server wants it.
-pub const File = struct {
-    /// Relative to where you mount the library, for example "css/core.min.css".
-    path: []const u8,
-    content_type: []const u8,
-    bytes: []const u8,
-};
-
-/// Every file, sorted by path.
-pub const files = [_]File{
-${files.map((path) => `    .{ .path = "${path}", .content_type = "${mime[path.split(".").at(-1) ?? ""]}", .bytes = @embedFile("${path}") },`).join("\n")}
-};
-
-/// The bytes of one file. Compiles only for a path that exists.
-pub fn get(comptime path: []const u8) []const u8 {
-    @setEvalBranchQuota(100_000);
-    return inline for (files) |file| {
-        if (comptime std.mem.eql(u8, file.path, path)) break file.bytes;
-    } else @compileError("win2kcss has no file " ++ path);
-}
-
-test get {
-    try std.testing.expect(std.mem.indexOf(u8, get("css/core.min.css"), ".win2k-window") != null);
-    try std.testing.expect(std.mem.startsWith(u8, license, "MIT License"));
-    for (files) |file| try std.testing.expect(file.bytes.len > 0);
-}
-
-const std = @import("std");
-`;
 }
 
 if (import.meta.main) await build();

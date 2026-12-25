@@ -15,9 +15,6 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.5.0"
-      - uses: mlugg/setup-zig@v2
-        with:
-          version: "0.17.1"
       - run: bun install --frozen-lockfile
       - name: Check tag matches version
         run: |
