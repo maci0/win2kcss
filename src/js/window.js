@@ -217,6 +217,28 @@ function sized(start, edge, dx, dy) {
   return rect;
 }
 
+/**
+ * Lets a title bar fly from one place to another, as Windows does when a window
+ * is minimized, restored or maximized. `--win2k-zoom` is the time it takes; 0s
+ * turns it off, and so does `prefers-reduced-motion`.
+ * @param {DOMRect | undefined} from @param {DOMRect | undefined} to In the viewport.
+ */
+export function zoomTitle(from, to) {
+  if (!from?.width || !to?.width) return;
+  const bar = document.createElement("div");
+  bar.className = "win2k-zoom";
+  document.body.append(bar);
+  // The sheet's time in seconds, whatever unit it was written in.
+  const duration = Number.parseFloat(getComputedStyle(bar).animationDuration) * 1000;
+  if (!duration) return bar.remove();
+  const frames = [from, to].map(({ left, top, width }) => ({
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+  }));
+  bar.animate(frames, { duration, easing: "steps(10, end)" }).onfinish = () => bar.remove();
+}
+
 /** @param {HTMLElement} win */
 export const isMaximized = (win) => normal.has(win);
 
@@ -227,6 +249,7 @@ export const isMaximized = (win) => normal.has(win);
  */
 export function toggleMaximize(win, on = !isMaximized(win)) {
   if (on === isMaximized(win)) return;
+  const from = titlebar(win)?.getBoundingClientRect();
   if (on) {
     normal.set(win, win.style.cssText);
     // The frame hangs over the edges, as it does in Windows.
@@ -244,6 +267,7 @@ export function toggleMaximize(win, on = !isMaximized(win)) {
     button.classList.toggle("win2k-restore", on);
     button.setAttribute("aria-label", on ? "Restore" : "Maximize");
   }
+  zoomTitle(from, titlebar(win)?.getBoundingClientRect());
   emit(win, "resize");
 }
 

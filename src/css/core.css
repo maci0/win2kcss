@@ -317,6 +317,17 @@
   pointer-events: none;
 }
 
+/* The title bar on its way to the taskbar and back. The time is here for the
+   module to read; nothing in this sheet animates it. */
+.win2k-zoom {
+  position: fixed;
+  z-index: 2147483000;
+  height: 18px;
+  background: linear-gradient(90deg, var(--sys-title), var(--sys-title-grad));
+  animation-duration: var(--win2k-zoom);
+  pointer-events: none;
+}
+
 /* ===== Dialog ===== */
 
 .win2k-dialog {

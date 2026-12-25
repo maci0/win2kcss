@@ -66,6 +66,9 @@
      fractional scales, where 1px would blur across two. */
   --win2k-px: 1px;
 
+  /* How long a title bar flies when a window is minimized or maximized. */
+  --win2k-zoom: 0.2s;
+
   /* Arrow heads, 7x4 or 4x7 pixels. One hard-stop conic gradient each, so they
      take the color of the text and need no image. */
   --win2k-arrow-up: conic-gradient(from 135deg at 50% 0, currentColor 90deg, #0000 0);
@@ -95,6 +98,12 @@
 @media (1.7dppx <= resolution <= 1.8dppx) {
   :where(:root) {
     --win2k-px: 0.57143px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(:root) {
+    --win2k-zoom: 0s;
   }
 }
 
