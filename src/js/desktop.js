@@ -3,7 +3,7 @@
  * stacking, title bar buttons, the system menu and the taskbar.
  */
 import { contextMenu, createMenu } from "./menu.js";
-import { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize } from "./window.js";
+import { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize, zoomTitle } from "./window.js";
 
 /**
  * @typedef {object} DesktopOptions
@@ -15,6 +15,9 @@ import { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize 
 /** @param {HTMLElement} win @param {string} selector */
 const inTitle = (win, selector) => win.querySelector(`:scope > .win2k-titlebar ${selector}`);
 
+/** @param {HTMLElement} win */
+const titleRect = (win) => win.querySelector(":scope > .win2k-titlebar")?.getBoundingClientRect();
+
 /** @param {HTMLElement} win @param {string} name */
 const emit = (win, name) => win.dispatchEvent(new CustomEvent(`win2k:${name}`, { bubbles: true, cancelable: true }));
 
@@ -23,7 +26,8 @@ const emit = (win, name) => win.dispatchEvent(new CustomEvent(`win2k:${name}`, {
  * and sizes if it has a maximize button. All but the top one are `win2k-inactive`.
  *
  * A window fires `win2k:open` when it is shown and a cancelable `win2k:close`
- * before it is hidden. `data-icon` on a window is the image URL for its taskbar
+ * before it is hidden. Its title bar flies to its taskbar button and back, for the
+ * time in `--win2k-zoom`. `data-icon` on a window is the image URL for its taskbar
  * button, `data-title` a shorter text for it.
  * @param {HTMLElement} root @param {DesktopOptions} [options]
  */
@@ -61,11 +65,13 @@ export function desktop(root, { signal, tasks, outline } = {}) {
   const open = (win) => {
     adopt(win);
     const shown = win.hidden;
+    const from = minimized.has(win) ? buttons.get(win)?.getBoundingClientRect() : undefined;
     minimized.delete(win);
     win.hidden = false;
     raise(win);
     paint();
     clamp(win);
+    zoomTitle(from, titleRect(win));
     if (!win.contains(document.activeElement)) win.focus({ preventScroll: true });
     if (shown) emit(win, "open");
   };
@@ -80,8 +86,10 @@ export function desktop(root, { signal, tasks, outline } = {}) {
 
   /** Hides a window and keeps its taskbar button. @param {HTMLElement} win */
   const minimize = (win) => {
+    const from = titleRect(win);
     minimized.add(win);
     hide(win);
+    zoomTitle(from, buttons.get(win)?.getBoundingClientRect());
   };
 
   /** Hides a window, unless a `win2k:close` listener prevents it. @param {HTMLElement} win */

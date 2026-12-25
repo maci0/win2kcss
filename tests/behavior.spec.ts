@@ -312,6 +312,41 @@ test.describe("desktop", () => {
     expect(await pad.boundingBox()).toMatchObject({ width: 112, height: 27 });
   });
 
+  test("a title bar flies to the taskbar and back, unless the reader wants less motion", async ({ page }) => {
+    await show(page, body, options);
+    await page.evaluate(() => {
+      const flights: string[] = [];
+      Object.assign(window, { flights });
+      const name = (value: unknown) => {
+        const left = Math.round(Number.parseFloat(String(value)));
+        const at = (el: Element | null) => Math.round(el?.getBoundingClientRect().left ?? -1);
+        if (left === at(document.querySelector('.win2k-task[title*="Notepad"]'))) return "task";
+        return left === at(document.querySelector("#second > .win2k-titlebar")) ? "window" : "before";
+      };
+      new MutationObserver((changes) => {
+        for (const el of changes.flatMap((change) => [...change.addedNodes])) {
+          if (!(el instanceof HTMLElement) || !el.matches(".win2k-zoom")) continue;
+          const effect = el.getAnimations()[0]?.effect as KeyframeEffect;
+          flights.push(`${effect.getKeyframes().map((frame) => name(frame.left))} ${effect.getTiming().duration}`);
+        }
+      }).observe(document.body, { childList: true });
+    });
+    const flights = () => page.evaluate(() => (window as unknown as { flights: string[] }).flights);
+    const pad = page.locator("#second");
+    const task = page.locator(".win2k-task", { hasText: "Notepad" });
+    await pad.getByRole("button", { name: "Minimize" }).click();
+    await expect(pad).toBeHidden();
+    await task.click();
+    await pad.getByRole("button", { name: "Maximize" }).click();
+    expect(await flights()).toEqual(["before,task 200", "task,window 200", "before,window 200"]);
+    await expect(page.locator(".win2k-zoom")).toHaveCount(0);
+    await pad.getByRole("button", { name: "Close" }).click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.locator(".win2k-task", { hasText: "Notes" }).click();
+    await expect(page.locator(".win2k-zoom")).toHaveCount(0);
+    expect(await flights()).toHaveLength(3);
+  });
+
   test("an outline drag moves a frame, and the window on release; Escape undoes either kind", async ({ page }) => {
     await show(page, second, { ...options, auto: false });
     await page.evaluate(async () => {

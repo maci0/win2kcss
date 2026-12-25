@@ -15,4 +15,4 @@ export { tabs } from "./tabs.js";
 export { tooltips } from "./tooltip.js";
 export { tree } from "./tree.js";
 export { volume } from "./volume.js";
-export { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize } from "./window.js";
+export { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize, zoomTitle } from "./window.js";
