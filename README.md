@@ -1,12 +1,30 @@
 # win2kcss
 
-Windows 2000 UI for the web: CSS components, optional small modules, original icons, and a Zig package. Zero dependencies, no build step.
+Windows 2000 UI for the web: CSS components, optional small modules, and original icons. Zero dependencies, no build step.
 
-[Demo and documentation](https://maci0.github.io/win2kcss/)
+[Live demo and documentation](https://maci0.github.io/win2kcss/)
+
+![win2kcss interactive desktop with Start menu, Welcome dialog, Display Properties, and Mines](docs/screenshots/desktop.png)
+
+## Screenshots
+
+<details open>
+<summary>Components and dialogs</summary>
+
+![win2kcss components: Open file dialog, Explorer panes, buttons, check boxes, radios, combo box, spinner, trackbars, progress bars, property sheet, nested menus, and message box](docs/screenshots/components.png)
+
+</details>
+
+<details>
+<summary>Documentation viewer</summary>
+
+![win2kcss Help documentation viewer with tree navigation, live preview, and copyable markup](docs/screenshots/docs.png)
+
+</details>
 
 ## Contents
 
-- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css` (~10 KB gzip).
+- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css` (~10.6 KB gzip).
 - **Optional modules**: zero-dependency ES modules (with `.d.ts`) for windows, desktop, menus, dialogs, tabs, trees, list boxes, virtualized list views, icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher, and volume control. Classic scripts share `window.win2k`: `global.min.js`, or `global-shell.min.js` + `global-controls.min.js` (<8 KB gzip each).
 - **Icons**: 44 original 32x32 SVG icons.
 - **Modes**: period colors/heights by default; `.win2k-accessible` (4.5:1 contrast, 24/44 px targets); `.win2k-accurate` (1999 values). Honors `prefers-contrast`, `forced-colors`, `prefers-reduced-motion`, coarse pointers, and CSP `default-src 'self'; img-src 'self' data:` (no `unsafe-inline`).
@@ -31,25 +49,12 @@ Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` and `
 ### Bundler
 
 ```sh
-bun add https://github.com/maci0/win2kcss/releases/download/v0.1.2/win2kcss-0.1.2.tar.gz
+bun add https://github.com/maci0/win2kcss/releases/download/v0.1.3/win2kcss-0.1.3.tar.gz
 ```
 
 ```js
 import "win2kcss/css/win2k.css";
 import { menubar, messageBox } from "win2kcss";
-```
-
-### Zig
-
-The release archive is a standalone Zig package (no Bun/Node needed):
-
-```sh
-zig fetch --save https://github.com/maci0/win2kcss/releases/download/v0.1.2/win2kcss-0.1.2.tar.gz
-```
-
-```zig
-const win2kcss = b.dependency("win2kcss", .{});
-exe.root_module.addImport("win2kcss", win2kcss.module("win2kcss"));
 ```
 
 ## Contributing

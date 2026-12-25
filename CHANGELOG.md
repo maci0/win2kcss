@@ -2,6 +2,24 @@
 
 Notable changes to this project.
 
+## 0.1.3 - 2026-12-25
+
+### Changed
+
+- Redrew all 44 library icons (`src/icons/*.svg`) and 5 demo Mines icons (`site/icons/*.svg`) with richer shading, highlights, and depth on a 32x32 grid.
+- Added high-resolution desktop, component, and documentation screenshots to `README.md` and refreshed `site/social.png`.
+
+### Fixed
+
+- Fixed `.win2k-start-banner` gradient direction and padding after `rotate: 180deg` so dark navy sits behind white text at the bottom without clipping, snapped the `.win2k-taskbar` top highlight to `--win2k-px`, and inset `.win2k-start:focus-visible` outline (`-3px`).
+- Fixed `.win2k-select:focus-visible` dropdown arrow turning white against the gray button face by decoupling arrow color from `currentColor`.
+- Fixed the site's Components Explorer pane layout (removed conflicting CSS grid on `.win2k-panes`) and kept icon-plus-name cells on one line.
+- Added right padding to documentation code blocks so the floating `Copy` button does not overlap code text.
+
+### Removed
+
+- Removed Zig packaging (`build.zig`, `build.zig.zon`, `dist/win2kcss.zig`, and Zig build/check/release steps).
+
 ## 0.1.2 - 2026-12-25
 
 ### Fixed
