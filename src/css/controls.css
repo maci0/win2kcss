@@ -1,6 +1,6 @@
 /*
- * win2kcss controls: tabs, list boxes, progress bars, trackbars, spinners and
- * balloons. Needs core.css.
+ * win2kcss controls: tabs, list boxes, progress bars, trackbars, spinners,
+ * balloons and console text. Needs core.css.
  */
 
 .win2k-tab,
@@ -288,4 +288,27 @@
   height: 15px;
   background: var(--sys-info);
   clip-path: polygon(2px 1.7px, 24px 100%, 12px 100%);
+}
+
+/* A note in running text. */
+.win2k-callout {
+  margin: 0 0 11px;
+  padding: 6px 8px;
+  border: 1px solid var(--sys-frame);
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+}
+
+/* ===== Console ===== */
+
+.win2k-console {
+  margin: 0;
+  padding: 2px 4px;
+  overflow: auto;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), #000;
+  color: #c0c0c0;
+  font: 12px / 1.25 var(--win2k-font-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
