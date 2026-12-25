@@ -10,7 +10,7 @@ const root = new URL("..", import.meta.url).pathname;
 const dist = `${root}dist`;
 
 /** Order of the bundle. Each sheet may rely on the ones before it. */
-const sheets = ["tokens", "core", "shell", "controls", "explorer", "dialogs", "cursors"];
+const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
 
 export function minify(name: string, code: string): string {
   const result = transform({ filename: `${name}.css`, code: Buffer.from(code), minify: true });
