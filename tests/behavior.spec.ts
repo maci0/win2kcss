@@ -1,0 +1,374 @@
+/** The modules, driven the way a person would, on the documented examples. */
+import { expect, type Locator, test } from "@playwright/test";
+import { example, show, strict } from "./page.ts";
+
+const auto = { auto: true, csp: strict };
+
+/** Examples carry style attributes for their size; the strict policy refuses them. */
+const bare = (name: string) =>
+  example(name)
+    .replace(/ style="[^"]*"/g, "")
+    .replaceAll('"icons/', '"/icons/');
+
+const focused = (locator: Locator) => expect(locator).toBeFocused();
+
+test.describe("menu bar", () => {
+  test("opens, walks and closes with the keyboard", async ({ page }) => {
+    await show(page, `<button id="before">Before</button>${bare("menubar")}`, auto);
+    await page.locator("#before").focus();
+    const item = (name: string) => page.getByRole("menuitem", { name });
+    await item("File").focus();
+    await page.keyboard.press("ArrowDown");
+    await focused(item("New"));
+    await page.keyboard.press("End");
+    await focused(item("Exit"));
+    await page.keyboard.press("ArrowUp");
+    await focused(item("Send To"));
+    await page.keyboard.press("ArrowRight");
+    await focused(item("Desktop"));
+    await page.keyboard.press("ArrowLeft");
+    await focused(item("Send To"));
+    await page.keyboard.press("ArrowLeft");
+    await focused(
+      page
+        .getByRole("menuitemradio", { name: "Small" })
+        .or(page.getByRole("menuitemcheckbox", { name: "Word Wrap" }))
+        .first(),
+    );
+    await page.keyboard.press("Escape");
+    await focused(item("Format"));
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await focused(page.locator("#before"));
+  });
+
+  test("access keys choose an item, which clicks it and changes its check mark", async ({ page }) => {
+    await show(page, `<button id="before">Before</button>${bare("menubar")}`, auto);
+    await page.evaluate(() => {
+      const log: string[] = [];
+      Object.assign(window, { log });
+      const wrap = document.querySelector('[role="menuitemcheckbox"]');
+      wrap?.addEventListener("click", () =>
+        log.push(`click ${wrap.getAttribute("aria-checked")} ${document.activeElement?.id}`),
+      );
+      document.addEventListener("win2k:select", (e) => log.push(`select ${(e.target as Element).textContent}`));
+    });
+    await page.locator("#before").focus();
+    await page.getByRole("menuitem", { name: "Format" }).click();
+    await page.keyboard.press("o"); // Alone in the bar with this letter, but a menu is open.
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("w");
+    expect(await page.evaluate(() => (window as unknown as { log: string[] }).log)).toEqual([
+      "click false before",
+      "select Word Wrap",
+    ]);
+    await focused(page.locator("#before"));
+  });
+
+  test("pointer: opens on press, follows to the next title, skips disabled items, closes outside", async ({ page }) => {
+    await show(page, `${bare("menubar")}<p id="outside">Outside</p>`, auto);
+    const title = (name: string) => page.locator(".win2k-menubar-item", { hasText: name });
+    await title("File").click();
+    await expect(page.getByRole("menu", { name: "File" })).toBeVisible();
+    await page.locator(".win2k-menu-item", { hasText: "Save" }).click({ force: true });
+    await expect(page.getByRole("menu", { name: "File" })).toBeVisible();
+    await title("Format").hover();
+    await expect(page.getByRole("menu", { name: "Format" })).toBeVisible();
+    await expect(page.getByRole("menu", { name: "File" })).toBeHidden();
+    await page.mouse.click(600, 500);
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  });
+
+  test("a menu near the right edge flips its submenu", async ({ page }) => {
+    await page.setViewportSize({ width: 220, height: 400 });
+    await show(page, bare("menubar"), auto);
+    await page.locator(".win2k-menubar-item").first().click();
+    await page.locator(".win2k-menu-item", { hasText: "Send To" }).click();
+    const box = await page.getByRole("menu", { name: "Send To" }).boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 220).toBe(true);
+  });
+});
+
+test("a menu without scripts opens on hover and focus", async ({ page }) => {
+  await show(page, bare("menu-css"));
+  const link = page.getByRole("link", { name: "Source code" });
+  await expect(link).toBeHidden();
+  await page.getByRole("button", { name: "Go to" }).focus();
+  await expect(link).toBeVisible();
+});
+
+test("context menu opens at the pointer and at the focused element", async ({ page }) => {
+  await show(page, '<button id="target">Target</button>', { csp: strict });
+  await page.evaluate(async () => {
+    const { contextMenu, createMenu } = await import(`${location.origin}/js/menu.js`);
+    const target = document.querySelector("#target");
+    contextMenu(
+      target,
+      createMenu([
+        { label: "&Open\tEnter", action: () => target?.append(" opened") },
+        "-",
+        { label: "R&&D", disabled: true },
+        { label: "&View", items: [{ label: "&Icons", checked: true }] },
+      ]),
+    );
+  });
+  await page.locator("#target").click({ button: "right", position: { x: 5, y: 5 } });
+  const open = page.getByRole("menuitem", { name: "Open" });
+  await focused(open);
+  await expect(page.getByRole("menuitem", { name: "R&D" })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("v");
+  await focused(page.getByRole("menuitemcheckbox", { name: "Icons" }));
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("o");
+  await expect(page.locator("#target")).toHaveText("Target opened");
+  await expect(open).toBeHidden();
+});
+
+test("list box: keys, typing, selection and activation", async ({ page }) => {
+  await show(page, bare("listbox"), auto);
+  await page.evaluate(() => {
+    document.addEventListener("win2k:activate", (e) => {
+      document.title = (e.target as Element).textContent ?? "";
+    });
+  });
+  const box = page.getByRole("listbox");
+  const selected = page.locator('[aria-selected="true"]');
+  await box.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(selected).toHaveText("(GMT+01:00) Berlin, Rome");
+  await page.keyboard.press("End");
+  await expect(selected).toHaveText("(GMT+12:00) Auckland");
+  await page.keyboard.type("(gmt-05");
+  await expect(selected).toHaveText("(GMT-05:00) Eastern Time");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveTitle("(GMT-05:00) Eastern Time");
+  expect(await box.getAttribute("aria-activedescendant")).toBe(await selected.getAttribute("id"));
+});
+
+test("list box with multiple selection", async ({ page }) => {
+  await show(page, bare("listbox").replace('role="listbox"', 'role="listbox" aria-multiselectable="true"'), auto);
+  const options = page.getByRole("option");
+  const selected = page.locator('[aria-selected="true"]');
+  await options.nth(1).click();
+  await options.nth(3).click({ modifiers: ["Shift"] });
+  await expect(selected).toHaveCount(3);
+  await options.nth(2).click({ modifiers: ["Control"] });
+  await expect(selected).toHaveCount(2);
+  await page.keyboard.press("Control+a");
+  await expect(selected).toHaveCount(7);
+});
+
+test("tabs switch pages with the arrow keys", async ({ page }) => {
+  await show(page, bare("tabs"), auto);
+  await page.getByRole("tab", { name: "Background" }).click();
+  await page.keyboard.press("ArrowRight");
+  await focused(page.getByRole("tab", { name: "Appearance" }));
+  await expect(page.getByRole("tabpanel")).toHaveText("Select a scheme.");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tabpanel")).toHaveText("Select a screen area.");
+});
+
+test("tree: opens and closes branches and moves like Explorer", async ({ page }) => {
+  await show(page, bare("tree"), auto);
+  const selected = page.locator('[aria-selected="true"] > .win2k-tree-label');
+  await page.getByText("Local Disk (C:)").click();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByText("Program Files")).toBeHidden();
+  await page.keyboard.press("ArrowLeft");
+  await expect(selected).toHaveText(/My Computer/);
+  await page.keyboard.press("c");
+  await expect(selected).toHaveText(/Control Panel/);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(selected).toHaveText("Display");
+  const label = page.getByText("My Computer");
+  await label.click({ position: { x: -10, y: 12 }, force: true });
+  await expect(page.getByText("Control Panel")).toBeHidden();
+  await expect(selected).toHaveText(/My Computer/);
+});
+
+test("spinner buttons step, repeat and stop at the limit", async ({ page }) => {
+  await show(page, bare("spinner").replace('max="99"', 'max="5"'), auto);
+  const field = page.getByRole("spinbutton");
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(field).toHaveValue("2");
+  await page.getByRole("button", { name: "More" }).hover();
+  await page.mouse.down();
+  await expect(field).toHaveValue("5");
+  await page.mouse.up();
+  await page.keyboard.press("ArrowDown");
+  await expect(field).toHaveValue("4");
+});
+
+test.describe("dialogs", () => {
+  test("a dialog opens centered, moves, and returns the pressed button", async ({ page }) => {
+    await show(page, bare("dialog"), { csp: strict });
+    await page.evaluate(async () => {
+      const { openDialog } = await import(`${location.origin}/js/dialog.js`);
+      const dialog = document.querySelector("dialog");
+      document.querySelector("#ex-open")?.addEventListener("click", async () => {
+        document.title = `closed: ${await openDialog(dialog)}`;
+      });
+    });
+    const opener = page.getByRole("button", { name: "Run..." });
+    await opener.click();
+    const dialog = page.getByRole("dialog");
+    await focused(page.getByLabel("Open:"));
+    const before = await dialog.boundingBox();
+    if (!before) throw new Error("the dialog is not shown");
+    const middle = (page.viewportSize()?.width ?? 0) / 2;
+    expect(Math.abs(before.x + before.width / 2 - middle)).toBeLessThan(2);
+    await page.mouse.move(before.x + 40, before.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(before.x + 90, before.y + 60, { steps: 3 });
+    await page.mouse.up();
+    const after = await dialog.boundingBox();
+    // Within a pixel: centering may start from half of one.
+    expect(Math.abs((after?.x ?? 0) - before.x - 50)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((after?.y ?? 0) - before.y - 50)).toBeLessThanOrEqual(0.5);
+    await page.getByLabel("Open:").press("Enter");
+    await expect(page).toHaveTitle("closed: ok");
+    await focused(opener);
+    await opener.click();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveTitle("closed: ");
+  });
+
+  test("messageBox resolves with the caption and cleans up", async ({ page }) => {
+    await show(page, "", { csp: strict });
+    const answer = page.evaluate(async () => {
+      const { messageBox } = await import(`${location.origin}/js/dialog.js`);
+      return messageBox({ title: "Setup", text: "Restart now?", icon: "question", buttons: ["Yes", "No"] });
+    });
+    await expect(page.getByRole("alertdialog", { name: "Setup" })).toBeVisible();
+    await focused(page.getByRole("button", { name: "Yes" }));
+    await page.getByRole("button", { name: "No" }).click();
+    expect(await answer).toBe("No");
+    await expect(page.locator("dialog")).toHaveCount(0);
+  });
+});
+
+test.describe("desktop", () => {
+  const second = bare("window").replace("<section", '<section id="second"');
+  const place = `<style nonce="t">.win2k-desktop { height: 500px } .win2k-window { width: 240px; height: 140px; left: 100px; top: 20px }</style>`;
+  const body = bare("desktop").replace("</section>", `</section>${second}`);
+  const options = { auto: true, csp: strict.replace("style-src 'self'", "style-src 'self' 'nonce-t'"), head: place };
+
+  test("stacks windows and mirrors them on the taskbar", async ({ page }) => {
+    await show(page, body, options);
+    const notes = page.getByRole("region", { name: "Notes" });
+    const pad = page.getByRole("region", { name: "Untitled - Notepad" });
+    const task = (name: string) => page.locator(".win2k-task", { hasText: name });
+    await expect(notes).toHaveClass(/win2k-inactive/);
+    await expect(task("Notepad")).toHaveAttribute("aria-pressed", "true");
+    await task("Notes").click();
+    await expect(pad).toHaveClass(/win2k-inactive/);
+    await task("Notes").click();
+    await expect(notes).toBeHidden();
+    await expect(task("Notes")).toBeVisible();
+    await task("Notes").click();
+    await notes.getByRole("button", { name: "Close" }).click();
+    await expect(notes).toBeHidden();
+    await expect(task("Notes")).toBeHidden();
+    await expect(pad).not.toHaveClass(/win2k-inactive/);
+  });
+
+  test("moves within the desktop, sizes to a minimum and maximizes", async ({ page }) => {
+    await show(page, body, options);
+    const pad = page.locator("#second");
+    const title = pad.locator(".win2k-titlebar-text");
+    const drag = async (from: Locator, dx: number, dy: number) => {
+      const box = await from.boundingBox();
+      if (!box) throw new Error("nothing to drag");
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 4 });
+      await page.mouse.up();
+    };
+    await drag(title, 0, -36);
+    expect((await pad.boundingBox())?.y).toBe(8);
+    await drag(pad.locator('[data-edge="se"]'), -300, -140);
+    expect(await pad.boundingBox()).toMatchObject({ width: 112, height: 27 });
+    await pad.getByRole("button", { name: "Maximize" }).click();
+    await expect(pad.getByRole("button", { name: "Restore" })).toBeVisible();
+    const area = await page.locator(".win2k-desktop").boundingBox();
+    expect((await pad.boundingBox())?.width).toBe((area?.width ?? 0) + 8);
+    await title.dblclick();
+    expect(await pad.boundingBox()).toMatchObject({ width: 112, height: 27 });
+  });
+
+  test("the system menu moves and sizes without a pointer", async ({ page }) => {
+    await show(page, body, options);
+    const pad = page.locator("#second");
+    const before = await pad.boundingBox();
+    await pad.locator(".win2k-titlebar").click({ button: "right", position: { x: 30, y: 8 } });
+    await expect(page.locator(".win2k-menu-item:visible", { hasText: "Restore" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await page.keyboard.press("m");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    const after = await pad.boundingBox();
+    expect([(after?.x ?? 0) - (before?.x ?? 0), (after?.y ?? 0) - (before?.y ?? 0)]).toEqual([10, 10]);
+  });
+
+  test("the Start menu stands on the taskbar and gives focus back", async ({ page }) => {
+    await show(page, body, options);
+    const start = page.locator(".win2k-start");
+    await start.click();
+    const menu = page.getByRole("menu", { name: "Start" });
+    await expect(menu).toBeVisible();
+    const [bar, box] = [await page.locator(".win2k-taskbar").boundingBox(), await menu.boundingBox()];
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo((bar?.y ?? 0) + 2, 0);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await focused(start);
+    await page.keyboard.press("Enter");
+    await focused(page.getByRole("menuitem", { name: "Programs" }));
+  });
+
+  test("icons select on click and open on double click, Enter and tap", async ({ page }) => {
+    await show(page, body, options);
+    await page.evaluate(() => {
+      document.addEventListener("win2k:activate", (e) => {
+        document.title += (e.target as Element).textContent;
+      });
+      document.title = "";
+    });
+    await page.getByText("Trash").click();
+    await expect(page).toHaveTitle("");
+    await page.keyboard.press("ArrowUp");
+    await focused(page.getByRole("button", { name: "My Computer" }));
+    await page.keyboard.press("Enter");
+    await page.getByText("Trash").dblclick();
+    await expect(page).toHaveTitle("My ComputerTrash");
+  });
+});
+
+test("tooltips appear on hover and on focus", async ({ page }) => {
+  await show(page, '<button data-tooltip="Copies the text">Copy</button><button>Other</button>', auto);
+  const tip = page.getByRole("tooltip");
+  await page.keyboard.press("Tab");
+  await expect(tip).toHaveText("Copies the text");
+  await expect(page.getByRole("button", { name: "Copy" })).toHaveAccessibleDescription("Copies the text");
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await page.getByRole("button", { name: "Copy" }).hover();
+  await expect(tip).toBeVisible();
+});
+
+test("aborting the signal takes the behavior away again", async ({ page }) => {
+  await show(page, bare("tabs"), { csp: strict });
+  await page.evaluate(async () => {
+    const { enhance } = await import(`${location.origin}/js/index.js`);
+    const controller = new AbortController();
+    enhance(document, { signal: controller.signal });
+    controller.abort();
+  });
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await expect(page.getByRole("tabpanel")).toHaveText("Select a background picture.");
+});

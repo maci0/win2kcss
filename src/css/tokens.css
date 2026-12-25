@@ -1,0 +1,179 @@
+/*
+ * win2kcss tokens: system colors, edges, glyphs and metrics.
+ *
+ * Defines custom properties only. Nothing on the page changes until a rule
+ * uses them, so this file can restyle markup you do not control:
+ *
+ *   .their-panel {
+ *     border: var(--win2k-edge) solid transparent;
+ *     background: var(--win2k-raised), var(--sys-face);
+ *   }
+ *
+ * Every selector sits in :where(), so any rule of yours overrides it.
+ */
+
+:where(:root) {
+  /* GetSysColor values of the "Windows Standard" scheme. Values that differ
+     from Windows 2000 for contrast name the original; .win2k-accurate below
+     restores them. */
+  --sys-desktop: #3a6ea5;
+  --sys-app-workspace: #707070; /* was #808080, 3.9:1 under white; now 5:1 */
+  --sys-face: #d4d0c8;
+  --sys-hilight: #ffffff;
+  --sys-light: #d4d0c8;
+  --sys-shadow: #808080;
+  --sys-dk-shadow: #404040;
+  --sys-text: #000000;
+  --sys-gray-text: #595959; /* was #808080, 2.6:1 on the face; now 4.6:1 */
+  --sys-window: #ffffff;
+  --sys-window-text: #000000;
+  --sys-frame: #000000;
+  --sys-title: #0a246a;
+  --sys-title-grad: #2f5d8a; /* was #a6caf0, 1.7:1 under white; now 6.7:1 */
+  --sys-title-text: #ffffff;
+  --sys-ititle: #707070; /* was #808080 */
+  --sys-ititle-grad: #757575; /* was #c0c0c0, 1.2:1 under the old text; now 4.6:1 */
+  --sys-ititle-text: #ffffff; /* was #d4d0c8 */
+  --sys-sel: #0a246a;
+  --sys-sel-text: #ffffff;
+  --sys-hot: #000080;
+  --sys-menu: #d4d0c8;
+  --sys-menu-text: #000000;
+  --sys-info: #ffffe1;
+  --sys-info-text: #000000;
+  --sys-scrollbar: #d4d0c8;
+  --sys-error: #9e0000; /* not a system color: inline validation text */
+
+  /* Tahoma ships with Windows and macOS. The Win2K faces stop at Latin, so the
+     script families are named before the generic fallback. */
+  --win2k-font:
+    Tahoma, "Microsoft Sans Serif", "DejaVu Sans Condensed", "Noto Sans", "Liberation Sans", "Noto Sans CJK",
+    "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", sans-serif;
+  --win2k-font-mono: "Lucida Console", Consolas, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+  --win2k-font-size: 11px; /* 8pt at 96 DPI */
+
+  /* Smallest height of anything clickable (WCAG 2.5.8). Period controls are
+     shorter: 23px buttons, 21px fields, 17px menu rows, 13px list rows. */
+  --win2k-target: 24px;
+
+  /* One line of a bevel. The queries below make it one device pixel at
+     fractional scales, where 1px would blur across two. */
+  --win2k-px: 1px;
+
+  /* Arrow heads, 7x4 or 4x7 pixels. One hard-stop conic gradient each, so they
+     take the color of the text and need no image. */
+  --win2k-arrow-up: conic-gradient(from 135deg at 50% 0, currentColor 90deg, #0000 0);
+  --win2k-arrow-down: conic-gradient(from -45deg at 50% 100%, currentColor 90deg, #0000 0);
+  --win2k-arrow-left: conic-gradient(from 45deg at 0 50%, currentColor 90deg, #0000 0);
+  --win2k-arrow-right: conic-gradient(from 225deg at 100% 50%, currentColor 90deg, #0000 0);
+
+  /* A 7x7 tick, for mask-image. */
+  --win2k-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v3H6v1H5v1H4v1H3v1H2V6H1V5H0V2h1v1h1v1h1V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+
+@media (1.05dppx <= resolution <= 1.15dppx) {
+  :where(:root) {
+    --win2k-px: 0.90909px;
+  }
+}
+@media (1.2dppx <= resolution <= 1.3dppx) {
+  :where(:root) {
+    --win2k-px: 0.8px;
+  }
+}
+@media (1.45dppx <= resolution <= 1.55dppx) {
+  :where(:root) {
+    --win2k-px: 0.66667px;
+  }
+}
+@media (1.7dppx <= resolution <= 1.8dppx) {
+  :where(:root) {
+    --win2k-px: 0.57143px;
+  }
+}
+
+/* The 1999 values, contrast failures and small targets included. */
+:where(.win2k-accurate) {
+  --sys-app-workspace: #808080;
+  --sys-gray-text: #808080;
+  --sys-title-grad: #a6caf0;
+  --sys-ititle: #808080;
+  --sys-ititle-grad: #c0c0c0;
+  --sys-ititle-text: #d4d0c8;
+  --win2k-target: 0px;
+}
+
+/* The reader's own palette. Parts drawn with gradients keep their colors in
+   this mode (forced-color-adjust: none), so those must be the right ones. */
+@media (forced-colors: active) {
+  :where(:root, .win2k-accurate) {
+    --sys-face: ButtonFace;
+    --sys-light: ButtonFace;
+    --sys-hilight: ButtonBorder;
+    --sys-shadow: ButtonBorder;
+    --sys-dk-shadow: ButtonBorder;
+    --sys-text: ButtonText;
+    --sys-gray-text: GrayText;
+    --sys-window: Canvas;
+    --sys-window-text: CanvasText;
+    --sys-sel: Highlight;
+    --sys-sel-text: HighlightText;
+  }
+}
+
+/*
+ * Edges: `background` layers for a box whose border is
+ * `var(--win2k-edge) solid transparent` (thin ones: var(--win2k-px)).
+ *
+ * Each is what DrawEdge draws: four 1px lines outside, four inside, and the
+ * bottom and right lines own the corners. Painted under the border, they stay
+ * clear of scrollbars and content. Forced colors drops them and shows the
+ * transparent border as a real one.
+ *
+ * var() resolves where a property is declared. To recolor a subtree, put the
+ * class win2k on the element that sets the --sys-* overrides.
+ */
+:where(:root, .win2k, [data-theme="win2k"]) {
+  --win2k-edge: calc(2 * var(--win2k-px));
+
+  --_w: linear-gradient(var(--sys-hilight) 0 0);
+  --_f: linear-gradient(var(--sys-light) 0 0);
+  --_s: linear-gradient(var(--sys-shadow) 0 0);
+  --_d: linear-gradient(var(--sys-dk-shadow) 0 0);
+
+  --_t: 0 0 / 100% var(--win2k-px) no-repeat border-box;
+  --_l: 0 0 / var(--win2k-px) 100% no-repeat border-box;
+  --_b: 0 100% / 100% var(--win2k-px) no-repeat border-box;
+  --_r: 100% 0 / var(--win2k-px) 100% no-repeat border-box;
+  --_tt: 0 0 / 100% var(--win2k-edge) no-repeat border-box;
+  --_ll: 0 0 / var(--win2k-edge) 100% no-repeat border-box;
+  --_bb: 0 100% / 100% var(--win2k-edge) no-repeat border-box;
+  --_rr: 100% 0 / var(--win2k-edge) 100% no-repeat border-box;
+
+  /* Push buttons and caption buttons. */
+  --win2k-raised:
+    var(--_d) var(--_b), var(--_d) var(--_r), var(--_w) var(--_t), var(--_w) var(--_l), var(--_s)
+    var(--_bb), var(--_s) var(--_rr), var(--_f) var(--_tt), var(--_f) var(--_ll);
+  --win2k-pressed:
+    var(--_w) var(--_b), var(--_w) var(--_r), var(--_d) var(--_t), var(--_d) var(--_l), var(--_f)
+    var(--_bb), var(--_f) var(--_rr), var(--_s) var(--_tt), var(--_s) var(--_ll);
+  /* Windows, menus, scroll bar parts and drop-down buttons. */
+  --win2k-frame:
+    var(--_d) var(--_b), var(--_d) var(--_r), var(--_f) var(--_t), var(--_f) var(--_l), var(--_s)
+    var(--_bb), var(--_s) var(--_rr), var(--_w) var(--_tt), var(--_w) var(--_ll);
+  /* Fields, lists, check boxes. */
+  --win2k-sunken:
+    var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l), var(--_f)
+    var(--_bb), var(--_f) var(--_rr), var(--_d) var(--_tt), var(--_d) var(--_ll);
+  /* Group boxes. */
+  --win2k-etched:
+    var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l), var(--_s)
+    var(--_bb), var(--_s) var(--_rr), var(--_w) var(--_tt), var(--_w) var(--_ll);
+  /* One line: hot tool buttons and menu titles; status panes and progress bars. */
+  --win2k-raised-thin: var(--_s) var(--_b), var(--_s) var(--_r), var(--_w) var(--_t), var(--_w) var(--_l);
+  --win2k-sunken-thin: var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l);
+
+  /* The checkerboard of scroll bar tracks and latched buttons. */
+  --win2k-dither:
+    repeating-conic-gradient(var(--sys-hilight) 0 25%, var(--sys-face) 0 50%) 0 0 / var(--win2k-edge) var(--win2k-edge);
+}

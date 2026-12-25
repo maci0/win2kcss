@@ -1,0 +1,291 @@
+/*
+ * win2kcss controls: tabs, list boxes, progress bars, trackbars, spinners and
+ * balloons. Needs core.css.
+ */
+
+.win2k-tab,
+.win2k-listbox,
+.win2k-balloon {
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+}
+
+/* ===== Tabs ===== */
+
+.win2k-tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  margin: 0;
+  padding: 2px 2px 0;
+}
+
+/* A box with its two upper corners cut by two pixels. */
+.win2k-tab {
+  min-height: max(18px, var(--win2k-target));
+  margin: 0;
+  padding: 1px 6px 0;
+  border: 0;
+  background:
+    var(--_w) 2px 0 / calc(100% - 4px) 1px,
+    var(--_w) 1px 1px / 1px 1px,
+    var(--_w) 0 2px / 1px 100%,
+    var(--_d) right 1px top 1px / 1px 1px,
+    var(--_d) right 0 top 2px / 1px 100%,
+    var(--_s) right 1px top 2px / 1px 100%,
+    var(--_f) 1px 2px / calc(100% - 3px) 100%,
+    var(--_f) 2px 1px / calc(100% - 4px) 1px;
+  background-repeat: no-repeat;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: var(--win2k-cursor-arrow, default);
+  user-select: none;
+  forced-color-adjust: none;
+}
+
+/* The chosen tab grows by two pixels on three sides and covers the page's top
+   line. */
+.win2k-tab[aria-selected="true"] {
+  position: relative;
+  z-index: 1;
+  margin: -2px -2px -1px;
+  padding: 1px 8px 3px;
+}
+
+.win2k-tab:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -4px;
+}
+
+.win2k-tab-page {
+  padding: 11px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+}
+
+/* ===== List box ===== */
+
+.win2k-listbox {
+  margin: 0;
+  padding: 0;
+  border: var(--win2k-edge) solid transparent;
+  overflow: auto;
+  background: var(--win2k-sunken), var(--sys-window);
+  color: var(--sys-window-text);
+  list-style: none;
+  cursor: var(--win2k-cursor-arrow, default);
+}
+
+.win2k-listbox-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: max(13px, var(--win2k-target));
+  padding: 0 1px;
+  white-space: nowrap;
+}
+
+.win2k-listbox-item[aria-selected="true"] {
+  background-color: var(--sys-sel);
+  color: var(--sys-sel-text);
+  forced-color-adjust: none;
+}
+
+/* The dotted line is on the current row, or on the box when it has none. */
+.win2k-listbox:focus-visible:not([aria-activedescendant]),
+.win2k-listbox-item:focus-visible,
+.win2k-listbox[aria-activedescendant]:focus-visible > [aria-selected="true"] {
+  outline: 1px dotted currentColor;
+  outline-offset: -1px;
+}
+.win2k-listbox[aria-activedescendant]:focus {
+  outline: 0;
+}
+
+/* ===== Progress bar ===== */
+
+.win2k-progress {
+  --_bar: repeating-linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 10px);
+  display: block;
+  width: 100%;
+  height: 17px;
+  padding: 1px;
+  border: var(--win2k-px) solid transparent;
+  appearance: none;
+  background: var(--win2k-sunken-thin);
+  forced-color-adjust: none;
+}
+
+.win2k-progress-smooth {
+  --_bar: var(--sys-sel);
+}
+
+.win2k-progress-fill {
+  height: 100%;
+  background: var(--_bar);
+}
+.win2k-progress::-webkit-progress-bar {
+  background: none;
+}
+.win2k-progress::-webkit-progress-value {
+  background: var(--_bar);
+}
+.win2k-progress::-moz-progress-bar {
+  background: var(--_bar);
+}
+
+/* ===== Trackbar ===== */
+
+.win2k-trackbar {
+  --_thumb: var(--win2k-raised), var(--sys-face);
+  --_lift: -8px;
+  width: 200px;
+  height: max(24px, var(--win2k-target));
+  margin: 0;
+  appearance: none;
+  background: none;
+  forced-color-adjust: none;
+}
+
+/* With ticks the thumb points at them. Set --win2k-ticks to the number of
+   steps between the ends. */
+.win2k-trackbar-ticks {
+  --_lift: -7px;
+  --_thumb:
+    linear-gradient(45deg, #0000 3.9px, var(--sys-hilight) 0 4.6px, var(--sys-face) 0) 0 100% / 5px 6px,
+    linear-gradient(-45deg, #0000 3.9px, var(--sys-dk-shadow) 0 4.6px, var(--sys-shadow) 0 5.3px, var(--sys-face) 0) 100%
+    100% / 6px 6px, var(--_w) 0 0 / 10px 1px, var(--_w) 0 0 / 1px 16px, var(--_d) 100% 0 / 1px 16px, var(--_s) 9px 1px /
+    1px 15px, var(--_f) 0 0 / 11px 16px;
+  height: 32px;
+  padding-bottom: 6px;
+  background:
+    linear-gradient(var(--sys-text) 0 0) 5px 100% / 1px 4px,
+    linear-gradient(var(--sys-text) 0 0) right 5px bottom 0 / 1px 4px,
+    repeating-linear-gradient(90deg, var(--sys-text) 0 1px, #0000 0 calc((100% - 1px) / var(--win2k-ticks, 10))) 5px
+    calc(100% - 1px) / calc(100% - 10px) 3px;
+  background-repeat: no-repeat;
+}
+
+.win2k-trackbar::-webkit-slider-runnable-track {
+  block-size: 4px;
+  background: var(--win2k-sunken), var(--sys-face);
+}
+.win2k-trackbar::-moz-range-track {
+  block-size: 4px;
+  background: var(--win2k-sunken), var(--sys-face);
+}
+.win2k-trackbar::-webkit-slider-thumb {
+  inline-size: 11px;
+  block-size: 21px;
+  margin-block-start: var(--_lift);
+  appearance: none;
+  background: var(--_thumb);
+  background-repeat: no-repeat;
+}
+.win2k-trackbar::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 11px;
+  block-size: 21px;
+  border: 0;
+  border-radius: 0;
+  background: var(--_thumb);
+  background-repeat: no-repeat;
+}
+
+.win2k-trackbar-vertical {
+  width: max(24px, var(--win2k-target));
+  height: 80px;
+  direction: rtl;
+  writing-mode: vertical-lr;
+}
+
+.win2k-trackbar:focus-visible {
+  outline: 1px dotted currentColor;
+}
+
+/* ===== Spinner ===== */
+
+/* An edit with two half-height buttons inside its edge. The buttons are for a
+   pointer; the arrow keys reach the same steps from the field. */
+.win2k-spinner {
+  display: inline-grid;
+  grid-template: 1fr 1fr / minmax(0, 1fr) 15px;
+  row-gap: 1px;
+  min-height: max(21px, var(--win2k-target) + 1px); /* odd, for two equal halves */
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-window);
+}
+
+.win2k-spinner > .win2k-edit {
+  grid-row: 1 / 3;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  appearance: textfield;
+}
+
+.win2k-spinner > .win2k-edit::-webkit-inner-spin-button {
+  display: none;
+}
+
+.win2k-spin-up,
+.win2k-spin-down {
+  grid-column: 2;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background:
+    var(--_a) no-repeat,
+    var(--win2k-frame),
+    var(--sys-face);
+  background-origin: border-box;
+  color: var(--sys-text);
+  forced-color-adjust: none;
+}
+.win2k-spin-up {
+  --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+}
+.win2k-spin-down {
+  --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+}
+:is(.win2k-spin-up, .win2k-spin-down):active {
+  background:
+    var(--_a) no-repeat,
+    linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
+    var(--sys-shadow);
+}
+
+/* ===== Balloon ===== */
+
+/* A tooltip with a tail that points up at what it explains. */
+.win2k-balloon {
+  position: relative;
+  width: max-content;
+  max-width: min(300px, 100%);
+  margin: 19px 0 0;
+  padding: 7px 10px 9px;
+  border: 1px solid var(--sys-frame);
+  border-radius: 5px;
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+}
+
+.win2k-balloon::before,
+.win2k-balloon::after {
+  position: absolute;
+  top: -14px;
+  left: 4px;
+  width: 26px;
+  height: 14px;
+  background: var(--sys-frame);
+  clip-path: polygon(0 0, 100% 100%, 11px 100%);
+  content: "";
+}
+.win2k-balloon::after {
+  height: 15px;
+  background: var(--sys-info);
+  clip-path: polygon(2px 1.7px, 24px 100%, 12px 100%);
+}

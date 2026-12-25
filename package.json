@@ -1,0 +1,35 @@
+{
+  "name": "win2kcss",
+  "version": "0.1.0",
+  "description": "Windows 2000 user interface for the web: CSS components, optional small modules, no dependencies",
+  "keywords": ["css", "windows-2000", "win2k", "retro", "ui", "components", "theme", "desktop"],
+  "homepage": "https://maci0.github.io/win2kcss/",
+  "bugs": "https://github.com/maci0/win2kcss/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/maci0/win2kcss.git" },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": ["*.css", "./dist/js/auto.js"],
+  "style": "./dist/css/win2k.css",
+  "types": "./dist/js/index.d.ts",
+  "exports": {
+    ".": { "style": "./dist/css/win2k.css", "types": "./dist/js/index.d.ts", "default": "./dist/js/index.js" },
+    "./css/*": "./dist/css/*",
+    "./icons/*": "./dist/icons/*",
+    "./js/*.js": { "types": "./dist/js/*.d.ts", "default": "./dist/js/*.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "CHANGELOG.md"],
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "check": "bun scripts/check.ts",
+    "test": "bun scripts/browser-tests.ts",
+    "site": "bun scripts/site.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/bun": "1.5.0",
+    "lightningcss": "1.33.0",
+    "typescript": "7.1.2"
+  }
+}

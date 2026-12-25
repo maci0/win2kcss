@@ -1,0 +1,146 @@
+/**
+ * Generates native.css: the component rules, retargeted from win2k-* classes
+ * to the bare elements they are usually put on, inside an opted-in subtree.
+ */
+import { type Selector, type SelectorComponent, transform } from "lightningcss";
+
+const scope = ':where(.win2k, [data-theme="win2k"])';
+const inputs = (...types: string[]) => `input:is(${types.map((t) => `[type="${t}"]`).join(", ")})`;
+
+/** Class name to the elements that stand in for it. */
+export const elements: Record<string, string> = {
+  "win2k-button": `button, ${inputs("button", "submit", "reset")}`,
+  "win2k-edit": `input:not([type]), textarea, ${inputs("text", "search", "email", "url", "tel", "password", "number", "date", "time")}`,
+  "win2k-select": "select:not([multiple], [size])",
+  "win2k-listbox": "select:is([multiple], [size])",
+  "win2k-checkbox": 'input[type="checkbox"]',
+  "win2k-radio": 'input[type="radio"]',
+  "win2k-label": 'label:has(> input:is([type="checkbox"], [type="radio"]))',
+  "win2k-groupbox": "fieldset",
+  "win2k-separator": "hr",
+  "win2k-progress": "progress",
+  "win2k-trackbar": 'input[type="range"]',
+  "win2k-color": 'input[type="color"]',
+  "win2k-table": "table",
+};
+
+/** Lets lightningcss parse a selector into its syntax tree. */
+function parse(selector: string): Selector {
+  let found: Selector | undefined;
+  transform({
+    filename: "selector.css",
+    code: Buffer.from(`${selector}{color:red}`),
+    visitor: {
+      Rule: {
+        style(rule) {
+          found ??= rule.value.selectors[0];
+        },
+      },
+    },
+  });
+  if (!found) throw new Error(`no selector in ${selector}`);
+  return found;
+}
+
+const targets = new Map(
+  Object.entries(elements).map(([name, list]) => [
+    name,
+    parse(`:where(${scope} :is(${list}):not([class*="win2k-"]))`)[0] as SelectorComponent,
+  ]),
+);
+
+type Result = { selector: Selector; mapped: boolean } | undefined;
+
+/** The retargeted selector, or undefined when it needs a class nothing stands in for. */
+function retarget(selector: Selector): Result {
+  let mapped = false;
+  const out: Selector = [];
+  for (const part of selector) {
+    if (part.type === "class" && part.name.startsWith("win2k-")) {
+      const target = targets.get(part.name);
+      if (!target) return;
+      mapped = true;
+      out.push(target);
+    } else if (part.type === "attribute" && part.name === "class") {
+      return;
+    } else if (part.type === "pseudo-class" && (part.kind === "is" || part.kind === "where")) {
+      const inner = part.selectors.map(retarget).filter((r) => r !== undefined);
+      if (inner.length === 0) return;
+      mapped ||= inner.some((r) => r.mapped);
+      out.push({ ...part, selectors: inner.map((r) => r.selector) });
+    } else {
+      out.push(part);
+    }
+  }
+  return { selector: out, mapped };
+}
+
+/** The selector list after retargeting, or undefined when nothing is left. */
+function retargetList(selectors: string): string | undefined {
+  let kept = 0;
+  const { code } = transform({
+    filename: "selector.css",
+    code: Buffer.from(`${selectors}{color:red}`),
+    visitor: {
+      Rule: {
+        style(rule) {
+          const results = rule.value.selectors.map(retarget).filter((r) => r?.mapped);
+          kept = results.length;
+          if (kept === 0) return [];
+          return {
+            ...rule,
+            value: { ...rule.value, selectors: results.map((r) => (r as { selector: Selector }).selector) },
+          };
+        },
+      },
+    },
+  });
+  if (kept > 0) return code.toString().replace(/\s*\{[^{}]*\}\s*$/, "");
+}
+
+/** Splits comment-free CSS into prelude and body pairs, one level deep. */
+function* blocks(css: string): Generator<[prelude: string, body: string]> {
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  let open = 0;
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i] as string;
+    if (quote) {
+      if (c === quote) quote = "";
+    } else if (c === '"') {
+      quote = c;
+    } else if (c === "{") {
+      if (depth++ === 0) open = i;
+    } else if (c === "}" && --depth === 0) {
+      yield [css.slice(start, open).trim(), css.slice(open + 1, i).trim()];
+      start = i + 1;
+    }
+  }
+}
+
+function convert(css: string): string {
+  let out = "";
+  for (const [prelude, body] of blocks(css)) {
+    if (prelude.startsWith("@")) {
+      const inner = convert(body);
+      if (inner) out += `${prelude} {\n${inner}}\n`;
+    } else {
+      const selectors = retargetList(prelude);
+      if (selectors) out += `${selectors} {\n  ${body}\n}\n`;
+    }
+  }
+  return out;
+}
+
+export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
+  const source = ["core", "controls", "explorer", "dialogs"].map((name) => sheets.get(name) ?? "").join("\n");
+  return `/*
+ * win2kcss native: the component rules for plain elements, inside anything
+ * with the class win2k or data-theme="win2k". Generated from the class sheets.
+ * Needs core.css. Elements that carry a win2k-* class keep their own rules, and
+ * the selectors weigh nothing, so any class of yours wins.
+ */
+
+${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}`;
+}

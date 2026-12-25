@@ -1,0 +1,260 @@
+/*
+ * win2kcss dialogs: layouts of the common dialogs. Message box, wizard, and
+ * the file, font and color dialogs. Needs core.css; the file and font dialogs
+ * also use list boxes from controls.css.
+ */
+
+/* ===== Any dialog ===== */
+
+/* Labels left, fields right. A third column holds push buttons. */
+.win2k-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 8px;
+}
+.win2k-fields:has(> .win2k-button) {
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+}
+
+/* Contents beside a column of push buttons. */
+.win2k-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.win2k-columns > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.win2k-columns > .win2k-buttons {
+  flex-direction: column;
+}
+
+/* ===== Message box ===== */
+
+.win2k-msgbox {
+  max-width: min(400px, calc(100vw - 16px));
+}
+
+.win2k-msgbox-text {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 32px;
+  margin: 0 0 11px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.win2k-msgbox-text > :is(img, svg) {
+  flex: none;
+  align-self: flex-start;
+  width: 32px;
+  height: 32px;
+}
+
+.win2k-msgbox .win2k-buttons {
+  justify-content: center;
+}
+
+/* ===== Wizard ===== */
+
+.win2k-wizard {
+  width: 503px;
+}
+
+/* The white page, with a banner on its left. */
+.win2k-wizard-page {
+  display: flex;
+  min-height: 314px;
+  overflow: auto;
+  background: var(--sys-window);
+  color: var(--sys-window-text);
+}
+
+.win2k-wizard-banner {
+  flex: none;
+  width: 164px;
+  background: var(--sys-title);
+  color: var(--sys-title-text);
+}
+
+.win2k-wizard-body {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 11px 11px;
+}
+
+.win2k-wizard-title {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* The etched line above Back, Next and Cancel. */
+.win2k-wizard > .win2k-buttons {
+  padding: 13px 11px 11px;
+  background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0) 0 0 / 100% 2px no-repeat;
+}
+
+/* ===== Open and Save As ===== */
+
+.win2k-filedlg {
+  width: 563px;
+}
+
+.win2k-filedlg-lookin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.win2k-filedlg-lookin > :is(.win2k-select, .win2k-edit) {
+  flex: 1;
+  min-width: 0;
+}
+
+.win2k-filedlg-main {
+  display: grid;
+  grid-template: "places list" 240px "places fields" auto / 90px minmax(0, 1fr);
+  gap: 6px 5px;
+}
+.win2k-filedlg-main > .win2k-fields {
+  grid-area: fields;
+}
+
+/* The bar of folders on the left. */
+.win2k-places {
+  display: flex;
+  grid-area: places;
+  flex-direction: column;
+  border: var(--win2k-edge) solid transparent;
+  overflow: auto;
+  background: var(--win2k-sunken), var(--sys-app-workspace);
+}
+
+.win2k-place {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 55px;
+  margin: 0;
+  padding: 2px;
+  border: var(--win2k-px) solid transparent;
+  background: none;
+  color: var(--sys-hilight);
+  font: inherit;
+  cursor: inherit;
+}
+.win2k-place > :is(img, svg) {
+  width: 32px;
+  height: 32px;
+}
+.win2k-place:hover {
+  background: var(--win2k-raised-thin);
+}
+.win2k-place:is(:active, [aria-pressed="true"], [aria-current]) {
+  background: var(--win2k-sunken-thin), var(--win2k-dither);
+  color: var(--sys-text);
+}
+.win2k-place:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -3px;
+}
+
+/* ===== Font ===== */
+
+.win2k-fontdlg {
+  width: 430px;
+}
+
+/* Edits with their list always open. */
+.win2k-fontdlg-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr);
+  gap: 11px;
+  margin-bottom: 11px;
+}
+.win2k-simple-combo {
+  display: flex;
+  flex-direction: column;
+}
+.win2k-simple-combo > .win2k-listbox {
+  height: 98px;
+}
+
+/* Text shown in the chosen font. */
+.win2k-sample {
+  display: grid;
+  height: 60px;
+  overflow: hidden;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-face);
+  place-items: center;
+  white-space: nowrap;
+}
+
+/* ===== Color ===== */
+
+/* A grid of radio buttons, each with its own background-color. */
+.win2k-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, max(20px, var(--win2k-target)));
+  gap: 4px;
+}
+
+.win2k-swatch {
+  width: auto;
+  min-width: 20px;
+  height: max(17px, var(--win2k-target));
+  margin: 0;
+  border: var(--win2k-px) solid;
+  border-color: var(--sys-shadow) var(--sys-hilight) var(--sys-hilight) var(--sys-shadow);
+  appearance: none;
+  /* A shadow, not --win2k-sunken: your background-color must show through. */
+  box-shadow:
+    inset var(--win2k-px) var(--win2k-px) var(--sys-dk-shadow),
+    inset calc(-1 * var(--win2k-px)) calc(-1 * var(--win2k-px)) var(--sys-light);
+  forced-color-adjust: none;
+}
+.win2k-swatch:checked {
+  outline: 1px solid var(--sys-text);
+  outline-offset: 0;
+}
+.win2k-swatch:focus-visible {
+  outline: 1px dotted var(--sys-text);
+  outline-offset: 1px;
+}
+
+/* The browser's own color input, as a field. */
+.win2k-color {
+  box-sizing: border-box;
+  width: 60px;
+  height: max(21px, var(--win2k-target));
+  margin: 0;
+  padding: 1px;
+  border: var(--win2k-edge) solid transparent;
+  border-radius: 0;
+  appearance: none;
+  background: var(--win2k-sunken), var(--sys-window);
+}
+.win2k-color:focus-visible {
+  outline: 1px dotted var(--sys-text);
+  outline-offset: 1px;
+}
+.win2k-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.win2k-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0;
+}
+.win2k-color::-moz-color-swatch {
+  border: 0;
+  border-radius: 0;
+}

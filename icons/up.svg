@@ -1,6 +1,0 @@
-<svg viewBox="0 0 16 16" width="16" height="16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
-  <!-- Up-one-level arrow in the Win2K bevel model. Colors must match the sys
-       tokens in win2k.css: dk-shadow outline, hilight face, face shadow. -->
-  <path d="M8 1L2 8h4v7h4V8h4z" fill="#FFFFFF" stroke="#404040" stroke-width="1" stroke-linejoin="miter"/>
-  <path d="M8 4L5 8h2v5h2V8h2z" fill="#D4D0C8"/>
-</svg>

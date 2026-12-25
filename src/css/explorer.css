@@ -1,0 +1,309 @@
+/*
+ * win2kcss explorer: the parts of an Explorer window. Toolbar, tree view, list
+ * view with column headers, and status bar. Needs core.css.
+ */
+
+.win2k-tool,
+.win2k-listview,
+.win2k-tree,
+.win2k-header-item,
+.win2k-table,
+.win2k-statusbar {
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+}
+
+/* ===== Toolbar ===== */
+
+.win2k-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 2px 2px;
+  background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0) 0 0 / 100% 2px no-repeat;
+}
+
+.win2k-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: max(23px, var(--win2k-target));
+  min-height: max(22px, var(--win2k-target));
+  margin: 0;
+  padding: 0 3px;
+  border: var(--win2k-px) solid transparent;
+  background: none;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.win2k-tool > img {
+  width: 16px;
+  height: 16px;
+}
+
+.win2k-tool:is(:hover, :focus-visible) {
+  outline: 0;
+  background: var(--win2k-raised-thin);
+}
+
+.win2k-tool:is(:active, [aria-pressed="true"], [aria-expanded="true"]) {
+  padding: 1px 2px 0 4px;
+  background: var(--win2k-sunken-thin);
+}
+
+.win2k-tool[aria-pressed="true"]:not(:hover) {
+  background: var(--win2k-sunken-thin), var(--win2k-dither);
+}
+
+.win2k-tool:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -3px;
+}
+
+.win2k-tool:is(:disabled, [aria-disabled="true"]) {
+  background: none;
+  color: var(--sys-gray-text);
+  text-shadow: 1px 1px var(--sys-hilight);
+}
+
+.win2k-tool:is(:disabled, [aria-disabled="true"]) > img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.win2k-toolbar > .win2k-separator {
+  align-self: stretch;
+  width: 2px;
+  height: auto;
+  margin: 1px 3px;
+  background: linear-gradient(90deg, var(--sys-shadow) 50%, var(--sys-hilight) 0);
+}
+
+/* ===== List view and tree view ===== */
+
+/* Boxes that scroll what is inside. A list view holds a table, or icons. */
+.win2k-listview,
+.win2k-tree {
+  margin: 0;
+  padding: 0;
+  border: var(--win2k-edge) solid transparent;
+  overflow: auto;
+  background: var(--win2k-sunken), var(--sys-window);
+  color: var(--sys-window-text);
+  list-style: none;
+  cursor: var(--win2k-cursor-arrow, default);
+}
+
+/* ===== Header, and a table with one ===== */
+
+.win2k-header {
+  display: flex;
+}
+
+.win2k-header-item,
+.win2k-table th {
+  box-sizing: border-box;
+  height: 17px;
+  padding: 0 4px;
+  overflow: hidden;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+  color: var(--sys-text);
+  font-weight: 400;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win2k-header-item:last-child {
+  flex: 1;
+}
+
+.win2k-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: inherit;
+}
+
+.win2k-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+
+.win2k-table td {
+  height: max(14px, var(--win2k-target));
+  padding: 0 6px;
+}
+.win2k-table td:first-child {
+  padding-left: 4px;
+}
+
+/* ===== Tree ===== */
+
+/* Each level is 19px in: a dotted stem, a branch and a 9px box. The stem and
+   branch need the middle of a row. */
+.win2k-tree {
+  --_mid: calc(max(16px, var(--win2k-target)) / 2);
+}
+
+.win2k-tree :is(ul, li) {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.win2k-tree li {
+  padding-left: 19px;
+}
+
+.win2k-tree summary {
+  width: fit-content;
+  list-style: none;
+}
+
+.win2k-tree-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: max(16px, var(--win2k-target));
+  padding: 0 2px 1px 1px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.win2k-tree li::before {
+  position: absolute;
+  inset: 0 auto 0 9px;
+  width: 1px;
+  background: repeating-linear-gradient(var(--sys-shadow) 0 1px, #0000 0 2px);
+  forced-color-adjust: none;
+  content: "";
+}
+.win2k-tree > li:first-child::before {
+  top: var(--_mid);
+}
+.win2k-tree li:last-child::before {
+  bottom: auto;
+  height: var(--_mid);
+}
+
+.win2k-tree li::after {
+  position: absolute;
+  top: var(--_mid);
+  left: 9px;
+  width: 10px;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--sys-shadow) 0 1px, #0000 0 2px);
+  forced-color-adjust: none;
+  content: "";
+}
+
+/* The box: <details> needs no script, aria-expanded follows one. */
+.win2k-tree summary::before,
+.win2k-tree [aria-expanded] > .win2k-tree-label::before {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--_mid) - 4px);
+  left: 5px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--sys-shadow);
+  background:
+    linear-gradient(var(--sys-window-text) 0 0) center / 5px 1px no-repeat,
+    linear-gradient(var(--sys-window-text) 0 0) center / 1px 5px no-repeat,
+    var(--sys-window);
+  forced-color-adjust: none;
+  content: "";
+}
+
+.win2k-tree [open] > summary::before,
+.win2k-tree [aria-expanded="true"] > .win2k-tree-label::before {
+  background-size:
+    5px 1px,
+    0 0;
+}
+
+.win2k-tree [aria-expanded="false"] > ul {
+  display: none;
+}
+
+/* The dotted line and the selection cover the label in a tree, the row in a
+   list. */
+.win2k-tree-label:focus-visible,
+.win2k-table tr:focus-visible,
+:is(.win2k-listview, .win2k-tree):focus-visible,
+.win2k-tree :where([role="treeitem"]:focus-visible) > .win2k-tree-label {
+  outline: 1px dotted currentColor;
+  outline-offset: -1px;
+}
+.win2k-tree [role="treeitem"] {
+  outline: 0;
+}
+
+.win2k-tree-label[aria-current],
+.win2k-table tr[aria-selected="true"],
+.win2k-tree :where([aria-selected="true"]) > .win2k-tree-label {
+  background-color: var(--sys-sel);
+  color: var(--sys-sel-text);
+  forced-color-adjust: none;
+}
+
+/* ===== Status bar ===== */
+
+.win2k-statusbar {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.win2k-statusbar-pane {
+  min-height: 18px;
+  padding: 1px 2px;
+  overflow: hidden;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win2k-statusbar-pane:first-child {
+  flex: 1;
+}
+.win2k-statusbar-pane:has(+ .win2k-grip) {
+  padding-right: 16px;
+}
+
+/* The ribbed corner, drawn over the last pane. */
+.win2k-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--sys-face) 0 0.7071px,
+    var(--sys-shadow) 0 2.1213px,
+    var(--sys-hilight) 0 2.8284px
+  );
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  forced-color-adjust: none;
+}
+
+@media (forced-colors: active) {
+  .win2k-header-item,
+  .win2k-table th {
+    border: 1px solid;
+  }
+}

@@ -1,0 +1,35 @@
+<div class="win2k-window win2k-dialog win2k-filedlg" role="group" aria-labelledby="ex-file-title">
+  <div class="win2k-titlebar">
+    <span class="win2k-titlebar-text" id="ex-file-title">Open</span>
+    <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+  </div>
+  <div class="win2k-content">
+    <div class="win2k-filedlg-lookin">
+      <label for="ex-lookin">Look in:</label>
+      <select class="win2k-select" id="ex-lookin"><option>My Documents</option><option>Desktop</option></select>
+      <button type="button" class="win2k-tool" aria-label="Up one level"><img src="icons/up.svg" alt=""></button>
+      <button type="button" class="win2k-tool" aria-label="New folder"><img src="icons/new-folder.svg" alt=""></button>
+    </div>
+    <div class="win2k-filedlg-main">
+      <div class="win2k-places" role="toolbar" aria-label="Places" aria-orientation="vertical">
+        <button type="button" class="win2k-place"><img src="icons/clock.svg" alt="">History</button>
+        <button type="button" class="win2k-place"><img src="icons/display.svg" alt="">Desktop</button>
+        <button type="button" class="win2k-place" aria-pressed="true"><img src="icons/documents.svg" alt="">My Documents</button>
+        <button type="button" class="win2k-place"><img src="icons/computer.svg" alt="">My Computer</button>
+      </div>
+      <ul class="win2k-listbox" role="listbox" tabindex="0" aria-label="Files">
+        <li class="win2k-listbox-item" role="option" aria-selected="false"><img src="icons/folder.svg" width="16" height="16" alt="">My Pictures</li>
+        <li class="win2k-listbox-item" role="option" aria-selected="true"><img src="icons/text.svg" width="16" height="16" alt="">letter.txt</li>
+        <li class="win2k-listbox-item" role="option" aria-selected="false"><img src="icons/text.svg" width="16" height="16" alt="">todo.txt</li>
+      </ul>
+      <div class="win2k-fields">
+        <label for="ex-filename">File name:</label>
+        <input class="win2k-edit" id="ex-filename" value="letter.txt">
+        <button type="button" class="win2k-button win2k-default">Open</button>
+        <label for="ex-filetype">Files of type:</label>
+        <select class="win2k-select" id="ex-filetype"><option>Text Documents (*.txt)</option><option>All Files (*.*)</option></select>
+        <button type="button" class="win2k-button">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

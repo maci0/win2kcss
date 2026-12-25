@@ -1,0 +1,259 @@
+/*
+ * win2kcss shell: the desktop, its icons, the taskbar and the Start menu.
+ * Needs core.css.
+ */
+
+/* ===== Desktop ===== */
+
+/* Give it a height, or `height: 100dvh` for a whole page. */
+.win2k-desktop {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--sys-desktop);
+  isolation: isolate;
+}
+
+.win2k-desktop > .win2k-window {
+  position: absolute;
+}
+
+/* Icons fill columns from the top left, 75px apart. */
+.win2k-icons {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(auto-fill, 75px);
+  grid-auto-columns: 75px;
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ===== Icon with a label ===== */
+
+.win2k-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 75px;
+  min-height: 75px;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--sys-window-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  text-align: center;
+  text-decoration: none;
+  cursor: var(--win2k-cursor-arrow, default);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.win2k-icon > img,
+.win2k-icon > svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+/* Two lines, then an ellipsis; a selected icon shows its whole name. */
+.win2k-icon-label {
+  display: -webkit-box;
+  max-width: 100%;
+  padding: 0 2px 1px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.win2k-desktop .win2k-icon {
+  color: var(--win2k-desktop-text, #fff);
+}
+
+.win2k-icon:is(:focus, [aria-selected="true"], [aria-pressed="true"]) {
+  outline: 0;
+}
+
+.win2k-icon:is(:focus, [aria-selected="true"], [aria-pressed="true"]) > .win2k-icon-label {
+  background-color: var(--sys-sel);
+  color: var(--sys-sel-text);
+  forced-color-adjust: none;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+.win2k-icon:focus > .win2k-icon-label {
+  outline: 1px dotted var(--sys-sel-text);
+  outline-offset: -1px;
+}
+
+/* ===== Taskbar ===== */
+
+.win2k-taskbar {
+  position: relative;
+  z-index: 900;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 4px 2px 2px;
+  background:
+    linear-gradient(var(--sys-hilight) 0 0) 0 1px / 100% 1px no-repeat,
+    var(--sys-face);
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  user-select: none;
+}
+
+.win2k-start,
+.win2k-task {
+  gap: 3px;
+  min-width: 0;
+  min-height: max(22px, var(--win2k-target));
+  padding: 0 4px;
+}
+
+.win2k-start {
+  font-weight: 700;
+}
+
+.win2k-start > img,
+.win2k-start > svg,
+.win2k-task > img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Taskbar buttons press flat and never take the default ring. */
+:is(.win2k-start, .win2k-task):is(:focus, :active) {
+  border: var(--win2k-edge) solid transparent;
+  padding: 0 4px;
+  background: var(--win2k-raised), var(--sys-face);
+}
+
+:is(.win2k-start, .win2k-task):is([aria-expanded="true"], [aria-pressed="true"], :active) {
+  padding: 1px 3px 0 5px;
+  background: var(--win2k-pressed), var(--sys-face);
+}
+
+/* Windows fill the middle, 160px each, and shrink together. */
+.win2k-tasks {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.win2k-task {
+  flex: 0 1 160px;
+  justify-content: flex-start;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.win2k-task > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win2k-task[aria-pressed="true"] {
+  background: var(--win2k-pressed), var(--win2k-dither);
+  font-weight: 700;
+}
+
+.win2k-tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: max(22px, var(--win2k-target));
+  margin-left: auto;
+  padding: 0 6px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin);
+}
+
+/* A 16px tray icon with a 24px hit area. */
+.win2k-tray-icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.win2k-tray-icon::before {
+  position: absolute;
+  inset: -4px;
+  content: "";
+}
+
+.win2k-tray-icon:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 1px;
+}
+
+.win2k-clock {
+  min-width: 48px;
+  text-align: right;
+}
+
+/* ===== Start menu ===== */
+
+/* Goes right after the Start button and stands on the taskbar. */
+.win2k-start + .win2k-start-menu {
+  inset: auto auto calc(100% - 2px) 2px;
+  min-width: 160px;
+  padding-left: 23px;
+}
+
+.win2k-start-banner {
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  width: 21px;
+  padding: 0 0 6px;
+  overflow: hidden;
+  background: linear-gradient(0deg, var(--sys-title), var(--sys-title-grad));
+  color: var(--sys-title-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 21px;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+/* Rows for 32px icons; later levels keep the small ones. */
+.win2k-start-menu > * > .win2k-menu-item,
+.win2k-start-menu > .win2k-menu-item {
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 24px 0 6px;
+}
+
+.win2k-start-menu > * > .win2k-menu-item > img,
+.win2k-start-menu > .win2k-menu-item > img {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+
+/* ===== Popup from the tray ===== */
+
+/* A small window over the clock, such as the volume control. */
+.win2k-flyout {
+  position: absolute;
+  right: 2px;
+  bottom: 100%;
+  margin: 0;
+  padding: 7px;
+}
