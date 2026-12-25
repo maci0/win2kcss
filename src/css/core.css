@@ -865,46 +865,36 @@ textarea.win2k-edit {
   }
 
   /* Chromium and WebKit draw the real parts. */
-  :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"])::-webkit-scrollbar {
-    width: 16px;
-    height: 16px;
-  }
-  :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"])::-webkit-scrollbar-track {
-    background: var(--win2k-dither);
-  }
-  :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"])::-webkit-scrollbar-corner {
-    background: var(--sys-face);
-  }
-  :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"])::-webkit-scrollbar-thumb {
-    background: var(--win2k-frame), var(--sys-face);
-  }
-  :is(
-    .win2k,
-    .win2k *,
-    [data-theme="win2k"],
-    [data-theme="win2k"] *,
-    [class*="win2k-"]
-  )::-webkit-scrollbar-button:single-button {
-    display: block;
-    width: 16px;
-    height: 16px;
-    background:
-      var(--_a) no-repeat,
-      var(--win2k-frame),
-      var(--sys-face);
-    color: var(--sys-text);
-  }
-  :is(
-    .win2k,
-    .win2k *,
-    [data-theme="win2k"],
-    [data-theme="win2k"] *,
-    [class*="win2k-"]
-  )::-webkit-scrollbar-button:active {
-    background:
-      var(--_a) no-repeat,
-      linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
-      var(--sys-shadow);
+  :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"]) {
+    &::-webkit-scrollbar {
+      width: 16px;
+      height: 16px;
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--win2k-dither);
+    }
+    &::-webkit-scrollbar-corner {
+      background: var(--sys-face);
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--win2k-frame), var(--sys-face);
+    }
+    &::-webkit-scrollbar-button:single-button {
+      display: block;
+      width: 16px;
+      height: 16px;
+      background:
+        var(--_a) no-repeat,
+        var(--win2k-frame),
+        var(--sys-face);
+      color: var(--sys-text);
+    }
+    &::-webkit-scrollbar-button:active {
+      background:
+        var(--_a) no-repeat,
+        linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
+        var(--sys-shadow);
+    }
   }
   ::-webkit-scrollbar-button:vertical:decrement {
     --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px;

@@ -20,9 +20,6 @@ body {
 .win2k-desktop > .win2k-window {
   max-height: 100%;
 }
-.win2k-desktop > .win2k-window[hidden] {
-  display: none;
-}
 #welcome {
   top: max(12px, 50% - 240px);
   left: max(90px, 50% - 252px);
@@ -319,17 +316,15 @@ body {
   .win2k-desktop > .win2k-window {
     max-width: calc(100% - 8px);
   }
-  #welcome {
+  #welcome,
+  #display {
     inset: 4px auto auto 4px;
-  }
-  #welcome .win2k-wizard-banner {
-    display: none;
   }
   #welcome {
     font-size: 13px;
   }
-  #display {
-    inset: 4px auto auto 4px;
+  #welcome .win2k-wizard-banner {
+    display: none;
   }
   .mines {
     --cell: 32px;
