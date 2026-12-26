@@ -253,6 +253,53 @@ test("taskbar buttons of Windows 2000 and Windows XP", async ({ page }) => {
   await expect(page.locator(".win2k-separator")).toBeHidden();
 });
 
+test("tool buttons of Windows 2000 and Windows XP", async ({ page }) => {
+  const icon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+  const bar = `<div class="win2k-toolbar"><button class="win2k-tool"><img src="${icon}" alt="Up"></button><button class="win2k-tool"><img src="${icon}" alt=""><span>Back</span></button></div>`;
+  const spaces = () =>
+    page.locator(".win2k-tool").evaluateAll((tools) =>
+      tools.map((tool) => {
+        const box = tool.getBoundingClientRect();
+        const parts = [...tool.children].map((child) => child.getBoundingClientRect());
+        return [...parts, { left: box.right }].map(
+          (part, i) => Math.round((part.left - (parts[i - 1]?.right ?? box.left)) * 10) / 10,
+        );
+      }),
+    );
+  await show(page, bar, accurate);
+  expect(await spaces()).toEqual([
+    [3, 4],
+    [3, 2, 9],
+  ]);
+  await show(page, bar, xp);
+  expect(await spaces()).toEqual([
+    [3, 4],
+    [3, 4, 9],
+  ]);
+});
+
+test("icons of disabled buttons and menu items are embossed, and faded in Windows XP", async ({ page }) => {
+  const icon = `<img alt="" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path fill='%23800000' d='M0 0h8v16H0z'/><path fill='%23ffffc0' d='M8 0h8v16H8z'/></svg>">`;
+  const buttons = ["win2k-tool", "win2k-button", "win2k-menu-item"].map(
+    (name, i) => `<button disabled class="${name}" style="${at(10, 10 + 40 * i, "width:80px")}">${icon}</button>`,
+  );
+  /* The red of the dark and the light half, in steps of 8. */
+  const halves = async (i: number) => {
+    const box = await page.locator("img").nth(i).boundingBox();
+    const [row] = await colors(page, {
+      x: Math.round(box?.x ?? 0),
+      y: Math.round(box?.y ?? 0) + 8,
+      width: 16,
+      height: 1,
+    });
+    return [row?.[3], row?.[12]].map((color) => Math.round(Number(color?.split(",")[0]) / 8));
+  };
+  await show(page, buttons.join(""), accurate);
+  for (const i of buttons.keys()) expect(await halves(i)).toEqual([16, 32]);
+  await show(page, buttons.join(""), xp);
+  for (const i of buttons.keys()) expect((await halves(i))[1]).toBeLessThan(31);
+});
+
 test("trackbar thumb points at the ticks", async ({ page }) => {
   await show(
     page,

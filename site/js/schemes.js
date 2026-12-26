@@ -134,6 +134,7 @@ export function derive(seeds) {
       "--sys-frame": text,
       "--sys-error": readable("#c01010", text, face, window),
     });
+    if (text === "#ffffff") colors["--win2k-disabled"] = "grayscale(1) contrast(0.5) opacity(0.7)";
   }
   if (title !== standard.title || titleGrad !== standard.titleGrad) {
     const text = ink(title);

@@ -180,7 +180,8 @@ let seeds = { ...standard, ...settings.seeds };
 /** Shows the chosen colors everywhere. */
 function paint() {
   const colors = derive(seeds);
-  for (const name of [...root.style]) if (/^--sys-|^color-scheme$/.test(name)) root.style.removeProperty(name);
+  for (const name of [...root.style])
+    if (/^--sys-|^--win2k-disabled$|^color-scheme$/.test(name)) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
   root.classList.toggle("win2k-accessible", contrast.checked);
   root.classList.toggle("win2k-xp", look.value === "xp");

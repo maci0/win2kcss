@@ -10,10 +10,11 @@ Notable changes to this project.
 - 124 icons (169 total): file types, folders, drives, network, printing, devices, settings, actions, and four overlays (`overlay-shortcut`, `overlay-shared`, `overlay-offline`, `overlay-locked`).
 - `--win2k-title-fade`: controls title-bar fade from `--sys-title` to `--sys-title-grad` (like Windows "Fade title bars"; `100%` default, `0%` flat); exposed in demo Display Properties alongside inactive title-bar colors.
 - `xp.css`: optional Windows XP Classic sheet (load after `win2k.css`, add `win2k-xp` next to `win2k`). Updates taskbar, toolbar text, sort arrows, sorted columns, and file-dialog places; adds menu shadows and headed list-view groups. Switchable in demo Display Properties; all differences documented.
+- `--win2k-disabled`: filter for icons of disabled buttons and menu items.
 
 ### Changed
 
-- Snapped edges, ticks, dither patterns, and tree lines to whole device pixels across 50%–400% zoom and display scales.
+- Snapped edges, ticks, dither patterns, and tree lines to whole device pixels across 50%-400% zoom and display scales.
 - Eliminated subpixel text and small-icon offsets in buttons, fields, menus, toolbars, tables, trees, and the taskbar for consistent rows across browsers and scroll containers.
 - Hatched held and disabled trackbar thumbs.
 - Switched tree lines, toggle boxes, and sort arrows from `--sys-shadow` to `--sys-gray-text` for dark-scheme visibility (standard colors unchanged).
@@ -25,8 +26,10 @@ Notable changes to this project.
   - `win2k-volume-scale` draws a left wedge instead of ticks on both sides.
   - Matched original spacing for taskbar separators, grippers, clock, status-pane text, and color swatches.
   - English Start button is 55px wide (was 58px); tighter icon-to-text gap in toolbar/taskbar buttons; active window button has a white line above its dither; Start menu overlaps 4px of the taskbar (was 2px).
+  - Icon-only tool buttons are 23px wide (was 24px); tool buttons with text have 5px more right padding.
+  - Disabled tool-button icons are embossed instead of faded; dark schemes should set `--win2k-disabled` to fade them.
   - Widened icon labels by 4px so "My Documents" fits on one line.
-- Updated README, demo, and docs to name `win2k.min.css` and clarify that 12.0 KB is minified and gzipped.
+- Updated README, demo, and docs to name `win2k.min.css` and clarify that 12.1 KB is minified and gzipped.
 - `sortable()` keeps `<th scope="rowgroup">` rows at the top of their `<tbody>`.
 - `round()` in progress bars and trackbars requires Chrome 125, Firefox 118, or Safari 15.4.
 
@@ -40,6 +43,7 @@ Notable changes to this project.
 - Added dotted focus rings to menu titles, spinner buttons, and links.
 - Dark forced colors: fixed black-on-black submenu arrows and missing list-header filler edges.
 - Fixed disabled menu items turning black on hover and low contrast when highlighted under `win2k-accessible` or `prefers-contrast: more`.
+- Fixed icons in disabled push buttons, taskbar buttons, and menu items keeping their colors.
 - Added disabled styling to combo fields, color fields, and places; preserved latched disabled tool-button frames on hover.
 - Switched indeterminate check-box marks to `--sys-gray-text` for dark-scheme visibility.
 - Eliminated the seam between title text and title bar under pinch zoom or CSS transforms.

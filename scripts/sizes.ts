@@ -8,9 +8,9 @@ const root = new URL("..", import.meta.url).pathname;
  * first paint <8 KB, controls <2.3 KB, dialogs <3 KB.
  */
 const limits: Record<string, number> = {
-  "css/tokens+css/core+css/shell+css/cursors": 7744,
-  "css/tokens": 1728,
-  "css/core": 4864,
+  "css/tokens+css/core+css/shell+css/cursors": 7872,
+  "css/tokens": 1792,
+  "css/core": 4928,
   "css/shell": 1664,
   "css/controls": 2240,
   "css/explorer": 2048,
@@ -18,8 +18,8 @@ const limits: Record<string, number> = {
   "css/listview": 800,
   "css/extras": 1088,
   "css/cursors": 1024,
-  "css/native": 3776,
-  "css/win2k": 12352,
+  "css/native": 3840,
+  "css/win2k": 12480,
   "css/xp": 704,
   "js/index": 14336,
   "js/global": 14848,

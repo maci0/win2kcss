@@ -607,21 +607,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  --_pl: 3px;
+  --_pr: 3px;
   gap: 2px;
   min-width: max(23px, var(--win2k-target));
   min-height: max(22px, var(--win2k-target));
   margin: 0;
-  padding: 1px 3px 0; /* odd, like the line of text; the icon is even and moves up */
+  padding: 1px var(--_pr) 0 var(--_pl); /* odd, like the line of text; the icon is even and moves up */
   border: var(--win2k-px) solid transparent;
   background: none;
   text-decoration: none;
   white-space: nowrap;
 }
 
+/* The icon takes back 5px, so only text after it gets more room on the right. */
+.win2k-tool:has(> img) {
+  --_pl: 2px;
+  --_pr: 8px;
+  gap: 7px;
+}
 .win2k-tool > img {
   width: 16px;
   height: 16px;
-  margin-top: -1px;
+  margin: -1px -5px 0 0;
 }
 
 .win2k-tool:is(:hover, :focus-visible) {
@@ -630,7 +638,7 @@
 }
 
 .win2k-tool:is(:active, [aria-pressed="true"], [aria-expanded="true"]) {
-  padding: 3px 2px 0 4px;
+  padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
   background: var(--win2k-sunken-thin);
 }
 
@@ -649,9 +657,8 @@
   text-shadow: 1px 1px var(--sys-hilight);
 }
 
-.win2k-tool:is(:disabled, [aria-disabled="true"]) > img {
-  filter: grayscale(1);
-  opacity: 0.5;
+:is(.win2k-tool, .win2k-button, .win2k-menu-item):is(:disabled, [aria-disabled="true"]) > img {
+  filter: var(--win2k-disabled);
 }
 
 /* ===== Fields ===== */
@@ -1091,6 +1098,7 @@ textarea.win2k-edit {
   ) {
     background: Highlight;
     color: HighlightText;
+    text-shadow: none;
     forced-color-adjust: none;
   }
   [class*="win2k-"]:focus-visible {

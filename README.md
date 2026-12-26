@@ -24,7 +24,7 @@ Windows 2000 UI for the web: CSS components, optional small modules, and origina
 
 ## Contents
 
-- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css`. `xp.css` adds the Windows XP Classic look on top. Each has a minified `.min.css`; `win2k.min.css` is 64 KB, 12.0 KB gzipped.
+- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css`. `xp.css` adds the Windows XP Classic look on top. Each has a minified `.min.css`; `win2k.min.css` is 64 KB, 12.1 KB gzipped.
 - **Optional modules**: zero-dependency ES modules (with `.d.ts`) for windows, desktop, menus, dialogs, tabs, trees, list boxes, virtualized list views, icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher, and volume control. Classic scripts share `window.win2k`: `global.min.js`, or `global-shell.min.js` + `global-controls.min.js` (<8 KB gzip each).
 - **Icons**: 169 original 32x32 SVG icons: desktop, files, folders, drives, network, printing, settings, actions and overlays.
 - **Modes**: period colors/heights by default; `.win2k-accessible` (4.5:1 contrast, 24/44 px targets); `.win2k-accurate` (1999 values); `.win2k-xp` ([Windows XP with the Windows Classic theme](https://maci0.github.io/win2kcss/docs/xp/), needs `xp.css`; the page lists every difference from Windows 2000). Honors `prefers-contrast`, `forced-colors`, `prefers-reduced-motion`, coarse pointers, and CSP `default-src 'self'; img-src 'self' data:` (no `unsafe-inline`).
