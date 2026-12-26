@@ -4,6 +4,13 @@ Notable changes to this project.
 
 ## Unreleased
 
+## 0.10.1 - 2026-12-26
+
+### Fixed
+
+- Since 0.8.0, Start and taskbar buttons took the padding and border of push buttons while focused or held: the Start button grew by 13px and icons moved by 8px.
+- Demo: long names in the Components window end in an ellipsis, and its last row is no longer cut off.
+
 ## 0.10.0 - 2026-12-26
 
 ### Changed

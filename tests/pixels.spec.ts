@@ -254,6 +254,28 @@ test("taskbar buttons of Windows 2000 and Windows XP", async ({ page }) => {
   await expect(page.locator(".win2k-separator")).toBeHidden();
 });
 
+test("focus and pressing keep the size of taskbar buttons", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-taskbar" style="${at(0, 0, "width:300px")}"><button class="win2k-button win2k-start"><b>Start</b></button><button class="win2k-button win2k-task"><span>Files</span></button></div>`,
+    accurate,
+  );
+  for (const button of [page.locator(".win2k-start"), page.locator(".win2k-task")]) {
+    const state = () =>
+      button.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [box.width, (el.firstElementChild?.getBoundingClientRect().left ?? 0) - box.left];
+      });
+    const [width = 0, left = 0] = await state();
+    await button.focus();
+    expect(await state()).toEqual([width, left]);
+    await button.hover();
+    await page.mouse.down();
+    expect(await state()).toEqual([width, left + 1]);
+    await page.mouse.up();
+  }
+});
+
 test("tool buttons of Windows 2000 and Windows XP", async ({ page }) => {
   const icon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
   const bar = `<div class="win2k-toolbar"><button class="win2k-tool"><img src="${icon}" alt="Up"></button><button class="win2k-tool"><img src="${icon}" alt=""><span>Back</span></button></div>`;

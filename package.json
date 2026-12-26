@@ -1,6 +1,6 @@
 {
   "name": "win2kcss",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Windows 2000 user interface for the web: CSS components, optional small modules, no dependencies",
   "keywords": [
     "css",
