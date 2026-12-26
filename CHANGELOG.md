@@ -4,6 +4,12 @@ Notable changes to this project.
 
 ## Unreleased
 
+## 0.10.0 - 2026-12-26
+
+### Changed
+
+- Demo and docs site performance: disabled 200ms window zoom animation and 300ms mobile tap delay, added CSS containment, bundled and minified site JS/CSS assets, cached DOM/settings/scheme lookups with diffed CSS variable writes, moved Mines to O(1) precomputed neighbors and counters, and added hover prefetching with instant client-side topic swaps in docs.
+
 ## 0.9.0 - 2026-12-26
 
 ### Added
