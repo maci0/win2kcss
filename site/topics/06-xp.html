@@ -18,18 +18,22 @@
 <tr><td>Clock</td><td>in a wide field</td><td>1px higher, 9px of space on both sides</td></tr>
 <tr><td>Menus</td><td>no shadow</td><td>soft shadow, 4px wide</td></tr>
 <tr><td>Toolbar buttons</td><td>text 2px after the icon</td><td>text 4px after the icon</td></tr>
-<tr><td>Sort arrow</td><td>etched outline, 8 by 7px</td><td>solid gray triangle, 7 by 4px</td></tr>
+<tr><td>Sort arrow</td><td>etched outline, 8 by 7px</td><td>solid gray triangle, 7 by 4px, 10px after the text</td></tr>
 <tr><td>Sorted column</td><td>white</td><td>#f7f7f7, to the end of the list</td></tr>
 <tr><td>Groups in a list</td><td>none</td><td>bold heading over a 300px line that fades out</td></tr>
 <tr><td>Places in a file dialog</td><td>52px high</td><td>65px high, room for two lines</td></tr>
 </tbody></table></div>
 <div class="win2k win2k-xp"><x-example name="taskbar"></x-example></div>
 <h2>Groups</h2>
-<p>A <code>&lt;tbody&gt;</code> is a group when its first row holds one <code>&lt;th scope="rowgroup"&gt;</code>. <a href="../list-views/"><code>sortable()</code></a> sorts each group on its own:</p>
+<p>A <code>&lt;tbody&gt;</code> is a group when its first row holds one <code>&lt;th scope="rowgroup"&gt;</code>. <a href="../list-views/"><code>sortable()</code></a> sorts each group on its own. The line lies 18px below the header of the list, the rows start 12px below the line, and later groups have 12px more above them.</p>
 <div class="win2k win2k-xp"><x-example name="xp-groups"></x-example></div>
 <h2>What is the same</h2>
-<p>Window frames, title bars and their buttons, push buttons, fields, check boxes, scroll bars, tabs, combo boxes, group boxes, spinners, status bars and the standard colors have the same pixels in both.</p>
+<p>Window frames, title bars and their buttons, push buttons, fields, check boxes, scroll bars, tabs, combo boxes, group boxes, spinners, status bars and the standard colors have the same pixels in both. The Start menu covers the top 4px of the taskbar in both.</p>
 <h2>What is left out</h2>
-<p>The Start menu with two columns, the task pane of Explorer and the grouped window buttons are new parts, not another look of the old ones. Windows XP also put shadows under desktop labels and drew a translucent selection frame. No picture showed these exactly enough to measure, so they stay as in Windows 2000.</p>
+<ul>
+  <li>New parts, not another look of the old ones: the Start menu with two columns, the task pane of Explorer, and window buttons grouped by program, which show a count and a small arrow.</li>
+  <li>Not measured, because no picture was exact enough: the shadows of desktop labels, the translucent selection frame and the tint of selected icons. They stay as in Windows 2000.</li>
+  <li>Disabled toolbar icons are faded gray in both looks, as in Windows XP. Windows 2000 embossed them.</li>
+</ul>
 <h2>Where the pixels come from</h2>
-<p>From screenshots of <a href="https://guidebookgallery.org/screenshots/win2000pro">Windows 2000</a> and <a href="https://guidebookgallery.org/screenshots/winserv2003web">Windows Server 2003</a>, which has the controls and the taskbar of Windows XP and uses the classic theme by default. The shadow is fitted to a half-size <a href="https://en.wikipedia.org/wiki/Windows_XP_visual_styles">picture of Windows XP</a>, so it can be off by a fraction of a pixel.</p>
+<p>From screenshots of <a href="https://guidebookgallery.org/screenshots/win2000pro">Windows 2000</a> and <a href="https://guidebookgallery.org/screenshots/winserv2003web">Windows Server 2003</a>. No full-size screenshots of Windows XP with the classic theme turned up. Server 2003 has the same controls and taskbar and uses that theme by default, but leaves menu shadows off. The shadow is fitted to a half-size <a href="https://en.wikipedia.org/wiki/Windows_XP_visual_styles">picture of Windows XP</a>, so it can be off by a fraction of a pixel.</p>
