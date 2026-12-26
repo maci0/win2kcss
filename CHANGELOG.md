@@ -4,6 +4,10 @@ Notable changes to this project.
 
 ## Unreleased
 
+### Added
+
+- Public `--win2k-ititlebar` (in `tokens.css`), `--win2k-tab`, and `--win2k-progress` (in `controls.css`) custom properties so theme bridges and custom markup can draw inactive title bars, chamfered tabs, and whole-block progress fills without reading private `--_*` variables.
+
 ### Fixed
 
 - Styled `<a>` and `<button>` elements carrying `.win2k-listbox-item` (resetting link/button defaults and highlighting `[aria-current]` beside `[aria-selected="true"]`).

@@ -744,7 +744,7 @@ test("radio-backed segments latch, show focus, respect disabled, and stay highli
   expect(await page.locator("#b").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");
 });
 
-test("disabled default button drops its ring, current tools highlight in forced colors, and public titlebar/etched tokens resolve", async ({
+test("disabled default button drops its ring, current tools highlight in forced colors, and public titlebar/etched/tab/progress tokens resolve", async ({
   page,
   browserName,
 }) => {
@@ -753,17 +753,21 @@ test("disabled default button drops its ring, current tools highlight in forced 
     `<button id="d" class="win2k-button win2k-default" disabled>OK</button>
 <a id="t" class="win2k-tool" href="#" aria-current="page">Now</a>
 <div id="bar" style="background:var(--win2k-titlebar)"></div>
+<div id="ibar" style="background:var(--win2k-ititlebar)"></div>
 <div id="flat" style="--win2k-title-fade:0%;background:var(--win2k-titlebar)"></div>
-<div id="eh" style="background:var(--win2k-etched-h)"></div>`,
+<div id="eh" style="background:var(--win2k-etched-h)"></div>
+<div id="tab" style="background:var(--win2k-tab)"></div>
+<div id="prog" style="background:var(--win2k-progress)"></div>`,
   );
   expect(await page.locator("#d").evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgba(0, 0, 0, 0)");
-  expect(await page.locator("#bar").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
-    "linear-gradient",
+  for (const id of ["#bar", "#ibar", "#flat", "#eh", "#tab"]) {
+    expect(await page.locator(id).evaluate((el) => getComputedStyle(el).backgroundImage), id).toContain(
+      "linear-gradient",
+    );
+  }
+  expect(await page.locator("#prog").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
+    "repeating-linear-gradient",
   );
-  expect(await page.locator("#flat").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
-    "linear-gradient",
-  );
-  expect(await page.locator("#eh").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("linear-gradient");
   if (browserName !== "chromium") return;
   await page.emulateMedia({ forcedColors: "active" });
   expect(await page.locator("#t").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");

@@ -356,7 +356,7 @@
   --win2k-etched-h: var(--_s) var(--_t), var(--_w) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat border-box;
   --win2k-etched-v: var(--_s) var(--_l), var(--_w) var(--win2k-px) 0 / var(--win2k-px) 100% no-repeat border-box;
 
-  /* Single-element active title-bar gradient, honoring --win2k-title-fade and optional --sys-title-mid. */
+  /* Single-element active and inactive title-bar gradients, honoring --win2k-title-fade and -mid. */
   --win2k-titlebar: linear-gradient(
     90deg,
     var(--sys-title),
@@ -367,6 +367,17 @@
       )
       65%,
     color-mix(in srgb, var(--sys-title-grad) var(--win2k-title-fade), var(--sys-title))
+  );
+  --win2k-ititlebar: linear-gradient(
+    90deg,
+    var(--sys-ititle),
+    color-mix(
+        in srgb,
+        var(--sys-ititle-mid, color-mix(in srgb, var(--sys-ititle) 94%, var(--sys-ititle-grad))) var(--win2k-title-fade),
+        var(--sys-ititle)
+      )
+      65%,
+    color-mix(in srgb, var(--sys-ititle-grad) var(--win2k-title-fade), var(--sys-ititle))
   );
 
   /* The lit edge of disabled arrows. */
