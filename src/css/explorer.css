@@ -94,7 +94,7 @@
 .win2k-header-item,
 .win2k-table th {
   box-sizing: border-box;
-  height: 17px;
+  min-height: 17px;
   padding: 0 4px;
   overflow: hidden;
   border: var(--win2k-edge) solid transparent;
@@ -104,6 +104,7 @@
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+  align-content: center;
 }
 
 .win2k-table {
@@ -176,9 +177,6 @@
   height: max(14px, var(--win2k-target));
   padding: 0 6px;
 }
-.win2k-table td:first-child {
-  padding-left: 4px;
-}
 
 /* ===== Tree ===== */
 
@@ -208,7 +206,7 @@
   align-items: center;
   gap: 3px;
   min-height: max(16px, var(--win2k-target));
-  padding: 0 2px 1px 1px;
+  padding: 0 3px 1px 2px;
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
@@ -365,7 +363,7 @@
 
 .win2k-statusbar-pane {
   min-height: 18px;
-  padding: 1px 2px;
+  padding: 2px 4px 1px;
   overflow: hidden;
   border: var(--win2k-px) solid transparent;
   background: var(--win2k-sunken-thin);

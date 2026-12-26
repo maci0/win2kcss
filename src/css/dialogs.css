@@ -203,6 +203,9 @@
   display: flex;
   flex-direction: column;
 }
+.win2k-simple-combo > label {
+  margin-bottom: 2px;
+}
 .win2k-simple-combo > .win2k-listbox {
   height: 98px;
 }

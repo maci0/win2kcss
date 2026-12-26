@@ -50,7 +50,7 @@
 }
 .win2k-balloon-over::after {
   top: calc(100% - 1px);
-  clip-path: polygon(2px 0, 14px 0, 24px 13.3px);
+  clip-path: polygon(0.3px 0, 12.9px 0, 22.3px 11.8px);
 }
 
 .win2k-balloon-close {

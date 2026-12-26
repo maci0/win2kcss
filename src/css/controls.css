@@ -80,8 +80,8 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: max(13px, var(--win2k-target));
-  padding: 0 1px;
+  min-height: max(15px, var(--win2k-target));
+  padding: 1px 3px;
   white-space: nowrap;
 }
 
@@ -349,7 +349,7 @@
 .win2k-balloon::after {
   height: 15px;
   background: var(--sys-info);
-  clip-path: polygon(2px 1.7px, 24px 100%, 12px 100%);
+  clip-path: polygon(3.7px 3.1px, 25.7px 100%, 13px 100%);
 }
 
 /* A note in running text. */
@@ -365,7 +365,7 @@
 
 .win2k-console {
   margin: 0;
-  padding: 2px 4px;
+  padding: 3px 4px;
   overflow: auto;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), #000;
