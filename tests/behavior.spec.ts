@@ -744,7 +744,7 @@ test("radio-backed segments latch, show focus, respect disabled, and stay highli
   expect(await page.locator("#b").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");
 });
 
-test("disabled default button drops its ring, current tools highlight in forced colors, and public titlebar/etched/tab/progress tokens resolve", async ({
+test("disabled default button drops its ring, current tools highlight in forced colors, and public layer tokens resolve", async ({
   page,
   browserName,
 }) => {
@@ -756,6 +756,9 @@ test("disabled default button drops its ring, current tools highlight in forced 
 <div id="ibar" style="background:var(--win2k-ititlebar)"></div>
 <div id="flat" style="--win2k-title-fade:0%;background:var(--win2k-titlebar)"></div>
 <div id="eh" style="background:var(--win2k-etched-h)"></div>
+<div id="sel" style="background:var(--win2k-select)"></div>
+<div id="self" style="background:var(--win2k-select-focus)"></div>
+<div id="seld" style="background:var(--win2k-select-disabled)"></div>
 <div id="tab" style="background:var(--win2k-tab)"></div>
 <div id="prog" style="background:var(--win2k-progress)"></div>`,
   );
@@ -763,6 +766,11 @@ test("disabled default button drops its ring, current tools highlight in forced 
   for (const id of ["#bar", "#ibar", "#flat", "#eh", "#tab"]) {
     expect(await page.locator(id).evaluate((el) => getComputedStyle(el).backgroundImage), id).toContain(
       "linear-gradient",
+    );
+  }
+  for (const id of ["#sel", "#self", "#seld"]) {
+    expect(await page.locator(id).evaluate((el) => getComputedStyle(el).backgroundImage), id).toContain(
+      "conic-gradient",
     );
   }
   expect(await page.locator("#prog").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
