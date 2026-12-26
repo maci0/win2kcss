@@ -1,8 +1,8 @@
 <!-- title: Accurate or accessible | section: Getting started | description: The real 1999 values, and one class for higher contrast and larger targets. -->
-<p>By default the colors and heights are those of Windows 2000, except where they made ordinary text hard to read. Two classes next to <code>win2k</code> go further in either direction:</p>
+<p>Defaults match Windows 2000 colors and heights except where ordinary text becomes hard to read. Two classes beside <code>win2k</code> shift either way:</p>
 <x-code lang="html"><html lang="en" class="win2k win2k-accessible"></x-code>
 <dl class="reference">
-<dt><code>win2k-accessible</code></dt><dd>4.5:1 for disabled text and the whole title bar, and targets of 24 pixels, 44 for a finger. The colors also apply by themselves when the reader asks the system for more contrast.</dd>
+<dt><code>win2k-accessible</code></dt><dd>4.5:1 contrast for disabled text and the full title bar, plus 24px mouse / 44px touch targets. Colors also apply under <code>prefers-contrast: more</code>.</dd>
 <dt><code>win2k-accurate</code></dt><dd>The unchanged values of the Windows Standard scheme.</dd>
 </dl>
 <div class="win2k-listview" tabindex="0" role="region" aria-label="Values that differ"><table class="win2k-table">
@@ -20,13 +20,13 @@
 <p>The High contrast button in the toolbar above switches this page to <code>win2k-accessible</code>, so you can compare.</p>
 <x-example name="fields"></x-example>
 <h2>The title bar</h2>
-<p>White on the light end of the real gradient has a contrast of 1.7:1. So the gradient has a middle color where the text ends, at 9:1. The rest of the way to the light end lies behind the text's end, however long the title is. <code>win2k-accurate</code> draws one straight gradient instead.</p>
+<p>White on the light end of the real gradient is 1.7:1, so the gradient passes through a 9:1 middle color where the text ends, whatever the title length. <code>win2k-accurate</code> draws one straight gradient instead.</p>
 <h2>In every mode</h2>
 <ul>
-  <li>Focus shows on every control. Fields have the caret, everything else a dotted line.</li>
-  <li>State is read from ARIA and native attributes, so markup that looks right also reads right to a screen reader.</li>
-  <li>In forced colors mode the parts use the reader's own palette.</li>
-  <li>Two things animate: a progress bar without a value, and the title bar of a window that is minimized, restored or maximized. Both stop under <code>prefers-reduced-motion</code>.</li>
+  <li>Focus shows on every control: caret in fields, dotted outline elsewhere.</li>
+  <li>State comes from ARIA and native attributes, so visual state matches screen readers.</li>
+  <li>Forced colors mode uses the reader's palette.</li>
+  <li>Only indeterminate progress bars and minimize/restore/maximize title-bar zooms animate; both stop under <code>prefers-reduced-motion</code>.</li>
 </ul>
 <h2>Where the pixels come from</h2>
-<p>Tabs, trees, list views, status bars, trackbars and the rest of the common controls were measured from <code>comctl32.dll</code> 5.81, colors from the setup files of Windows 2000. Frames, push buttons, menus and scroll bars were measured from Wine, which draws them after the documented behavior of <code>DrawEdge</code> and <code>DrawFrameControl</code>. The taskbar, the Start menu, file dialogs and the space between icons and text were compared with <a href="https://guidebookgallery.org/screenshots/win2000pro">screenshots</a>. <a href="../xp/">Windows XP Classic</a> has its own sources. If you see a pixel that Windows 2000 painted differently, please <a href="https://github.com/maci0/win2kcss/issues">open an issue</a>.</p>
+<p>Common controls (tabs, trees, list views, status bars, trackbars) were measured from <code>comctl32.dll</code> 5.81 and colors from Windows 2000 setup files. Frames, push buttons, menus, and scroll bars were measured from Wine's documented <code>DrawEdge</code> and <code>DrawFrameControl</code> behavior. The taskbar, Start menu, file dialogs, and icon-to-text spacing were matched against <a href="https://guidebookgallery.org/screenshots/win2000pro">screenshots</a>. <a href="../xp/">Windows XP Classic</a> lists its own sources. If a pixel differs from Windows 2000, <a href="https://github.com/maci0/win2kcss/issues">open an issue</a>.</p>

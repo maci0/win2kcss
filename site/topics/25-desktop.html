@@ -34,9 +34,9 @@ const shell = desktop(document.querySelector(".win2k-desktop"), {
 shell.open(notepad); // shows a window, raises it and gives it focus
 clock(document.querySelector(".win2k-clock"));
 icons(document.querySelector(".win2k-icons"));</x-code>
-<p>Windows drag, stack, minimize to the taskbar, maximize and close. A right click on a title bar or a taskbar button opens the system menu, where Move and Size work with the arrow keys. <code>shell</code> has <code>open</code>, <code>close</code>, <code>minimize</code>, <code>raise</code>, <code>adopt</code> for a window you add later, and <code>windows()</code>, the open ones from bottom to top. <code>{ outline: true }</code>, or a function that returns it, drags dotted frames instead of windows.</p>
+<p>Windows drag, stack, minimize to the taskbar, maximize, and close. Right-clicking a title bar or taskbar button opens the system menu (Move and Size work with arrow keys). <code>shell</code> exposes <code>open</code>, <code>close</code>, <code>minimize</code>, <code>raise</code>, <code>adopt</code> (for later windows), and <code>windows()</code> (open windows, bottom to top). <code>{ outline: true }</code> (or a callback) drags dotted frames instead of windows.</p>
 <h2>Icons</h2>
-<p><code>icons()</code> opens them, <code>arrange()</code> moves and selects them: with a frame, Ctrl and a click, Ctrl+A or by dragging. What it returns has <code>arrange(compare)</code>, which fills the columns again, in a new order if you give one.</p>
+<p><code>icons()</code> opens icons; <code>arrange()</code> adds rubber-band, Ctrl+click, Ctrl+A, and drag placement, returning <code>arrange(compare)</code> to reflow columns (optionally sorted).</p>
 <x-code lang="js">import { arrange } from "win2kcss/js/arrange.js";
 
 const layout = arrange(document.querySelector(".win2k-icons"));
@@ -62,7 +62,7 @@ icons.addEventListener("win2k:move", (event) => {
 <x-code lang="js">import { switcher } from "win2kcss/js/switcher.js";
 
 switcher(shell); // what desktop() returned</x-code>
-<p>The system keeps Alt+Tab for itself in a browser window, so Ctrl and the key above Tab do the same. Chromium hands over Alt+Tab as well once a page in full screen has called <code>navigator.keyboard.lock()</code>.</p>
+<p>Browsers reserve Alt+Tab, so Ctrl+backtick cycles windows instead. Chromium also hands over Alt+Tab in fullscreen after <code>navigator.keyboard.lock()</code>.</p>
 <dl class="reference">
 <dt><code>win2k-switcher</code></dt><dd>The box in the middle of the screen. The module draws it.</dd>
 <dt><code>win2k-switcher-icons</code></dt><dd>Its icons.</dd>

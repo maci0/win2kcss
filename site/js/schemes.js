@@ -1,4 +1,4 @@
-/** Color schemes: seven colors to pick, and the rest worked out so that text stays readable. */
+/** Color schemes: seven seed colors; derived colors preserve text contrast. */
 
 /** @typedef {{ desktop: string, face: string, title: string, titleGrad: string, ititle: string, ititleGrad: string, window: string }} Seeds */
 
@@ -174,7 +174,7 @@ const order = /** @type {const} */ (["desktop", "face", "title", "titleGrad", "w
 export const pack = (seeds) => order.map((name) => seeds[name].slice(1)).join("-");
 
 /**
- * Reads what pack() wrote, from a shared link. Links from before 0.6 have no colors for inactive title bars.
+ * Unpacks a shared-link scheme from `pack()` (pre-0.6 links omit inactive title-bar colors).
  * @param {string} text
  * @returns {Seeds | undefined}
  */

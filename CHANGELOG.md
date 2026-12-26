@@ -6,45 +6,45 @@ Notable changes to this project.
 
 ### Added
 
-- `start.svg`, an icon for the Start button: a waving window with a blue title bar over three colored panes. The demo desktop and the examples use it; `logo.svg` is unchanged.
-- 124 icons, 169 in total: file types, folders, drives, network, printing, devices, settings, actions, and four overlays (`overlay-shortcut`, `overlay-shared`, `overlay-offline`, `overlay-locked`) to lay over another icon.
-- `--win2k-title-fade` sets how far title bars fade from `--sys-title` to `--sys-title-grad`, as "Fade title bars" did in Windows: `100%` by default, `0%` for one flat color. The demo's Display Properties has a check box for it and colors for inactive title bars.
-- `xp.css`, an optional sheet for the look Windows XP had with the Windows Classic theme. Load it after `win2k.css` and put `win2k-xp` next to `win2k`. It changes the taskbar, toolbar text, sort arrows, sorted columns, and the places of file dialogs, and adds menu shadows and headed groups in list views. The demo's Display Properties switches it; the documentation lists every difference.
+- `start.svg`: Start button icon (waving window with blue title bar over three colored panes), used in the demo desktop and examples; `logo.svg` unchanged.
+- 124 icons (169 total): file types, folders, drives, network, printing, devices, settings, actions, and four overlays (`overlay-shortcut`, `overlay-shared`, `overlay-offline`, `overlay-locked`).
+- `--win2k-title-fade`: controls title-bar fade from `--sys-title` to `--sys-title-grad` (like Windows "Fade title bars"; `100%` default, `0%` flat); exposed in demo Display Properties alongside inactive title-bar colors.
+- `xp.css`: optional Windows XP Classic sheet (load after `win2k.css`, add `win2k-xp` next to `win2k`). Updates taskbar, toolbar text, sort arrows, sorted columns, and file-dialog places; adds menu shadows and headed list-view groups. Switchable in demo Display Properties; all differences documented.
 
 ### Changed
 
-- Edges, ticks, dither patterns, and tree lines are whole device pixels at more zoom steps and display scales, from 50% to 400%.
-- Text and small icons no longer start between two pixels in buttons, fields, menus, toolbars, tables, trees, and the taskbar, so rows look the same in every browser and scroll container.
-- The trackbar thumb is hatched while held or disabled.
-- Tree lines, toggle boxes, and sort arrows use `--sys-gray-text` instead of `--sys-shadow`, and stay visible on dark schemes. The standard colors are the same.
-- A maximized window has no size grip.
-- Closer to screenshots of Windows 2000:
-  - The first level of the Start menu has 32px rows with 24px icons (were 36px and 32px).
-  - The selected place in a file dialog is dark and sunken instead of dithered, and places are 52px high (were 55px). Its tool buttons touch.
-  - The sort arrow is an etched outline.
-  - `win2k-volume-scale` draws a wedge left of the trackbar instead of ticks on both sides.
-  - Separators, grippers, and the clock of the taskbar, the text of status panes, and color swatches are spaced like the originals.
-  - The Start button is 55px wide in English (was 58px), text starts closer to the icon in toolbar and taskbar buttons, the window button in use has a white line above its dither, and the Start menu covers 4px of the taskbar (was 2px).
-  - Icon labels are 4px wider, so "My Documents" fits on one line.
-- The README, demo, and documentation name `win2k.min.css` and say that its 12.0 KB is minified and gzipped.
-- `sortable()` keeps a `<th scope="rowgroup">` row on top of its table body.
-- `round()` in the progress bar and trackbar needs Chrome 125, Firefox 118, or Safari 15.4.
+- Snapped edges, ticks, dither patterns, and tree lines to whole device pixels across 50%–400% zoom and display scales.
+- Eliminated subpixel text and small-icon offsets in buttons, fields, menus, toolbars, tables, trees, and the taskbar for consistent rows across browsers and scroll containers.
+- Hatched held and disabled trackbar thumbs.
+- Switched tree lines, toggle boxes, and sort arrows from `--sys-shadow` to `--sys-gray-text` for dark-scheme visibility (standard colors unchanged).
+- Hid the size grip on maximized windows.
+- Closer to Windows 2000 screenshots:
+  - Top-level Start menu rows: 32px with 24px icons (was 36px / 32px).
+  - File-dialog selected place is dark and sunken instead of dithered; places are 52px high (was 55px) with touching tool buttons.
+  - Etched outline sort arrows.
+  - `win2k-volume-scale` draws a left wedge instead of ticks on both sides.
+  - Matched original spacing for taskbar separators, grippers, clock, status-pane text, and color swatches.
+  - English Start button is 55px wide (was 58px); tighter icon-to-text gap in toolbar/taskbar buttons; active window button has a white line above its dither; Start menu overlaps 4px of the taskbar (was 2px).
+  - Widened icon labels by 4px so "My Documents" fits on one line.
+- Updated README, demo, and docs to name `win2k.min.css` and clarify that 12.0 KB is minified and gzipped.
+- `sortable()` keeps `<th scope="rowgroup">` rows at the top of their `<tbody>`.
+- `round()` in progress bars and trackbars requires Chrome 125, Firefox 118, or Safari 15.4.
 
 ### Fixed
 
-- Arrow keys in a menu close the submenu a resting pointer opened, so only one item is highlighted.
-- Scroll bars of flex and grid boxes had a gap beside each arrow button in Chromium.
-- In forced colors mode separators, balloon tails and close buttons, sort arrows, drag frames, volume marks, and the text of a flashing task button were missing, a highlighted disabled menu item was unreadable, and an unfocused selection had no mark.
-- Disabled spinners were white with black arrows. Disabled title bar buttons and scroll arrows were black, and disabled arrows lacked their etched edge.
-- Ladybird: the top line of group boxes was missing, pressed tool buttons were blurred, and fields could be 1px too high.
-- Focus shows on menu titles, spinner buttons, and links that had no dotted line.
-- Forced colors on a dark theme: submenu arrows were black on black, and the filler of list headers had no edge.
-- A disabled menu item under a resting pointer turned black, and a highlighted one was hard to read with `win2k-accessible` or `prefers-contrast: more`.
-- Disabled combo fields and color fields looked enabled, disabled places had no disabled look, and a disabled latched tool button lost its frame on hover.
-- The mark of an indeterminate check box uses `--sys-gray-text`, and stays visible on dark schemes.
-- A line showed between title text and the rest of the title bar under a pinch zoom or a CSS transform.
-- Focus on a window outside the edge of `win2k-desktop` scrolled the desktop.
-- Documentation and demo: tables, examples, and the toolbar fit phones, and windows fit low screens. Code, Mines digits, and browser-drawn parts are readable on dark schemes, crowded task buttons show only their icon, and windows open inside the desktop.
+- Menu arrow keys now close pointer-opened submenus so only one item is highlighted.
+- Fixed Chromium scrollbar gaps beside arrow buttons in flex and grid containers.
+- Forced colors: restored separators, balloon tails/close buttons, sort arrows, drag frames, volume marks, flashing task-button text, readable highlighted disabled menu items, and unfocused selection marks.
+- Fixed disabled spinners (white with black arrows), black disabled title-bar buttons and scroll arrows, and missing etched edges on disabled arrows.
+- Ladybird: restored missing group-box top lines, unblurred pressed tool buttons, and fixed 1px-tall fields.
+- Added dotted focus rings to menu titles, spinner buttons, and links.
+- Dark forced colors: fixed black-on-black submenu arrows and missing list-header filler edges.
+- Fixed disabled menu items turning black on hover and low contrast when highlighted under `win2k-accessible` or `prefers-contrast: more`.
+- Added disabled styling to combo fields, color fields, and places; preserved latched disabled tool-button frames on hover.
+- Switched indeterminate check-box marks to `--sys-gray-text` for dark-scheme visibility.
+- Eliminated the seam between title text and title bar under pinch zoom or CSS transforms.
+- Prevented focusing an off-edge window from scrolling `win2k-desktop`.
+- Demo and docs: mobile-fit tables, examples, and toolbar; low-screen window sizing; dark-scheme readability for code, Mines digits, and browser-drawn parts; icon-only crowded task buttons; windows open inside the desktop.
 
 ## 0.5.1 - 2026-12-26
 

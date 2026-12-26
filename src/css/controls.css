@@ -271,7 +271,7 @@
   writing-mode: vertical-lr;
 }
 
-/* The thumb is hatched while it is held and when disabled. */
+/* Hatched thumb when held or disabled. */
 .win2k-trackbar:is(:active, :disabled) {
   --_grip: var(--win2k-dither);
 }

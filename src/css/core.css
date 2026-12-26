@@ -798,7 +798,7 @@ textarea.win2k-edit {
   background-color: var(--win2k-surface, var(--sys-face));
 }
 
-/* Ladybird starts the background of a fieldset above its frame, which cuts off the top line. */
+/* Ladybird paints fieldset backgrounds above the frame, cutting off the top line. */
 @supports not (selector(::-webkit-scrollbar) or selector(::-moz-range-thumb)) {
   .win2k-groupbox {
     position: relative;
@@ -819,7 +819,7 @@ textarea.win2k-edit {
       var(--_w) var(--_tt);
     content: "";
   }
-  /* It also blurs a dither that starts between two pixels. */
+  /* Ladybird also blurs subpixel-offset dithers. */
   :is(.win2k-button, .win2k-tool)[aria-pressed="true"] {
     image-rendering: pixelated;
   }
@@ -1011,7 +1011,7 @@ textarea.win2k-edit {
     &::-webkit-scrollbar-thumb {
       background: var(--win2k-frame), var(--sys-face);
     }
-    /* In a flex or grid scroller the second pair of buttons would take up room. */
+    /* Prevents the second button pair taking space in flex/grid scrollers. */
     &::-webkit-scrollbar-button {
       display: none;
     }

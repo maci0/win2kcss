@@ -1,16 +1,16 @@
 <!-- title: In an existing page | section: Getting started | description: Use win2kcss in part of a page, as a theme, or on markup you do not control. -->
-<p>Linking the sheets changes nothing by itself. Rules apply to <code>win2k-*</code> classes and below elements that opt in, and a test compares every computed style of an unrelated page before and after.</p>
+<p>Linking the sheets changes nothing on its own. Rules target <code>win2k-*</code> classes and opted-in subtrees, verified by comparing every computed style on an unrelated page before and after.</p>
 <h2>One part of the page</h2>
 <p>Put the class on a container:</p>
 <x-code lang="html"><aside class="win2k">...</aside></x-code>
 <h2>A theme among others</h2>
-<p><code>data-theme="win2k"</code> does the same as the class, so a theme switch that sets this attribute on <code>&lt;html&gt;</code> needs nothing else. Add <code>native.css</code> and plain elements in there look right as well: dialogs, buttons, fields, check boxes, disclosures, keycaps, tables, progress bars. No classes needed.</p>
+<p><code>data-theme="win2k"</code> works like the class, so a theme switch on <code>&lt;html&gt;</code> needs nothing else. Add <code>native.css</code> to style bare dialogs, buttons, fields, check boxes, disclosures, keycaps, tables, and progress bars without classes.</p>
 <x-code lang="html"><link rel="stylesheet" href="dist/css/win2k.min.css">
 <link rel="stylesheet" href="dist/css/native.min.css">
 <html lang="en" data-theme="win2k"></x-code>
-<p>Selectors in <code>native.css</code> have no weight. Any class of yours wins over them.</p>
+<p><code>native.css</code> selectors have zero specificity, so your own classes always win.</p>
 <h2>Markup you cannot change</h2>
-<p>Load <code>tokens.css</code> alone. It defines custom properties and no visible rule. Each edge is a list of <code>background</code> layers for a box with a transparent border:</p>
+<p>Load <code>tokens.css</code> alone for custom properties with no visible rules. Each edge is a list of <code>background</code> layers on a box with a transparent border:</p>
 <x-code lang="css">.their-panel {
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-frame), var(--sys-face);
@@ -20,4 +20,4 @@
 .their-button:active {
   background: var(--win2k-pressed), var(--sys-face);
 }</x-code>
-<p>Since the layers lie under the border, they never cover content or scroll bars, and they work on inputs, where pseudo-elements do not. See <a href="../edges/">edges</a> for the full set.</p>
+<p>Layers paint under the border, so they never cover content or scroll bars and work on inputs (where pseudo-elements do not). See <a href="../edges/">edges</a> for the full set.</p>

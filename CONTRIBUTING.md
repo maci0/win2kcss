@@ -33,7 +33,7 @@ Nothing may come from Windows (no fonts, bitmaps, icons, cursors, sounds, or tra
 | `xp`       | Windows XP Classic differences under `win2k-xp`; not in the bundle                 |
 
 - Classes start with `win2k-`; parts repeat the component name (`win2k-listview-label`). Private custom properties start with `--_`.
-- Derive state from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never extra classes—except `win2k-inactive`, `win2k-default`, `win2k-flip`, and `win2k-flash` (no ARIA equivalents).
+- Derive state from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never extra classes, except `win2k-inactive`, `win2k-default`, `win2k-flip`, and `win2k-flash` (no ARIA equivalents).
 - Draw edges with a transparent border and `background: var(--win2k-raised), var(--sys-face)`, never `box-shadow` (covers content/scrollbars and blurs at 125% zoom).
 - Use `--sys-*` for all colors. Pointer-target heights must be `max(period height, var(--win2k-target))`.
 - Sheets must be self-contained; glyphs use gradients or `data:` URIs.

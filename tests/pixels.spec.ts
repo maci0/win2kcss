@@ -316,7 +316,7 @@ test("scroll bar", async ({ page, browserName }) => {
   ]);
 });
 
-/* Chromium turns the buttons of a flex or grid scroller into boxes, and a second pair then takes up room. */
+/* Chromium lays out flex/grid scroller buttons as boxes; a second pair would take space. */
 test("scroll bar of a flex or grid box", async ({ page, browserName }) => {
   test.skip(browserName === "firefox", "Firefox draws its own scroll bars and takes only two colors");
   const box = (display: string, x: number) =>

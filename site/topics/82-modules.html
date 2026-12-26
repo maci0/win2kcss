@@ -1,5 +1,5 @@
 <!-- title: Modules | section: Reference | description: Every function, its options and its events. -->
-<p>The modules are plain ES modules with type declarations, in <code>dist/js</code>. Each function takes elements that are already on the page and returns at once. All of them accept <code>{ signal }</code>: abort it and the listeners are gone.</p>
+<p>Plain ES modules with type declarations in <code>dist/js</code>. Each function takes existing elements, returns immediately, and accepts <code>{ signal }</code> to clean up on abort.</p>
 <x-code lang="js">import { enhance } from "win2kcss";
 
 const controller = new AbortController();

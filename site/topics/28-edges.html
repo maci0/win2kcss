@@ -13,7 +13,7 @@
 <dt><code>win2k-console</code></dt><dd>A black box for terminal output, on a <code>&lt;pre&gt;</code> or an element with <code>role="log"</code>.</dd>
 </dl>
 <h2>As custom properties</h2>
-<p>For your own elements, use the property. Each is a list of <code>background</code> layers. Give the box a transparent border of <code>--win2k-edge</code>, or <code>--win2k-px</code> for the thin ones, and put your background color last:</p>
+<p>For your own elements, use the custom properties directly. Each is a <code>background</code> layer list; add a transparent border of <code>--win2k-edge</code> (or <code>--win2k-px</code> for thin edges) and put your background color last:</p>
 <x-code lang="css">.my-panel {
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-etched), var(--sys-face);

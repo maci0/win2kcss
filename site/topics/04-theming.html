@@ -7,14 +7,14 @@
   --sys-sel: #1f5c43;
 }</x-code>
 <p>Display Properties on <a href="../../">the desktop</a> changes them live and gives you the CSS to copy.</p>
-<p>For a dark scheme, also set <code>color-scheme: dark</code>, so that the parts a browser draws itself, such as the calendar button of a date field, stay visible.</p>
+<p>For dark schemes, also set <code>color-scheme: dark</code> so browser-drawn parts (like date-field calendar buttons) stay visible.</p>
 <h2>Title bars</h2>
-<p>As in Windows, a title bar has two colors and fades from one to the other: <code>--sys-title</code> to <code>--sys-title-grad</code>, and <code>--sys-ititle</code> to <code>--sys-ititle-grad</code> while the window is inactive. For one flat color, turn the fade off:</p>
+<p>Title bars fade from <code>--sys-title</code> to <code>--sys-title-grad</code> (inactive: <code>--sys-ititle</code> to <code>--sys-ititle-grad</code>). Turn the fade off for a flat color:</p>
 <x-code lang="css">:root {
   --win2k-title-fade: 0%;
 }</x-code>
-<p>A value in between fades less far. The text ends over a middle color mixed from the two, so that it stays readable. Set <code>--sys-title-mid</code> or <code>--sys-ititle-mid</code> to choose it yourself.</p>
+<p>Intermediate values shorten the fade. Text ends over a mixed middle color to stay readable; set <code>--sys-title-mid</code> or <code>--sys-ititle-mid</code> to pick it yourself.</p>
 <h2>A subtree with its own colors</h2>
-<p>The edges are computed from the colors where they are declared, so a container that changes <code>--sys-*</code> also needs the class <code>win2k</code>:</p>
+<p>Edges compute from colors where declared, so any container overriding <code>--sys-*</code> also needs <code>win2k</code>:</p>
 <x-code lang="html"><div class="win2k night">...</div></x-code>
-<p>Keep text readable: the pairs to check are listed under <a href="../accurate/">accurate or accessible</a>. All properties are in the <a href="../properties/">reference</a>.</p>
+<p>Check readable pairs under <a href="../accurate/">accurate or accessible</a>; see all properties in the <a href="../properties/">reference</a>.</p>

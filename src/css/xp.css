@@ -1,6 +1,6 @@
 /*
- * win2kcss xp: what Windows XP drew differently in its Windows Classic theme.
- * Load after win2k.css and put `win2k-xp` next to `win2k`.
+ * win2kcss xp: Windows XP Classic theme overrides.
+ * Load after win2k.css with `win2k-xp` beside `win2k`.
  */
 
 /* ===== Taskbar ===== */
@@ -16,7 +16,7 @@
   background: var(--win2k-pressed), var(--win2k-dither);
 }
 
-/* Bands have only a gripper, and none while the taskbar is locked. */
+/* Bands show only a gripper, hidden when the taskbar is locked. */
 .win2k-xp .win2k-taskbar > .win2k-separator {
   display: none;
 }
@@ -59,14 +59,14 @@
   --_sort: var(--win2k-arrow-down);
 }
 
-/* Tints the sorted column down to the end of the list, #f7f7f7 on white. Adds nothing to scroll. */
+/* Tints sorted column full height (#f7f7f7 on white) without affecting scroll. */
 .win2k-xp :is(.win2k-header-item, .win2k-table th):is([aria-sort="ascending"], [aria-sort="descending"]) {
   border-image:
     linear-gradient(#0000 calc(100% - 100vh), color-mix(in srgb, var(--sys-window-text) 3%, #0000) 0) fill 0 / 0 / 0 0
     100vh;
 }
 
-/* A group: a table body that starts with a row of one <th scope="rowgroup">. */
+/* Group: <tbody> starting with a single <th scope="rowgroup"> row. */
 .win2k-xp .win2k-table th[scope="rowgroup"] {
   position: static;
   height: 31px;
@@ -85,7 +85,7 @@
 
 /* ===== File dialog ===== */
 
-/* All places are as high as one with two lines of text. */
+/* Uniform two-line height for all places. */
 .win2k-xp .win2k-place {
   min-height: 65px;
 }

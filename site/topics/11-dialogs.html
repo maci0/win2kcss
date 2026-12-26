@@ -1,10 +1,10 @@
 <!-- title: Dialogs | section: Components | description: Modal dialogs on the native dialog element, and message boxes. -->
-<p>Use the native <code>&lt;dialog&gt;</code>. The browser then keeps focus inside, makes the page behind it inert and closes it with Escape.</p>
+<p>Use the native <code>&lt;dialog&gt;</code>; the browser traps focus, makes the page behind it inert, and closes on Escape.</p>
 <x-example name="dialog" script></x-example>
-<p><code>openDialog()</code> adds what Windows did: the title bar moves the dialog, Enter presses the default button from any field, and the promise gives you the value of the button that closed it, or an empty string.</p>
+<p><code>openDialog()</code> adds draggable title bars, Enter triggering the default button from any field, and a promise resolving to the closing button's value (or <code>""</code>).</p>
 <h2>Message box</h2>
 <x-example name="messagebox" script></x-example>
-<p><code>messageBox()</code> builds the dialog for you and resolves with the caption of the button. <code>icon</code> is <code>info</code>, <code>question</code>, <code>warning</code>, <code>error</code> or the address of an image. The markup it makes:</p>
+<p><code>messageBox()</code> builds the dialog and resolves with the clicked button's caption. <code>icon</code> takes <code>info</code>, <code>question</code>, <code>warning</code>, <code>error</code>, or an image URL. Generated markup:</p>
 <x-example name="msgbox"></x-example>
 <h2>Classes</h2>
 <dl class="reference">

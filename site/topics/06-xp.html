@@ -1,5 +1,5 @@
 <!-- title: Windows XP Classic | section: Getting started | description: The look Windows XP had with the Windows Classic theme, and how it differs from Windows 2000. -->
-<p>With its Windows Classic theme, Windows XP looked almost like Windows 2000. For the differences, load <code>xp.css</code> after the bundle and add one class:</p>
+<p>Windows XP's Classic theme looked almost like Windows 2000. For the differences, load <code>xp.css</code> after the bundle and add <code>win2k-xp</code>:</p>
 <x-code lang="html"><html lang="en" class="win2k win2k-xp">
 <link rel="stylesheet" href="dist/css/win2k.min.css">
 <link rel="stylesheet" href="dist/css/xp.min.css"></x-code>
@@ -25,15 +25,15 @@
 </tbody></table></div>
 <div class="win2k win2k-xp"><x-example name="taskbar"></x-example></div>
 <h2>Groups</h2>
-<p>A <code>&lt;tbody&gt;</code> is a group when its first row holds one <code>&lt;th scope="rowgroup"&gt;</code>. <a href="../list-views/"><code>sortable()</code></a> sorts each group on its own. The line lies 18px below the header of the list, the rows start 12px below the line, and later groups have 12px more above them.</p>
+<p>A <code>&lt;tbody&gt;</code> starting with a single <code>&lt;th scope="rowgroup"&gt;</code> row forms a group; <a href="../list-views/"><code>sortable()</code></a> sorts each group on its own. The line sits 18px below the list header, rows start 12px below it, and later groups add 12px above.</p>
 <div class="win2k win2k-xp"><x-example name="xp-groups"></x-example></div>
 <h2>What is the same</h2>
-<p>Window frames, title bars and their buttons, push buttons, fields, check boxes, scroll bars, tabs, combo boxes, group boxes, spinners, status bars and the standard colors have the same pixels in both. The Start menu covers the top 4px of the taskbar in both.</p>
+<p>Window frames, title bars and buttons, push buttons, fields, check boxes, scroll bars, tabs, combo boxes, group boxes, spinners, status bars, and standard colors are identical in both; the Start menu overlaps the top 4px of the taskbar in both.</p>
 <h2>What is left out</h2>
 <ul>
-  <li>New parts, not another look of the old ones: the Start menu with two columns, the task pane of Explorer, and window buttons grouped by program, which show a count and a small arrow.</li>
-  <li>Not measured, because no picture was exact enough: the shadows of desktop labels, the translucent selection frame and the tint of selected icons. They stay as in Windows 2000.</li>
-  <li>Disabled toolbar icons are faded gray in both looks, as in Windows XP. Windows 2000 embossed them.</li>
+  <li>New XP controls rather than restyled Win2K ones: two-column Start menu, Explorer task pane, and grouped taskbar buttons with count and arrow.</li>
+  <li>Unmeasured parts lacking exact reference shots: desktop label shadows, translucent selection frame, and selected-icon tint (kept as Windows 2000).</li>
+  <li>Disabled toolbar icons fade to gray in both looks, matching Windows XP (Windows 2000 embossed them).</li>
 </ul>
 <h2>Where the pixels come from</h2>
-<p>From screenshots of <a href="https://guidebookgallery.org/screenshots/win2000pro">Windows 2000</a> and <a href="https://guidebookgallery.org/screenshots/winserv2003web">Windows Server 2003</a>. No full-size screenshots of Windows XP with the classic theme turned up. Server 2003 has the same controls and taskbar and uses that theme by default, but leaves menu shadows off. The shadow is fitted to a half-size <a href="https://en.wikipedia.org/wiki/Windows_XP_visual_styles">picture of Windows XP</a>, so it can be off by a fraction of a pixel.</p>
+<p>Screenshots of <a href="https://guidebookgallery.org/screenshots/win2000pro">Windows 2000</a> and <a href="https://guidebookgallery.org/screenshots/winserv2003web">Windows Server 2003</a>. No full-size Windows XP Classic shots were available; Server 2003 uses the same controls and Classic taskbar by default, except without menu shadows. The menu shadow is fitted to a half-size <a href="https://en.wikipedia.org/wiki/Windows_XP_visual_styles">Windows XP screenshot</a>, so it may be off by a fraction of a pixel.</p>

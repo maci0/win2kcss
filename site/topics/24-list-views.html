@@ -11,9 +11,9 @@
 <dt><code>win2k-header-item</code></dt><dd>One of them. The last takes the free space.</dd>
 </dl>
 <h2>Thousands of rows</h2>
-<p><code>listview()</code> fills an empty box from an array. Only the rows in view exist, so it stays fast at any length. Drag the edges of the headers to size the columns, or double-click one to fit it. Below 460 pixels each row gets two lines.</p>
+<p><code>listview()</code> populates an empty box from an array, rendering only visible rows so large lists stay fast. Drag header edges to resize columns, or double-click an edge to fit. Below 460px, rows switch to two lines.</p>
 <x-example name="listview-large" script></x-example>
-<p>It returns <code>setItems()</code>, <code>sort()</code>, <code>select()</code> and <code>selected()</code>, and needs <code>listview.css</code>. The classes below are the ones it writes, for when you want to style them:</p>
+<p>Returns <code>setItems()</code>, <code>sort()</code>, <code>select()</code>, and <code>selected()</code>; needs <code>listview.css</code>. Generated classes:</p>
 <dl class="reference">
 <dt><code>win2k-listview-rows</code></dt><dd>The area as high as all rows.</dd>
 <dt><code>win2k-listview-row</code></dt><dd>A row.</dd>
@@ -29,5 +29,5 @@ import { sortable } from "win2kcss/js/table.js";
 
 listbox(document.querySelector("#files"));              // selects rows
 sortable(document.querySelector("#files > table"));     // sorts them</x-code>
-<p>Columns sort by the text of their cells, with whole numbers in order. Give cells <code>data-sort</code> where the text is no guide, as with dates and grouped digits. <code>win2k:sort</code> fires on the header first; prevent it to order the rows yourself, for example on a server.</p>
-<p><a href="../list-boxes/"><code>listbox()</code></a> makes the rows selectable. For icons instead of rows, put <a href="../desktop/"><code>win2k-icon</code></a> elements into the box.</p>
+<p>Columns sort by cell text (whole numbers numerically); set <code>data-sort</code> for dates or grouped digits. <code>win2k:sort</code> fires on the header first; prevent it for custom or server-side sorting.</p>
+<p><a href="../list-boxes/"><code>listbox()</code></a> handles row selection. For icon grids instead of rows, put <a href="../desktop/"><code>win2k-icon</code></a> elements in the box.</p>

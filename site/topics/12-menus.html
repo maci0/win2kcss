@@ -26,8 +26,8 @@ contextMenu(list, createMenu([
   "-",
   { label: "&amp;New", items: [{ label: "&amp;Folder", action: newFolder }] },
 ]));</x-code>
-<p>Labels use the notation of resource files: <code>&amp;</code> before the access key, a tab before the shortcut. An entry can also have an <code>icon</code>, an <code>href</code> that makes it a link, <code>disabled</code>, and <code>radio</code> for a dot instead of a tick. <code>menuLabel()</code> turns one into markup. The shortcut is only text; listening for it is up to you.</p>
+<p>Labels follow resource-file syntax: <code>&amp;</code> marks the access key, a tab precedes the shortcut. Entries also accept <code>icon</code>, <code>href</code> (renders a link), <code>disabled</code>, and <code>radio</code> (dot instead of tick). <code>menuLabel()</code> converts a label to markup. Shortcuts are display-only; bind key listeners yourself.</p>
 <dl class="reference">
-<dt><code>click</code></dt><dd>Choosing an item clicks it. By then the menu is closed, focus is back where it was and a check mark has changed.</dd>
-<dt><code>win2k:select</code></dt><dd>Follows on the item, and bubbles, so one listener can serve all menus.</dd>
+<dt><code>click</code></dt><dd>Choosing an item clicks it after closing the menu, restoring focus, and toggling any check mark.</dd>
+<dt><code>win2k:select</code></dt><dd>Bubbles from the item so one listener can handle all menus.</dd>
 </dl>

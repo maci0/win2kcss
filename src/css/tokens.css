@@ -25,8 +25,8 @@
   --sys-window: #ffffff;
   --sys-window-text: #000000;
   --sys-frame: #000000;
-  /* A title bar fades from its first color to the -grad one; see --win2k-title-fade. White on
-     --sys-title-grad is 1.7:1, so the text ends over a middle color: --sys-title-mid, or a mix (9:1). */
+  /* Title bars fade toward -grad (see --win2k-title-fade); white on --sys-title-grad is 1.7:1,
+     so text ends over --sys-title-mid or a mix (9:1). */
   --sys-title: #0a246a;
   --sys-title-grad: #a6caf0;
   --sys-title-text: #ffffff;
@@ -74,8 +74,7 @@
   --win2k-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v3H6v1H5v1H4v1H3v1H2V6H1V5H0V2h1v1h1v1h1V3h1V2h1V1h1z'/%3E%3C/svg%3E");
 }
 
-/* Lines of whole device pixels at every scale: a step for each common zoom level, close enough
-   for the scales up to the next. Rounded up, since Chromium blurs a line that is a hair too thin. */
+/* Whole device-pixel lines per zoom step (rounded up; Chromium blurs slightly thin lines). */
 @media (resolution < 1dppx) {
   :where(:root) {
     --win2k-px: 1.11112px;

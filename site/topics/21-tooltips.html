@@ -10,10 +10,10 @@
 
 tooltips(); // the whole page</x-code>
 <h2>Balloon over the tray</h2>
-<p><code>balloon()</code> stands on the element you give it, with its tail on the middle, and leaves by itself.</p>
+<p><code>balloon()</code> anchors above the given element with its tail centered and dismisses automatically.</p>
 <x-example name="balloon-tray" script></x-example>
 <dl class="reference">
-<dt><code>win2k-balloon-over</code></dt><dd>With <code>win2k-balloon</code>: the tail points down. The module sets the place.</dd>
-<dt><code>win2k-balloon-close</code></dt><dd>Its close button.</dd>
+<dt><code>win2k-balloon-over</code></dt><dd>With <code>win2k-balloon</code>: downward tail, positioned by the module.</dd>
+<dt><code>win2k-balloon-close</code></dt><dd>Close button.</dd>
 </dl>
-<p>A click on the balloon fires <code>win2k:activate</code> on that element, and <code>win2k:close</code> follows when it is gone. This part is in <code>extras.css</code>.</p>
+<p>Clicking the balloon fires <code>win2k:activate</code> on the anchor; closing fires <code>win2k:close</code>. Styles are in <code>extras.css</code>.</p>
