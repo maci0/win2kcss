@@ -768,3 +768,74 @@ test("disabled default button drops its ring, current tools highlight in forced 
   await page.emulateMedia({ forcedColors: "active" });
   expect(await page.locator("#t").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");
 });
+
+test("listbox links and buttons reset chrome, highlight aria-current, and desktop icon styles stay out of windows", async ({
+  page,
+  browserName,
+}) => {
+  await show(
+    page,
+    `<div class="win2k-desktop" style="height:260px">
+  <a id="desk" class="win2k-icon" href="#d"><span class="win2k-icon-label">Disk</span></a>
+  <div class="win2k-window" style="left:90px;top:0;width:240px">
+    <div class="win2k-listview">
+      <a id="win" class="win2k-icon" href="#w"><span class="win2k-icon-label">File</span></a>
+    </div>
+    <ul class="win2k-listbox">
+      <li><a id="lb-link" class="win2k-listbox-item" href="#a">Alpha</a></li>
+      <li><button id="lb-btn" type="button" class="win2k-listbox-item" aria-current="step">Beta</button></li>
+    </ul>
+  </div>
+</div>`,
+  );
+  const labelStyle = (id: string) =>
+    page.locator(`${id} .win2k-icon-label`).evaluate((el) => {
+      const { backgroundColor, color } = getComputedStyle(el);
+      return [backgroundColor, color];
+    });
+  expect(await labelStyle("#desk")).toEqual(["rgb(58, 110, 165)", "rgb(255, 255, 255)"]);
+  expect(await labelStyle("#win")).toEqual(["rgba(0, 0, 0, 0)", "rgb(0, 0, 0)"]);
+  await page.locator("#desk").focus();
+  expect(await labelStyle("#desk")).toEqual(["rgb(10, 36, 106)", "rgb(255, 255, 255)"]);
+
+  const link = await page.locator("#lb-link").evaluate((el) => {
+    const { color, textDecorationLine } = getComputedStyle(el);
+    return [color, textDecorationLine];
+  });
+  expect(link).toEqual(["rgb(0, 0, 0)", "none"]);
+  const btn = await page.locator("#lb-btn").evaluate((el) => {
+    const { backgroundColor, color, borderTopWidth } = getComputedStyle(el);
+    const parent = el.parentElement?.getBoundingClientRect().width ?? 0;
+    return [backgroundColor, color, borderTopWidth, Math.round(el.getBoundingClientRect().width - parent)];
+  });
+  expect(btn).toEqual(["rgb(10, 36, 106)", "rgb(255, 255, 255)", "0px", 0]);
+  if (browserName !== "chromium") return;
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await page.locator("#lb-btn").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");
+});
+
+test("title bars and groupbox legends scale with --win2k-font-size, and toolbar groups and status bars stay styled", async ({
+  page,
+}) => {
+  await show(
+    page,
+    `<div style="font-size:15px;line-height:1.5">
+  <div class="win2k-titlebar" id="tb"><span class="win2k-titlebar-text">Title</span></div>
+  <div class="win2k-toolbar"><div id="grp" role="group"><button class="win2k-tool">A</button><button class="win2k-tool">B</button></div></div>
+  <fieldset class="win2k-groupbox" id="gb"><legend id="lg">Settings</legend>Body</fieldset>
+  <div class="win2k-statusbar" id="sb"><p class="win2k-statusbar-pane" id="sp">Ready</p></div>
+</div>`,
+    { head: "<style>:root{--win2k-font-size:14px}</style>" },
+  );
+  expect((await page.locator("#tb").boundingBox())?.height).toBeGreaterThanOrEqual(21);
+  expect((await page.locator("#lg").boundingBox())?.height).toBeGreaterThanOrEqual(15);
+  expect(await page.locator("#gb").evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  expect(await page.locator("#grp").evaluate((el) => getComputedStyle(el).display)).toBe("flex");
+  expect(
+    await page.locator("#sb").evaluate((el) => {
+      const { minWidth, backgroundColor } = getComputedStyle(el);
+      return [minWidth, backgroundColor];
+    }),
+  ).toEqual(["0px", "rgb(212, 208, 200)"]);
+  expect(await page.locator("#sp").evaluate((el) => getComputedStyle(el).marginTop)).toBe("0px");
+});

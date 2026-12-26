@@ -76,10 +76,14 @@
   -webkit-line-clamp: var(--_lines, 2);
 }
 
-/* Solid label background preserves contrast over wallpaper. */
-.win2k-desktop .win2k-icon {
+/* Solid label background preserves contrast over wallpaper, not inside windows. */
+:where(.win2k-desktop) .win2k-icon {
   --_label: var(--sys-desktop);
   --_ink: var(--win2k-desktop-text, #fff);
+}
+:where(.win2k-desktop .win2k-window) .win2k-icon {
+  --_label: initial;
+  --_ink: initial;
 }
 
 /* Unfocused selection turns gray. */

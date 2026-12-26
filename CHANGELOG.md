@@ -2,6 +2,16 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Fixed
+
+- Styled `<a>` and `<button>` elements carrying `.win2k-listbox-item` (resetting link/button defaults and highlighting `[aria-current]` beside `[aria-selected="true"]`).
+- Scoped `.win2k-desktop .win2k-icon` desktop label colors so icons inside `.win2k-window` keep window colors and focus/selection rules always win.
+- Lowered `:any-link` color rule specificity to zero inside `.win2k` / `[data-theme="win2k"]`.
+- Scaled `.win2k-titlebar` height and `.win2k-groupbox > legend` height with `--win2k-font-size`, applied the library font rule to `.win2k-groupbox`, and added 1px vertical padding to `.win2k-button` so multi-line buttons do not jump on focus or press.
+- Added flex layout for `<nav>` and `[role="group"]` children inside `.win2k-toolbar`, `--sys-face` backgrounds on `.win2k-toolbar` and `.win2k-statusbar`, `min-width: 0` on `.win2k-statusbar`, and `margin: 0` on `.win2k-statusbar-pane`.
+
 ## 0.8.0 - 2026-12-26
 
 ### Added

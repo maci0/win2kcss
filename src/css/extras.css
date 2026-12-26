@@ -27,9 +27,13 @@
   --_dots: initial;
   --_tint: initial;
 }
-.win2k-desktop .win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) {
+:where(.win2k-desktop) .win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) {
   --_label: var(--sys-desktop);
   --_ink: var(--win2k-desktop-text, #fff);
+}
+:where(.win2k-desktop .win2k-window) .win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) {
+  --_label: initial;
+  --_ink: initial;
 }
 
 /* ===== Balloon over the tray ===== */

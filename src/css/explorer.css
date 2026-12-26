@@ -21,7 +21,13 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 4px 2px 2px;
-  background: var(--win2k-etched-h);
+  background: var(--win2k-etched-h), var(--sys-face);
+}
+
+.win2k-toolbar > :is(nav, [role="group"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 /* Address bar: toolbar with a label and expanding input. */
@@ -398,11 +404,14 @@
   display: flex;
   flex: none;
   gap: 2px;
+  min-width: 0;
   padding-top: 2px;
+  background-color: var(--sys-face);
 }
 
 .win2k-statusbar-pane {
   min-height: 18px;
+  margin: 0;
   padding: 2px 3px 1px 1px;
   overflow: hidden;
   border: var(--win2k-px) solid transparent;
