@@ -590,14 +590,14 @@
 }
 
 /* Default/focused buttons add a 1px black outer ring, shifting the bevel inward. */
-.win2k-button:is(.win2k-default, :focus, :active):not(:disabled, [aria-disabled="true"]) {
+.win2k-button:is(.win2k-default, :focus, :active):where(:not(:disabled, [aria-disabled="true"])) {
   border: var(--win2k-px) solid var(--sys-frame);
   padding: 2px 11px;
   background-clip: padding-box;
   background-origin: padding-box;
 }
 
-.win2k-button:active:not(:disabled, [aria-disabled="true"]) {
+.win2k-button:active:where(:not(:disabled, [aria-disabled="true"])) {
   padding: 3px 10px 1px 12px;
   background:
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - var(--win2k-edge)) calc(100% - var(--win2k-edge))
