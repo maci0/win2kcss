@@ -2,6 +2,20 @@
 
 Notable changes to this project.
 
+## 0.4.0 - 2026-12-26
+
+### Changed
+
+- Unified horizontal and vertical text padding across `.win2k-edit`, `.win2k-select`, `textarea.win2k-edit`, `.win2k-listbox-item`, `.win2k-statusbar-pane`, `.win2k-console`, `.win2k-tree-label`, `.win2k-table td`, and `#notepad-text`, plus 2px label spacing in `.win2k-simple-combo`.
+- Upgraded 22 SVG icons in `src/icons/` with deeper 3D bevels, highlights, and clearer 16px silhouettes, including white-rimmed speech balloons for `info` and `question`.
+- Renewed visual baselines, README screenshots, and `site/social.png`.
+
+### Fixed
+
+- Prevented Chromium's `::-webkit-calendar-picker-indicator` from shrinking on overflow (`flex: none`) so `.win2k-edit[list]` text clears the painted dropdown button by 3px.
+- Corrected `.win2k-balloon::after` and `.win2k-balloon-over::after` `clip-path` geometry for uniform 1px tail borders with no seam.
+- Changed `.win2k-header-item, .win2k-table th` to `min-height: 17px; align-content: center` so sortable header buttons fit cleanly under `.win2k-accessible`.
+
 ## 0.3.1 - 2026-12-26
 
 ### Fixed
