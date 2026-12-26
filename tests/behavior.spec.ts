@@ -104,6 +104,105 @@ test.describe("menu bar", () => {
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
 
+  for (const [head, delay] of [
+    ["", 400],
+    ["<style>:root { --win2k-menu-delay: 100ms }</style>", 100],
+  ] as const) {
+    test(`a submenu opens once the pointer has rested for ${delay}ms`, async ({ page }) => {
+      await page.clock.install();
+      await show(page, bare("menubar"), { auto: true, head });
+      const item = (name: string) => page.getByRole("menuitem", { name });
+      await item("File").click();
+      await page.clock.pauseAt(new Date(Date.now() + 60_000));
+      await item("Send To").hover();
+      await page.clock.runFor(delay - 1);
+      await expect(item("Send To")).toHaveAttribute("aria-expanded", "false");
+      await page.clock.runFor(1);
+      await expect(item("Send To")).toHaveAttribute("aria-expanded", "true");
+    });
+  }
+
+  for (const [side, left] of [
+    ["right", 0],
+    ["left", 600],
+  ] as const) {
+    test(`a submenu on the ${side} stays open while the pointer heads for it across other items`, async ({ page }) => {
+      await page.setViewportSize({ width: 800, height: 400 });
+      await page.clock.install();
+      await show(page, bare("menubar"), {
+        auto: true,
+        head: `<style>:root { --win2k-menu-delay: 100ms } .win2k-menubar { margin-left: ${left}px }</style>`,
+      });
+      const item = (name: string) => page.getByRole("menuitem", { name });
+      await item("File").click();
+      await item("Send To").click();
+      await page.clock.pauseAt(new Date(Date.now() + 60_000));
+      const box = await item("Exit").boundingBox();
+      if (!box) throw new Error("no Exit");
+      const step = side === "right" ? 10 : -10;
+      const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+      for (let i = 0; i < 4; i++) {
+        await page.mouse.move(x + i * step, y);
+        await page.clock.runFor(90);
+      }
+      await expect(item("Send To")).toHaveAttribute("aria-expanded", "true");
+      await page.clock.runFor(200);
+      await expect(item("Send To")).toHaveAttribute("aria-expanded", "false");
+    });
+  }
+
+  test("a submenu slides out from its parent for --win2k-menu-slide, and only then", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 400 });
+    /** Opens File, then Send To, and returns where the submenu starts, is halfway and ends, from its parent. */
+    const slide = (style: string, left = 0) =>
+      test.step(`${style} ${left}`, async () => {
+        const head = `<style>:root { ${style} } .win2k-menubar { margin-left: ${left}px }</style>`;
+        await show(page, bare("menubar"), { auto: true, head });
+        await page.locator(".win2k-menubar-item").first().click();
+        return page.evaluate(() => {
+          const trigger = document.querySelector<HTMLElement>(".win2k-menu [aria-haspopup]");
+          const menu = trigger?.nextElementSibling;
+          if (!trigger || !(menu instanceof HTMLElement)) throw new Error("no submenu");
+          trigger.click();
+          const parent = trigger.closest(".win2k-menu")?.getAnimations().length;
+          const [animation] = menu.getAnimations();
+          if (!animation) return { parent };
+          animation.pause();
+          const at = [0, 0.5, 1].map((part) => {
+            animation.currentTime = part * 149.99;
+            return Math.round(menu.getBoundingClientRect().x);
+          });
+          animation.finish();
+          const { x, width } = menu.getBoundingClientRect();
+          return { parent, moved: at.map((left) => Math.round(((left - x) / width) * 100) / 100) };
+        });
+      });
+    expect(await slide("")).toEqual({ parent: 0 });
+    expect(await slide("--win2k-menu-slide: 150ms")).toEqual({ parent: 0, moved: [-1, -0.5, 0] });
+    expect(await slide("--win2k-menu-slide: 150ms", 600)).toEqual({ parent: 0, moved: [1, 0.5, 0] });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await slide("--win2k-menu-slide: 150ms")).toEqual({ parent: 0 });
+  });
+
+  test("a menu opened while its parent still slides stays inside the window", async ({ page }) => {
+    await page.setViewportSize({ width: 330, height: 300 });
+    const level = (depth: number): string =>
+      `<ul class="win2k-menu" role="menu"><li role="none"><button class="win2k-menu-item" role="menuitem"${
+        depth ? ` aria-haspopup="menu">Level ${depth}</button>${level(depth - 1)}` : ">The end of it</button>"
+      }</li></ul>`;
+    const bar = `<div class="win2k-menubar" role="menubar"><div><button class="win2k-menubar-item" role="menuitem" aria-haspopup="menu">Open</button>${level(3)}</div></div>`;
+    await show(page, bar, { auto: true, head: "<style>:root { --win2k-menu-slide: 10s }</style>" });
+    const right = await page.evaluate(() => {
+      const triggers = [...document.querySelectorAll<HTMLElement>("[aria-haspopup]")];
+      for (const trigger of triggers) trigger.click();
+      const last = [...document.querySelectorAll(".win2k-menu")].at(-1);
+      for (const animation of last?.getAnimations() ?? []) animation.finish();
+      return last?.getBoundingClientRect().right;
+    });
+    expect(right).toBeGreaterThan(0);
+    expect(right).toBeLessThanOrEqual(330);
+  });
+
   test("a menu near the right edge flips its submenu", async ({ page }) => {
     await page.setViewportSize({ width: 220, height: 400 });
     await show(page, bare("menubar"), auto);

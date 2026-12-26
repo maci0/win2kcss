@@ -209,6 +209,7 @@ const standard = /** @type {import("./schemes.js").Seeds} */ (schemes.Standard);
 const contrast = find("#effect-contrast", HTMLInputElement);
 const drag = find("#effect-drag", HTMLInputElement);
 const fade = find("#effect-fade", HTMLInputElement);
+const slide = find("#effect-slide", HTMLInputElement);
 const packedSchemes = new Map(Object.entries(schemes).map(([name, s]) => [pack(s), name]));
 
 let seeds = { ...standard, ...settings.seeds };
@@ -249,6 +250,8 @@ function paint() {
   root.classList.toggle("win2k-xp", look.value === "xp");
   if (fade.checked) root.style.removeProperty("--win2k-title-fade");
   else root.style.setProperty("--win2k-title-fade", "0%");
+  if (slide.checked) root.style.removeProperty("--win2k-menu-slide");
+  else root.style.setProperty("--win2k-menu-slide", "0s");
   const same = packedSchemes.get(pack(seeds));
   custom.hidden = same !== undefined;
   scheme.value = same ?? "Custom";
@@ -268,6 +271,7 @@ function change() {
     accessible: contrast.checked,
     outline: !drag.checked,
     flat: !fade.checked,
+    still: !slide.checked,
     xp: look.value === "xp",
     colors: paint(),
   });
@@ -292,8 +296,9 @@ displayWin.addEventListener("win2k:change", () => {
 contrast.checked = settings.accessible === true;
 drag.checked = settings.outline !== true;
 fade.checked = settings.flat !== true;
+slide.checked = settings.still !== true;
 look.value = settings.xp === true ? "xp" : "2000";
-for (const input of [contrast, drag, fade, look]) input.addEventListener("change", change);
+for (const input of [contrast, drag, fade, slide, look]) input.addEventListener("change", change);
 onClick("#display-ok", () => shell.close(displayWin));
 onClick("#display-reset", () => {
   seeds = standard;
@@ -301,6 +306,7 @@ onClick("#display-reset", () => {
   contrast.checked = false;
   drag.checked = true;
   fade.checked = true;
+  slide.checked = true;
   change();
 });
 onClick("#copy-css", () => {

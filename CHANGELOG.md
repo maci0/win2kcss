@@ -4,8 +4,15 @@ Notable changes to this project.
 
 ## Unreleased
 
+### Added
+
+- `--win2k-menu-slide`: how long a submenu slides out from its parent, as in Windows 2000. The default is `0s`, and `prefers-reduced-motion` turns it off.
+- `--win2k-menu-delay`: how long a pointer rests before a submenu opens. The default stays `0.4s`.
+
 ### Changed
 
+- An open submenu stays open while the pointer heads for it across other items.
+- Demo: submenus open after 0.1 instead of 0.4 seconds and slide out, which Display Properties > Effects can turn off.
 - Icons drawn at up to 20px on screens below 1.4 device pixels per pixel have an outline of a whole pixel and no soft shadow, which makes them sharper. The files in `dist/icons/` carry the rule; other sizes and denser screens look as before.
 - Redrew the icons `restart`, `zoom-fit`, `zoom-in`, and `zoom-out`, and removed a stray cable end from `network`.
 - Demo: Mines has seven-segment counters, redrawn faces, and centered mines on grid lines, also in forced colors. The Components window is wider and shows every description in full.

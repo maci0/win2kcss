@@ -34,9 +34,6 @@
 
 import { closest, el, emit } from "./dom.js";
 
-/** MenuShowDelay: how long a pointer rests before a submenu opens. */
-const DELAY = 400;
-
 const TRIGGER = "[aria-haspopup]";
 
 /** @param {Element} trigger */
@@ -83,6 +80,27 @@ function fit(menu) {
   if (dx || dy) menu.style.translate = `${Math.max(dx, -box.left)}px ${Math.max(dy, -box.top)}px`;
 }
 
+/** @type {Animation | undefined} */
+let sliding;
+
+/** Pushes a submenu out from behind the edge of its parent, for `--win2k-menu-slide`. @param {HTMLElement} menu */
+function slide(menu) {
+  const duration = Number.parseFloat(getComputedStyle(menu).animationDuration) * 1000;
+  if (!duration) return;
+  const flip = menu.classList.contains("win2k-flip");
+  // The negative insets leave room for a shadow.
+  sliding = menu.animate(
+    [
+      {
+        transform: `translateX(${flip ? "" : "-"}100%)`,
+        clipPath: flip ? "inset(0 100% -9px 0)" : "inset(0 -9px -9px 100%)",
+      },
+      { transform: "none", clipPath: "inset(0 -9px -9px 0)" },
+    ],
+    duration,
+  );
+}
+
 /** @param {Element | null | undefined} container */
 function collapseInside(container) {
   for (const inner of container?.querySelectorAll('[aria-expanded="true"]') ?? []) {
@@ -106,12 +124,15 @@ function focusItem(item) {
 function expand(trigger, focus = "none") {
   const menu = menuOf(trigger);
   if (!menu || isDisabled(trigger)) return;
+  sliding?.finish(); // fit() measures where menus end up.
+  const opens = !isOpen(trigger);
   const level = trigger.closest(".win2k-menu, .win2k-menubar");
   for (const other of level?.querySelectorAll('[aria-expanded="true"]') ?? []) {
     if (other !== trigger && other instanceof HTMLElement) collapse(other);
   }
   trigger.setAttribute("aria-expanded", "true");
   fit(menu);
+  if (opens && level?.matches(".win2k-menu")) slide(menu);
   const items = itemsOf(menu);
   if (focus !== "none") items.at(focus === "first" ? 0 : -1)?.focus();
 }
@@ -145,10 +166,29 @@ function check(item) {
  */
 function behave(root, { signal, button, open, close, onEdge }) {
   let timer = 0;
-  const later = (/** @type {() => void} */ run) => {
+  let x = 0;
+  /** Runs once the pointer has rested, but not while it heads for the submenu that is open. */
+  const later = (/** @type {Element} */ menu, /** @type {() => void} */ run) => {
     clearTimeout(timer);
-    timer = window.setTimeout(run, DELAY);
+    const from = x;
+    timer = window.setTimeout(
+      () => {
+        const next = menu.querySelector('[aria-expanded="true"] + .win2k-menu');
+        if (next?.matches(":hover")) return;
+        const nearer = next?.classList.contains("win2k-flip") ? from - x : x - from;
+        if (next && nearer > 3) later(menu, run);
+        else run();
+      },
+      Number.parseFloat(getComputedStyle(menu).animationDelay) * 1000,
+    );
   };
+  root.addEventListener(
+    "pointermove",
+    (event) => {
+      x = event.clientX;
+    },
+    { signal },
+  );
 
   root.addEventListener(
     "keydown",
@@ -223,8 +263,9 @@ function behave(root, { signal, button, open, close, onEdge }) {
       const item = closest(event, ".win2k-menu-item");
       if (!(item instanceof HTMLElement) || event.pointerType === "touch" || item === document.activeElement) return;
       item.focus({ preventScroll: true });
-      const menu = item.closest(".win2k-menu");
-      later(() => {
+      x = event.clientX;
+      const menu = item.closest(".win2k-menu") ?? root;
+      later(menu, () => {
         if (!open()) return;
         if (item.matches(TRIGGER)) expand(item);
         else collapseInside(menu);

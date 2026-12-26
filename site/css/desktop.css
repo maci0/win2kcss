@@ -2,6 +2,8 @@
 
 :root {
   --win2k-zoom: 0s;
+  --win2k-menu-delay: 0.1s;
+  --win2k-menu-slide: 0.15s;
 }
 
 html,

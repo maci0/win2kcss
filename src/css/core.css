@@ -454,6 +454,12 @@
   padding: 1px;
   overflow: visible;
   color: var(--sys-menu-text);
+  animation-delay: var(--win2k-menu-delay); /* No animation: exposes the times to JS. */
+}
+@media (prefers-reduced-motion: no-preference) {
+  .win2k-menu {
+    animation-duration: var(--win2k-menu-slide);
+  }
 }
 
 .win2k-menu-item {

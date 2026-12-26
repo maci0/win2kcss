@@ -68,6 +68,10 @@
   /* Title-bar zoom duration on minimize/maximize. */
   --win2k-zoom: 0.2s;
 
+  /* How long a pointer rests on a menu item before its submenu opens, and how long that slides out. */
+  --win2k-menu-delay: 0.4s;
+  --win2k-menu-slide: 0s;
+
   /* 7x4 / 4x7 arrow heads via hard-stop conic gradients (inherit currentColor). */
   --win2k-arrow-up: conic-gradient(from 135deg at 50% 0, currentColor 90deg, #0000 0);
   --win2k-arrow-down: conic-gradient(from -45deg at 50% 100%, currentColor 90deg, #0000 0);
