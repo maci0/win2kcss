@@ -65,6 +65,19 @@ test.describe("menu bar", () => {
     await focused(page.locator("#before"));
   });
 
+  test("arrow keys close the submenu a resting pointer opened, and it stays closed", async ({ page }) => {
+    await page.clock.install();
+    await show(page, bare("menubar"), auto);
+    const item = (name: string) => page.getByRole("menuitem", { name });
+    await item("File").click();
+    await item("Send To").click();
+    await expect(item("Send To")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("ArrowDown");
+    await focused(item("Exit"));
+    await page.clock.runFor(1000);
+    await expect(item("Send To")).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("pointer: opens on press, follows to the next title, skips disabled items, closes outside", async ({ page }) => {
     await show(page, `${bare("menubar")}<p id="outside">Outside</p>`, auto);
     const title = (name: string) => page.locator(".win2k-menubar-item", { hasText: name });

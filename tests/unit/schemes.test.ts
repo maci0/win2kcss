@@ -1,6 +1,6 @@
 /** Every scheme in Display Properties, and any the visitor makes, keeps its text readable. */
 import { expect, test } from "bun:test";
-import { contrast, derive, pack, schemes, unpack } from "../../site/js/schemes.js";
+import { contrast, derive, mix, pack, schemes, unpack } from "../../site/js/schemes.js";
 
 const pairs: [string, string][] = [
   ["--sys-text", "--sys-face"],
@@ -9,12 +9,17 @@ const pairs: [string, string][] = [
   ["--sys-hot", "--sys-window"],
   ["--sys-title-text", "--sys-title"],
   ["--sys-title-text", "--sys-title-mid"],
+  ["--sys-ititle-text", "--sys-ititle"],
+  ["--sys-ititle-text", "--sys-ititle-mid"],
   ["--sys-sel-text", "--sys-sel"],
 ];
 const css = await Bun.file(new URL("../../src/css/tokens.css", import.meta.url)).text();
-const defaults = Object.fromEntries(
+const defaults: Record<string, string> = Object.fromEntries(
   [...css.slice(0, css.indexOf("@media")).matchAll(/(--sys-[\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]),
 );
+
+defaults["--sys-title-mid"] = mix(defaults["--sys-title"] ?? "", defaults["--sys-title-grad"] ?? "", 0.21);
+defaults["--sys-ititle-mid"] = mix(defaults["--sys-ititle"] ?? "", defaults["--sys-ititle-grad"] ?? "", 0.06);
 
 for (const [name, seeds] of Object.entries(schemes)) {
   test(`${name} has 4.5:1 text`, () => {
@@ -31,6 +36,12 @@ test("the standard scheme overrides nothing", () => {
 
 test("a shared link gives back the same colors, and nothing else is accepted", () => {
   for (const seeds of Object.values(schemes)) expect(unpack(pack(seeds))).toEqual(seeds);
+  const [desktop, face, title, titleGrad, window] = pack(schemes.Pine as never).split("-");
+  expect(unpack([desktop, face, title, titleGrad, window].join("-"))).toMatchObject({
+    title: schemes.Pine?.title,
+    window: schemes.Pine?.window,
+    ititle: schemes.Standard?.ititle,
+  });
   for (const text of ["", "red-red-red-red-red", "000000-000000", `${"000000-".repeat(5)}000000`, "0-0-0-0-;}*{"]) {
     expect(unpack(text)).toBeUndefined();
   }

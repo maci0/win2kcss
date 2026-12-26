@@ -9,7 +9,7 @@
 <link rel="canonical" href="{{url}}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="win2kcss">
-<meta property="og:description" content="The Windows 2000 interface for the web, in {{size:css/win2k}} of CSS.">
+<meta property="og:description" content="The Windows 2000 interface for the web, in {{size:css/win2k}} of minified, gzipped CSS.">
 <meta property="og:url" content="{{url}}">
 <meta property="og:image" content="{{image}}">
 <meta property="og:image:alt" content="A Windows 2000 style desktop in a browser, with several windows open">
@@ -33,7 +33,7 @@
     <a class="win2k-icon" href="docs/install/"><img src="dist/icons/help.svg" alt=""><span class="win2k-icon-label">Installing</span></a>
     <button type="button" class="win2k-icon" data-open="notepad"><img src="dist/icons/text.svg" alt=""><span class="win2k-icon-label">install.txt</span></button>
     <button type="button" class="win2k-icon" data-open="display"><img src="dist/icons/display.svg" alt=""><span class="win2k-icon-label">Display</span></button>
-    <button type="button" class="win2k-icon" data-open="tasks"><img src="dist/icons/settings.svg" alt=""><span class="win2k-icon-label">Task Manager</span></button>
+    <button type="button" class="win2k-icon" data-open="tasks"><img src="dist/icons/monitor-graph.svg" alt=""><span class="win2k-icon-label">Task Manager</span></button>
     <button type="button" class="win2k-icon" data-open="mines"><img src="icons/mine.svg" alt=""><span class="win2k-icon-label">Mines</span></button>
     <a class="win2k-icon" href="https://github.com/maci0/win2kcss"><img src="dist/icons/globe.svg" alt=""><span class="win2k-icon-label">Source code</span></a>
     <button type="button" class="win2k-icon" data-open="trash"><img src="dist/icons/trash-full.svg" alt="" id="trash-icon"><span class="win2k-icon-label">Trash</span></button>
@@ -52,7 +52,7 @@
       <div class="win2k-wizard-banner"><img src="dist/icons/logo.svg" width="96" height="96" alt=""></div>
       <div class="win2k-wizard-body">
         <h1 class="win2k-wizard-title">win2kcss</h1>
-        <p class="lead">The Windows 2000 interface for the web, in {{size:css/win2k}} of CSS.</p>
+        <p class="lead">The Windows 2000 interface for the web, in {{size:css/win2k}} of minified, gzipped CSS.</p>
         <p>Everything on this page is made with it: plain HTML, <code>win2k-*</code> classes and a few small scripts for dragging and menus. No images of controls, no framework, no build step.</p>
         <ul class="ways">
           <li><img src="dist/icons/help.svg" width="32" height="32" alt=""><span><a href="docs/install/">Add it to your page</a><br>One link tag is enough.</span></li>
@@ -69,9 +69,9 @@
     </div>
   </section>
 
-  <section class="win2k-window" id="notepad" data-icon="dist/icons/text.svg" aria-labelledby="notepad-title" hidden>
+  <section class="win2k-window" id="notepad" data-icon="dist/icons/notepad.svg" aria-labelledby="notepad-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/text.svg" width="16" height="16" alt="">
+      <img src="dist/icons/notepad.svg" width="16" height="16" alt="">
       <h2 class="win2k-titlebar-text" id="notepad-title">install.txt - Notepad</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -197,6 +197,8 @@ Bundlers and themes for existing sites: see Help.
           <input type="color" class="win2k-color" id="color-face" data-seed="face">
           <label for="color-title">Active title bar:</label>
           <span class="two"><input type="color" class="win2k-color" id="color-title" data-seed="title"><input type="color" class="win2k-color" aria-label="Active title bar, right end" data-seed="titleGrad"></span>
+          <label for="color-ititle">Inactive title bar:</label>
+          <span class="two"><input type="color" class="win2k-color" id="color-ititle" data-seed="ititle"><input type="color" class="win2k-color" aria-label="Inactive title bar, right end" data-seed="ititleGrad"></span>
           <label for="color-window">Window:</label>
           <input type="color" class="win2k-color" id="color-window" data-seed="window">
         </div>
@@ -206,6 +208,7 @@ Bundlers and themes for existing sites: see Help.
         <fieldset class="win2k-groupbox">
           <legend>Visual effects</legend>
           <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-drag" checked> Show window contents while dragging</label>
+          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-fade" checked> Fade title bars from one color to the other</label>
           <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-contrast"> Use higher contrast and larger targets</label>
         </fieldset>
       </div>
@@ -224,9 +227,9 @@ Bundlers and themes for existing sites: see Help.
     </div>
   </section>
 
-  <section class="win2k-window" id="tasks" data-icon="dist/icons/settings.svg" aria-labelledby="tasks-title" hidden>
+  <section class="win2k-window" id="tasks" data-icon="dist/icons/monitor-graph.svg" aria-labelledby="tasks-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/settings.svg" width="16" height="16" alt="">
+      <img src="dist/icons/monitor-graph.svg" width="16" height="16" alt="">
       <h2 class="win2k-titlebar-text" id="tasks-title">Task Manager</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -291,7 +294,7 @@ Bundlers and themes for existing sites: see Help.
           <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">corner-top-left.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
           <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">corner-top-left-hover.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
           <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">spacer.gif</span></td><td>everywhere</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/text.svg" alt=""><span class="win2k-listview-label">border-radius.htc</span></td><td>hacks</td><td>12 KB</td></tr>
+          <tr><td><img src="dist/icons/script.svg" alt=""><span class="win2k-listview-label">border-radius.htc</span></td><td>hacks</td><td>12 KB</td></tr>
           <tr><td><img src="dist/icons/folder.svg" alt=""><span class="win2k-listview-label">node_modules</span></td><td>of the consumer</td><td>412 MB</td></tr>
         </tbody>
       </table>
@@ -308,12 +311,12 @@ Bundlers and themes for existing sites: see Help.
   <ul class="win2k-menu win2k-start-menu" role="menu" aria-label="Start">
     <li class="win2k-start-banner" role="none">win2kcss</li>
     <li role="none">
-      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/program.svg" alt=""><span><u>P</u>rograms</span></button>
+      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/programs.svg" alt=""><span><u>P</u>rograms</span></button>
       <ul class="win2k-menu" role="menu" aria-label="Programs">
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="components"><img src="dist/icons/computer.svg" alt=""><span><u>C</u>omponents</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" alt=""><span><u>M</u>ines</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/text.svg" alt=""><span><u>N</u>otepad</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/settings.svg" alt=""><span><u>T</u>ask Manager</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/notepad.svg" alt=""><span><u>N</u>otepad</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/monitor-graph.svg" alt=""><span><u>T</u>ask Manager</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="welcome"><img src="dist/icons/logo.svg" alt=""><span><u>W</u>elcome</span></button></li>
       </ul>
     </li>

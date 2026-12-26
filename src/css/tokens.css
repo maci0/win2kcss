@@ -25,13 +25,12 @@
   --sys-window: #ffffff;
   --sys-window-text: #000000;
   --sys-frame: #000000;
-  /* Title bar gradient: white on --sys-title-grad is 1.7:1, so text stays over <=-mid (9:1) before fading. */
+  /* A title bar fades from its first color to the -grad one; see --win2k-title-fade. White on
+     --sys-title-grad is 1.7:1, so the text ends over a middle color: --sys-title-mid, or a mix (9:1). */
   --sys-title: #0a246a;
-  --sys-title-mid: #2b4983; /* not a system color */
   --sys-title-grad: #a6caf0;
   --sys-title-text: #ffffff;
   --sys-ititle: #707070; /* was #808080, 3.9:1 under white; now 5:1 */
-  --sys-ititle-mid: #757575; /* not a system color */
   --sys-ititle-grad: #c0c0c0;
   --sys-ititle-text: #ffffff; /* was #d4d0c8 */
   --sys-sel: #0a246a;
@@ -55,9 +54,12 @@
   /* Min clickable height; 0px keeps period heights (23px buttons, 21px fields, 17px menus, 13px rows). */
   --win2k-target: 0px;
 
-  /* 1px bevel line; snapped to 1 device pixel at fractional zoom below. */
+  /* 1px bevel line; whole device pixels at other scales, see below. */
   --win2k-px: 1px;
   --_aa: 0px;
+
+  /* How far title bars fade to their second color: 0% paints them flat. */
+  --win2k-title-fade: 100%;
 
   /* Title-bar zoom duration on minimize/maximize. */
   --win2k-zoom: 0.2s;
@@ -72,24 +74,151 @@
   --win2k-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v3H6v1H5v1H4v1H3v1H2V6H1V5H0V2h1v1h1v1h1V3h1V2h1V1h1z'/%3E%3C/svg%3E");
 }
 
-@media (1.05dppx <= resolution <= 1.15dppx) {
+/* Lines of whole device pixels at every scale: a step for each common zoom level, close enough
+   for the scales up to the next. Rounded up, since Chromium blurs a line that is a hair too thin. */
+@media (resolution < 1dppx) {
   :where(:root) {
-    --win2k-px: 0.90909px;
+    --win2k-px: 1.11112px;
   }
 }
-@media (1.2dppx <= resolution <= 1.3dppx) {
+@media (resolution < 0.89dppx) {
+  :where(:root) {
+    --win2k-px: 1.25001px;
+  }
+}
+@media (resolution < 0.79dppx) {
+  :where(:root) {
+    --win2k-px: 1.33334px;
+  }
+}
+@media (resolution < 0.74dppx) {
+  :where(:root) {
+    --win2k-px: 1.49254px;
+  }
+}
+@media (resolution < 0.66dppx) {
+  :where(:root) {
+    --win2k-px: 2px;
+  }
+}
+@media (resolution >= 1.09dppx) {
+  :where(:root) {
+    --win2k-px: 0.9091px;
+  }
+}
+@media (resolution >= 1.12dppx) {
+  :where(:root) {
+    --win2k-px: 0.88889px;
+  }
+}
+@media (resolution >= 1.2dppx) {
+  :where(:root) {
+    --win2k-px: 0.83334px;
+  }
+}
+@media (resolution >= 1.25dppx) {
   :where(:root) {
     --win2k-px: 0.8px;
   }
 }
-@media (1.45dppx <= resolution <= 1.55dppx) {
+@media (resolution >= 1.33dppx) {
+  :where(:root) {
+    --win2k-px: 0.75188px;
+  }
+}
+@media (resolution >= 1.37dppx) {
+  :where(:root) {
+    --win2k-px: 0.72728px;
+  }
+}
+@media (resolution >= 1.5dppx) {
   :where(:root) {
     --win2k-px: 0.66667px;
   }
 }
-@media (1.7dppx <= resolution <= 1.8dppx) {
+@media (resolution >= 1.64dppx) {
+  :where(:root) {
+    --win2k-px: 0.60607px;
+  }
+}
+@media (resolution >= 1.75dppx) {
   :where(:root) {
     --win2k-px: 0.57143px;
+  }
+}
+@media (resolution >= 1.8dppx) {
+  :where(:root) {
+    --win2k-px: 0.55556px;
+  }
+}
+@media (resolution >= 1.87dppx) {
+  :where(:root) {
+    --win2k-px: 0.53334px;
+  }
+}
+@media (resolution >= 2dppx) {
+  :where(:root) {
+    --win2k-px: 1px;
+  }
+}
+@media (resolution >= 2.2dppx) {
+  :where(:root) {
+    --win2k-px: 0.9091px;
+  }
+}
+@media (resolution >= 2.25dppx) {
+  :where(:root) {
+    --win2k-px: 0.88889px;
+  }
+}
+@media (resolution >= 2.4dppx) {
+  :where(:root) {
+    --win2k-px: 0.83334px;
+  }
+}
+@media (resolution >= 2.5dppx) {
+  :where(:root) {
+    --win2k-px: 0.8px;
+  }
+}
+@media (resolution >= 2.62dppx) {
+  :where(:root) {
+    --win2k-px: 0.76191px;
+  }
+}
+@media (resolution >= 2.75dppx) {
+  :where(:root) {
+    --win2k-px: 0.72728px;
+  }
+}
+@media (resolution >= 2.81dppx) {
+  :where(:root) {
+    --win2k-px: 0.71112px;
+  }
+}
+@media (resolution >= 3dppx) {
+  :where(:root) {
+    --win2k-px: 1px;
+  }
+}
+@media (resolution >= 3.3dppx) {
+  :where(:root) {
+    --win2k-px: 0.9091px;
+  }
+}
+@media (resolution >= 3.5dppx) {
+  :where(:root) {
+    --win2k-px: 0.85715px;
+  }
+}
+@media (resolution >= 3.75dppx) {
+  :where(:root) {
+    --win2k-px: 0.8px;
+  }
+}
+@media (resolution >= 4dppx) {
+  :where(:root) {
+    --win2k-px: 1px;
   }
 }
 
@@ -117,7 +246,6 @@
 /* 4.5:1 disabled text/title bars and 24px targets (WCAG 2.5.8) via opt-in or prefers-contrast. */
 :where(.win2k-accessible) {
   --sys-gray-text: #595959;
-  --sys-title-mid: #2f5d8a;
   --sys-title-grad: #2f5d8a;
   --sys-ititle-grad: #757575;
   --win2k-target: 24px;
@@ -125,7 +253,6 @@
 @media (prefers-contrast: more) {
   :where(:root) {
     --sys-gray-text: #595959;
-    --sys-title-mid: #2f5d8a;
     --sys-title-grad: #2f5d8a;
     --sys-ititle-grad: #757575;
   }
@@ -150,11 +277,13 @@
 /* System palette for forced-colors (gradient parts use forced-color-adjust: none). */
 @media (forced-colors: active) {
   :where(:root, .win2k-accurate) {
+    --sys-desktop: Canvas;
     --sys-face: ButtonFace;
     --sys-light: ButtonFace;
     --sys-hilight: ButtonBorder;
     --sys-shadow: ButtonBorder;
     --sys-dk-shadow: ButtonBorder;
+    --sys-frame: ButtonBorder;
     --sys-text: ButtonText;
     --sys-gray-text: GrayText;
     --sys-window: Canvas;
@@ -162,6 +291,9 @@
     --sys-sel: Highlight;
     --sys-sel-text: HighlightText;
     --sys-sel-focus: HighlightText;
+    --sys-info: Canvas;
+    --sys-info-text: CanvasText;
+    --win2k-desktop-text: CanvasText;
   }
 }
 
@@ -211,6 +343,10 @@
   /* One line: hot tool buttons and menu titles; status panes and progress bars. */
   --win2k-raised-thin: var(--_s) var(--_b), var(--_s) var(--_r), var(--_w) var(--_t), var(--_w) var(--_l);
   --win2k-sunken-thin: var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l);
+
+  /* An etched line: --_h across, --_v down. */
+  --_h: var(--_s) var(--_t), var(--_w) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat border-box;
+  --_v: var(--_s) var(--_l), var(--_w) var(--win2k-px) 0 / var(--win2k-px) 100% no-repeat border-box;
 
   /* 50% checkerboard mask. */
   --win2k-checker: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0 / var(--win2k-edge) var(--win2k-edge);

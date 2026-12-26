@@ -21,16 +21,18 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 4px 2px 2px;
-  background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0) 0 0 / 100% 2px no-repeat;
+  background: var(--_h);
 }
 
 /* Address bar: toolbar with a label and expanding input. */
 .win2k-toolbar > label {
-  margin: 0 6px 0 2px;
+  margin: 1px 6px 0 2px;
 }
 .win2k-toolbar > :is(.win2k-edit, .win2k-select) {
   flex: 1;
   min-width: 60px;
+  min-height: max(22px, var(--win2k-target)); /* as high as the buttons */
+  padding-top: 3px;
 }
 
 /* ===== Panes ===== */
@@ -156,7 +158,8 @@
   height: 4px;
   margin-left: 8px;
   background: var(--_sort) no-repeat;
-  color: var(--sys-shadow);
+  color: var(--sys-gray-text);
+  forced-color-adjust: none;
   vertical-align: middle;
   content: "";
 }
@@ -174,8 +177,11 @@
 
 /* 14px, or 17px with a small icon. */
 .win2k-table td {
-  height: max(14px, var(--win2k-target));
-  padding: 0 6px;
+  height: max(13px, var(--win2k-target));
+  padding: 1px 6px 0;
+}
+.win2k-table tr:has(img) > td {
+  padding-top: 0;
 }
 
 /* ===== Tree ===== */
@@ -216,13 +222,16 @@
 .win2k-tree li::before {
   position: absolute;
   inset: 0 auto 0 9px;
-  width: 1px;
-  background: repeating-linear-gradient(var(--sys-shadow) 0 1px, #0000 0 2px);
+  width: var(--win2k-px);
+  background: repeating-linear-gradient(var(--sys-gray-text) 0 var(--win2k-px), #0000 0 var(--win2k-edge));
   forced-color-adjust: none;
   content: "";
 }
 .win2k-tree > li:first-child::before {
   top: var(--_mid);
+}
+.win2k-tree > li:only-child::before {
+  content: none;
 }
 .win2k-tree li:last-child::before {
   bottom: auto;
@@ -234,8 +243,8 @@
   top: var(--_mid);
   left: 9px;
   width: 10px;
-  height: 1px;
-  background: repeating-linear-gradient(90deg, var(--sys-shadow) 0 1px, #0000 0 2px);
+  height: var(--win2k-px);
+  background: repeating-linear-gradient(90deg, var(--sys-gray-text) 0 var(--win2k-px), #0000 0 var(--win2k-edge));
   forced-color-adjust: none;
   content: "";
 }
@@ -248,10 +257,10 @@
   box-sizing: border-box;
   width: 9px;
   height: 9px;
-  border: 1px solid var(--sys-shadow);
+  border: 1px solid var(--sys-gray-text);
   background:
-    linear-gradient(var(--sys-window-text) 0 0) center / 5px 1px no-repeat,
-    linear-gradient(var(--sys-window-text) 0 0) center / 1px 5px no-repeat,
+    linear-gradient(var(--sys-window-text) 0 0) center / calc(100% - 2px) var(--win2k-px) no-repeat,
+    linear-gradient(var(--sys-window-text) 0 0) center / var(--win2k-px) calc(100% - 2px) no-repeat,
     var(--sys-window);
   forced-color-adjust: none;
   content: "";
@@ -268,7 +277,7 @@
 .win2k-tree [aria-expanded="true"] > .win2k-tree-label::before,
 .win2k-disclosure[open] > summary::before {
   background-size:
-    5px 1px,
+    calc(100% - 2px) var(--win2k-px),
     0 0;
 }
 
@@ -287,7 +296,14 @@
 }
 .win2k-disclosure > summary:focus-visible {
   outline: 1px dotted currentColor;
-  outline-offset: -1px;
+  outline-offset: 1px;
+}
+
+.win2k-tree-label:has(> img) {
+  padding-bottom: 0;
+}
+.win2k-tree-label > img {
+  margin-bottom: 1px;
 }
 
 .win2k-tree [aria-expanded="false"] > ul {
@@ -391,13 +407,31 @@
     var(--sys-shadow) 0 2.1213px,
     var(--sys-hilight) 0 2.8284px
   );
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  -webkit-mask: linear-gradient(135deg, #0000 calc(50% - var(--_aa)), #000 calc(50% + var(--_aa)));
+  mask: linear-gradient(135deg, #0000 calc(50% - var(--_aa)), #000 calc(50% + var(--_aa)));
   forced-color-adjust: none;
+}
+.win2k-titlebar:has(.win2k-restore) ~ .win2k-statusbar > .win2k-grip {
+  display: none;
 }
 
 @media (forced-colors: active) {
   .win2k-header-item,
   .win2k-table th {
     border: 1px solid;
+  }
+  /* Lines are not disabled text. */
+  .win2k-tree,
+  .win2k-disclosure,
+  .win2k-header-item,
+  .win2k-table th {
+    --sys-gray-text: ButtonText;
+  }
+  /* The gray of an unfocused selection is lost. */
+  .win2k-tree :where([aria-selected="true"]) > .win2k-tree-label,
+  .win2k-listview [aria-selected="true"]:not(:has(.win2k-listview-label)),
+  .win2k-listview [aria-selected="true"] .win2k-listview-label {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
   }
 }

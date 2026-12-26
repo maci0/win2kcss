@@ -1,16 +1,72 @@
-/** Color schemes: five colors to pick, and the rest worked out so that text stays readable. */
+/** Color schemes: seven colors to pick, and the rest worked out so that text stays readable. */
 
-/** @typedef {{ desktop: string, face: string, title: string, titleGrad: string, window: string }} Seeds */
+/** @typedef {{ desktop: string, face: string, title: string, titleGrad: string, ititle: string, ititleGrad: string, window: string }} Seeds */
 
 /** @type {Record<string, Seeds>} */
 export const schemes = {
-  Standard: { desktop: "#3a6ea5", face: "#d4d0c8", title: "#0a246a", titleGrad: "#a6caf0", window: "#ffffff" },
-  Pine: { desktop: "#2d4a3e", face: "#cfd3c4", title: "#1f4d3a", titleGrad: "#a9cbb4", window: "#fdfdf6" },
-  Brick: { desktop: "#5b2a26", face: "#ddd0c4", title: "#7a2418", titleGrad: "#e3a987", window: "#fffaf2" },
-  Plum: { desktop: "#4b3b63", face: "#d3cbd9", title: "#4a2466", titleGrad: "#c9a9d6", window: "#ffffff" },
-  Slate: { desktop: "#4a5560", face: "#c4cad0", title: "#2b3a4a", titleGrad: "#a3b4c4", window: "#f8fafc" },
-  Mustard: { desktop: "#6b5a1e", face: "#e0d6b0", title: "#5c4a0c", titleGrad: "#d9c26a", window: "#fffdf0" },
-  Night: { desktop: "#101418", face: "#33383e", title: "#1c4f7c", titleGrad: "#6fa3c4", window: "#1b1e22" },
+  Standard: {
+    desktop: "#3a6ea5",
+    face: "#d4d0c8",
+    title: "#0a246a",
+    titleGrad: "#a6caf0",
+    ititle: "#707070",
+    ititleGrad: "#c0c0c0",
+    window: "#ffffff",
+  },
+  Pine: {
+    desktop: "#2d4a3e",
+    face: "#cfd3c4",
+    title: "#1f4d3a",
+    titleGrad: "#a9cbb4",
+    ititle: "#5f6f62",
+    ititleGrad: "#b4bfb0",
+    window: "#fdfdf6",
+  },
+  Brick: {
+    desktop: "#5b2a26",
+    face: "#ddd0c4",
+    title: "#7a2418",
+    titleGrad: "#e3a987",
+    ititle: "#7d6a60",
+    ititleGrad: "#cdbcae",
+    window: "#fffaf2",
+  },
+  Plum: {
+    desktop: "#4b3b63",
+    face: "#d3cbd9",
+    title: "#4a2466",
+    titleGrad: "#c9a9d6",
+    ititle: "#746a7c",
+    ititleGrad: "#c2b9c9",
+    window: "#ffffff",
+  },
+  Slate: {
+    desktop: "#4a5560",
+    face: "#c4cad0",
+    title: "#2b3a4a",
+    titleGrad: "#a3b4c4",
+    ititle: "#66717c",
+    ititleGrad: "#b6bfc8",
+    window: "#f8fafc",
+  },
+  Mustard: {
+    desktop: "#6b5a1e",
+    face: "#e0d6b0",
+    title: "#5c4a0c",
+    titleGrad: "#d9c26a",
+    ititle: "#7a6f48",
+    ititleGrad: "#cdc294",
+    window: "#fffdf0",
+  },
+  Night: {
+    desktop: "#101418",
+    face: "#33383e",
+    title: "#1c4f7c",
+    titleGrad: "#6fa3c4",
+    ititle: "#50585f",
+    ititleGrad: "#858e96",
+    window: "#1b1e22",
+  },
 };
 
 /** @param {string} hex */
@@ -58,7 +114,7 @@ function readable(color, text, ...on) {
  */
 export function derive(seeds) {
   const standard = /** @type {Seeds} */ (schemes.Standard);
-  const { desktop, face, title, titleGrad, window } = seeds;
+  const { desktop, face, title, titleGrad, ititle, ititleGrad, window } = seeds;
   /** @type {Record<string, string>} */
   const colors = {};
   if (desktop !== standard.desktop) colors["--sys-desktop"] = desktop;
@@ -91,6 +147,15 @@ export function derive(seeds) {
       "--sys-sel-focus": mix(title, "#ffffff", 0.8),
     });
   }
+  if (ititle !== standard.ititle || ititleGrad !== standard.ititleGrad) {
+    const text = ink(ititle);
+    Object.assign(colors, {
+      "--sys-ititle": ititle,
+      "--sys-ititle-mid": readable(mix(ititle, ititleGrad, 0.25), ititle, text),
+      "--sys-ititle-grad": ititleGrad,
+      "--sys-ititle-text": text,
+    });
+  }
   if (window !== standard.window) {
     colors["--sys-window"] = window;
     colors["--sys-window-text"] = ink(window);
@@ -101,14 +166,21 @@ export function derive(seeds) {
   return colors;
 }
 
-/** @param {Seeds} seeds */
-export const pack = ({ desktop, face, title, titleGrad, window }) =>
-  [desktop, face, title, titleGrad, window].map((color) => color.slice(1)).join("-");
+/** The order of the colors in a shared link. */
+const order = /** @type {const} */ (["desktop", "face", "title", "titleGrad", "window", "ititle", "ititleGrad"]);
 
-/** Reads what pack() wrote, from a shared link. @param {string} text @returns {Seeds | undefined} */
+/** @param {Seeds} seeds */
+export const pack = (seeds) => order.map((name) => seeds[name].slice(1)).join("-");
+
+/**
+ * Reads what pack() wrote, from a shared link. Links from before 0.6 have no colors for inactive title bars.
+ * @param {string} text
+ * @returns {Seeds | undefined}
+ */
 export function unpack(text) {
   const parts = text.split("-");
-  if (parts.length !== 5 || !parts.every((part) => /^[0-9a-f]{6}$/i.test(part))) return undefined;
-  const [desktop, face, title, titleGrad, window] = parts.map((part) => `#${part.toLowerCase()}`);
-  return /** @type {Seeds} */ ({ desktop, face, title, titleGrad, window });
+  if (![5, order.length].includes(parts.length) || !parts.every((part) => /^[0-9a-f]{6}$/i.test(part)))
+    return undefined;
+  const colors = Object.fromEntries(parts.map((part, i) => [order[i] ?? "", `#${part.toLowerCase()}`]));
+  return /** @type {Seeds} */ ({ ...schemes.Standard, ...colors });
 }

@@ -15,17 +15,19 @@
     <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 8px">
       <fieldset class="win2k-groupbox">
         <legend>Page Range</legend>
-        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range" checked> All</label><br>
-        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range"> Pages:</label>
-        <input class="win2k-edit" aria-label="Pages" value="1-65535" size="8">
+        <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range" checked> All</label>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range"> Pages:</label>
+          <input class="win2k-edit" aria-label="Pages" value="1-65535" size="8">
+        </div>
       </fieldset>
       <fieldset class="win2k-groupbox">
         <legend>Copies</legend>
         <label for="ex-copies">Number:</label>
         <span class="win2k-spinner">
           <input type="number" class="win2k-edit" id="ex-copies" value="1" min="1" max="999" style="width: 40px">
-          <button type="button" class="win2k-spin-up" aria-label="More"></button>
-          <button type="button" class="win2k-spin-down" aria-label="Fewer"></button>
+          <button type="button" class="win2k-spin-up" tabindex="-1" aria-label="More"></button>
+          <button type="button" class="win2k-spin-down" tabindex="-1" aria-label="Fewer"></button>
         </span>
       </fieldset>
     </div>

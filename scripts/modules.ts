@@ -27,7 +27,7 @@ function prose(comment: string): string {
   const lines = comment.split("\n").map((line) => line.replace(/^\s*\*? ?/, ""));
   const text = lines
     .join("\n")
-    .replace(/(^|\s)@(?:param|returns|typedef|property)[\s\S]*$/, "")
+    .replace(/(^|\s)@(?:param|returns|template|typedef|property)[\s\S]*$/, "")
     .trim();
   return text
     .split(/\n\s*\n/)
@@ -39,6 +39,17 @@ function prose(comment: string): string {
     )
     .join("\n");
 }
+
+/** Doc comments inside a type as line comments, without their tags. */
+const lineComments = (type: string) =>
+  type.replace(/\/\*\*([\s\S]*?)\*\/(\s*)/g, (_, comment: string, space: string) => {
+    const text = comment
+      .replace(/^\s*\* ?/gm, "")
+      .replace(/@(?:param|returns)[\s\S]*$/, "")
+      .replaceAll("`", "")
+      .trim();
+    return text ? `// ${text}${space}` : "";
+  });
 
 /** What `@returns {type} text` says, if it says something. */
 const returns = (comment: string) => comment.match(/@returns \{.+?\} ([A-Z][^\n]*)/)?.[1];
@@ -70,7 +81,7 @@ export async function modules(dir: string): Promise<Module[]> {
         .replace(/ = \{\}/g, "");
       const result = returns(comment);
       parts.push(
-        `<dt id="${fn}"><code>${highlight(signature.replace(/\n {4}/g, "\n  "), "js")}</code></dt><dd>${prose(comment)}${result ? `<p>Returns ${escapeHtml(result.charAt(0).toLowerCase() + result.slice(1)).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>` : ""}</dd>`,
+        `<dt id="${fn}"><code>${highlight(lineComments(signature).replace(/\n {4}/g, "\n  "), "js")}</code></dt><dd>${prose(comment)}${result ? `<p>Returns ${escapeHtml(result.charAt(0).toLowerCase() + result.slice(1)).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>` : ""}</dd>`,
       );
     }
     out.push({

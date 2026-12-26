@@ -66,6 +66,7 @@
     linear-gradient(45deg, #0000 46%, currentColor 0 54%, #0000 0) center / 8px 8px no-repeat,
     linear-gradient(-45deg, #0000 46%, currentColor 0 54%, #0000 0) center / 8px 8px no-repeat;
   color: inherit;
+  forced-color-adjust: none;
 }
 .win2k-balloon-close:is(:hover, :focus-visible) {
   border-color: currentColor;
@@ -94,11 +95,11 @@
   box-sizing: border-box;
   width: 43px;
   height: 43px;
-  padding: 3.5px;
-  border: 2px solid transparent;
+  padding: 5px;
 }
 .win2k-switcher-icons > [aria-current] {
-  border-color: var(--sys-sel);
+  outline: 2px solid var(--sys-sel);
+  outline-offset: -2px;
 }
 .win2k-switcher-icons img {
   display: block;
@@ -144,11 +145,12 @@
   width: max(46px, var(--win2k-target) + 16px);
   margin: 6px 0 8px;
   background:
-    var(--_long) 0 6% / 100% 1px no-repeat,
-    var(--_short) 0 28% / 100% 1px no-repeat,
-    var(--_long) 0 50% / 100% 1px no-repeat,
-    var(--_short) 0 72% / 100% 1px no-repeat,
-    var(--_long) 0 94% / 100% 1px no-repeat;
+    var(--_long) 0 6% / 100% var(--win2k-px) no-repeat,
+    var(--_short) 0 28% / 100% var(--win2k-px) no-repeat,
+    var(--_long) 0 50% / 100% var(--win2k-px) no-repeat,
+    var(--_short) 0 72% / 100% var(--win2k-px) no-repeat,
+    var(--_long) 0 94% / 100% var(--win2k-px) no-repeat;
+  forced-color-adjust: none;
 }
 .win2k-volume-scale > .win2k-trackbar {
   height: 98px;

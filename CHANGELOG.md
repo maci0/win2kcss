@@ -7,6 +7,26 @@ Notable changes to this project.
 ### Added
 
 - `start.svg`, an icon for the Start button: a waving window with a blue title bar over three colored panes. The demo desktop and the examples use it; `logo.svg` is unchanged.
+- 124 icons, 169 in total: file types, folders, drives, network, printing, devices, settings, actions, and four overlays (`overlay-shortcut`, `overlay-shared`, `overlay-offline`, `overlay-locked`) to lay over another icon.
+- `--win2k-title-fade` sets how far title bars fade from `--sys-title` to `--sys-title-grad`, as "Fade title bars" did in Windows: `100%` by default, `0%` for one flat color. The demo's Display Properties has a check box for it and colors for inactive title bars.
+
+### Changed
+
+- Edges, ticks, dither patterns, and tree lines are whole device pixels at more zoom steps and display scales, from 50% to 400%.
+- Text and small icons no longer start between two pixels in buttons, fields, menus, toolbars, tables, trees, and the taskbar, so rows look the same in every browser and scroll container.
+- The trackbar thumb is hatched while held or disabled.
+- Tree lines, toggle boxes, and sort arrows use `--sys-gray-text` instead of `--sys-shadow`, and stay visible on dark schemes. The standard colors are the same.
+- A maximized window has no size grip.
+- The README, demo, and documentation name `win2k.min.css` and say that its 11.5 KB is minified and gzipped.
+- `round()` in the progress bar and trackbar needs Chrome 125, Firefox 118, or Safari 15.4.
+
+### Fixed
+
+- Arrow keys in a menu close the submenu a resting pointer opened, so only one item is highlighted.
+- Scroll bars of flex and grid boxes had a gap beside each arrow button in Chromium.
+- In forced colors mode separators, balloon tails and close buttons, sort arrows, drag frames, volume marks, and the text of a flashing task button were missing, a highlighted disabled menu item was unreadable, and an unfocused selection had no mark.
+- Focus shows on menu titles, spinner buttons, and links that had no dotted line.
+- Documentation and demo: tables, examples, and the toolbar fit phones, and windows fit low screens.
 
 ## 0.5.1 - 2026-12-26
 

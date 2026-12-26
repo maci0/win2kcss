@@ -27,7 +27,7 @@ for (const [name, map] of Object.entries(edges)) {
   });
 }
 
-test("edge lines stay one device pixel at 150% zoom", async ({ page }) => {
+test("edge lines stay one device pixel at any zoom", async ({ page }) => {
   await show(
     page,
     `<button class="win2k-button" style="${at(10, 10, "width:40px;height:20px;min-width:0")}"></button>`,
@@ -39,6 +39,22 @@ test("edge lines stay one device pixel at 150% zoom", async ({ page }) => {
   expect(row.startsWith("W.")).toBe(true);
   expect(row.endsWith(".sD")).toBe(true);
   expect(row.length).toBe(40 * scale);
+});
+
+test("frames and lines have no blended pixels at any zoom", async ({ page }) => {
+  const parts = [
+    `<fieldset class="win2k-groupbox" style="${at(8, 8, "width:41px;height:23px")}"></fieldset>`,
+    `<input class="win2k-edit" style="${at(63, 9, "width:45px")}">`,
+    `<input type="checkbox" class="win2k-checkbox" style="${at(121, 11, "")}">`,
+    `<div class="win2k-statusbar" style="${at(9, 43, "width:47px")}"><span class="win2k-statusbar-pane"></span></div>`,
+    `<hr class="win2k-separator" style="${at(65, 51, "width:43px;margin:0")}">`,
+    `<span class="win2k-gripper" style="${at(121, 43, "height:19px")}"></span>`,
+    `<input type="range" class="win2k-trackbar" style="${at(9, 73, "width:99px")}">`,
+    `<progress class="win2k-progress" value="1" style="${at(9, 107, "width:97px")}"></progress>`,
+  ];
+  await show(page, parts.join(""), accurate);
+  const map = await pixels(page, { x: 0, y: 0, width: 144, height: 128 });
+  expect(map.filter((row) => row.includes("?"))).toEqual([]);
 });
 
 test("default button", async ({ page }) => {
@@ -196,4 +212,44 @@ test("scroll bar", async ({ page, browserName }) => {
     ".ssssssssssssssD",
     "DDDDDDDDDDDDDDDD",
   ]);
+});
+
+/* Chromium turns the buttons of a flex or grid scroller into boxes, and a second pair then takes up room. */
+test("scroll bar of a flex or grid box", async ({ page, browserName }) => {
+  test.skip(browserName === "firefox", "Firefox draws its own scroll bars and takes only two colors");
+  const box = (display: string, x: number) =>
+    `<div style="${at(x, 10, `display:${display};width:60px;height:100px;overflow-y:scroll`)}"><div style="height:300px"></div></div>`;
+  await show(page, box("block", 0) + box("flex", 60) + box("grid", 120), accurate);
+  const bar = (x: number) => pixels(page, { x: x + 44, y: 10, width: 16, height: 100 });
+  const plain = await bar(0);
+  expect(await bar(60)).toEqual(plain);
+  expect(await bar(120)).toEqual(plain);
+});
+
+test("--win2k-title-fade sets how far a title bar fades", async ({ page }) => {
+  const bar = (fade: string, y: number) =>
+    `<div class="win2k-titlebar" style="${at(10, y, `width:200px;margin:0;--win2k-title-fade:${fade}`)}"></div>`;
+  const colors = "<style>.win2k{--sys-title:#000;--sys-title-grad:#fff}</style>";
+  await show(page, bar("0%", 10) + bar("100%", 40), { ...accurate, head: accurate.head + colors });
+  const row = async (y: number) => (await pixels(page, { x: 10, y, width: 200, height: 1 }))[0] ?? "";
+  expect(await row(15)).toBe("K".repeat(200));
+  expect(await row(45)).toMatch(/^K.*[^K]$/);
+});
+
+test.describe("with forced colors", () => {
+  test.use({ contextOptions: { forcedColors: "active" } });
+  test("separators, tails and sort arrows are still drawn", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
+    await show(
+      page,
+      `<hr class="win2k-separator" style="${at(10, 10, "width:20px;margin:0")}">
+<div class="win2k-balloon" style="${at(10, 20, "width:80px")}">Text</div>
+<div class="win2k-header" style="${at(10, 90, "width:80px")}"><div class="win2k-header-item" aria-sort="ascending"><button></button></div></div>`,
+    );
+    const drawn = async (x: number, y: number, width: number, height: number) =>
+      new Set((await pixels(page, { x, y, width, height })).join("")).size > 1;
+    expect(await drawn(10, 9, 20, 4)).toBe(true);
+    expect(await drawn(12, 27, 20, 10)).toBe(true);
+    expect(await drawn(18, 93, 20, 12)).toBe(true);
+  });
 });

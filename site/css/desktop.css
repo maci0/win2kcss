@@ -127,18 +127,27 @@ body {
 .explorer.wide > :is(.win2k-tree, .win2k-splitter) {
   display: none;
 }
-#components-list tr > :first-child {
+#components-list .win2k-table {
+  table-layout: fixed;
+}
+#components-list td {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-#components-list tr > :last-child {
-  white-space: normal;
+#components-list th:first-child {
+  width: 185px;
 }
-.win2k-table td > img {
-  vertical-align: -4px;
+/* All pages take the height of the highest. */
+#display .win2k-content {
+  display: grid;
 }
-
 #display .win2k-tab-page {
-  min-height: 190px;
+  grid-area: 2 / 1;
+}
+#display .win2k-tab-page[hidden] {
+  display: block;
+  visibility: hidden;
 }
 #display p {
   margin: 10px 0 0;
@@ -153,6 +162,7 @@ body {
 }
 #scheme-css {
   margin: 4px 0 8px;
+  font-family: var(--win2k-font-mono);
 }
 #display-buttons {
   margin-top: 8px;
@@ -226,7 +236,7 @@ body {
   width: var(--cell);
   height: var(--cell);
   margin: 0;
-  padding: 0;
+  padding: 2px 0 0 1px;
   border: 0;
   background:
     linear-gradient(var(--sys-shadow) 0 0) 0 0 / 100% 1px no-repeat,
@@ -245,12 +255,12 @@ body {
 .cell.flag {
   background:
     var(--win2k-raised),
-    url("../icons/flag.svg") center / 75% no-repeat,
+    url("../icons/flag.svg") center / contain no-repeat,
     var(--sys-face);
 }
 .cell.mine {
   background:
-    url("../icons/mine.svg") center / 75% no-repeat,
+    url("../icons/mine.svg") center / 88% no-repeat,
     var(--sys-face);
 }
 .cell.hit {
@@ -344,8 +354,19 @@ body {
   }
 }
 @media (height < 520px) {
-  #welcome {
+  .win2k-desktop > .win2k-window {
+    max-height: calc(100% - 8px);
+  }
+  #welcome,
+  #notepad,
+  #components,
+  #display,
+  #tasks,
+  #trash {
     top: 4px;
+  }
+  #welcome .win2k-wizard-page {
+    min-height: 0;
   }
 }
 

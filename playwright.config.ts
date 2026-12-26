@@ -25,13 +25,21 @@ export default defineConfig({
   timeout: 20_000,
   forbidOnly: !!process.env.CI,
   reporter: [["list"]],
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.0005, animations: "disabled", caret: "hide" } },
+  expect: {
+    timeout: 10_000, // WebKit takes seconds for the whole sheet
+    toHaveScreenshot: { maxDiffPixelRatio: 0.0005, animations: "disabled", caret: "hide", scale: "device" },
+  },
   use: { trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: chromium },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"], deviceScaleFactor: 1 } },
-    { name: "chromium-125", use: zoomed(1.25), testMatch: "visual.spec.ts", grep: /components/ },
+    {
+      name: "chromium-125",
+      use: zoomed(1.25),
+      testMatch: ["visual.spec.ts", "pixels.spec.ts"],
+      grep: /zoom|components/,
+    },
     {
       name: "chromium-150",
       use: zoomed(1.5),

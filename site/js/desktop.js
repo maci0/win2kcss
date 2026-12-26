@@ -107,7 +107,7 @@ const notepad = {
     messageBox({
       title: "About Notepad",
       text: "Notepad for win2kcss\nA textarea with a menu bar.",
-      icon: new URL("../dist/icons/text.svg", import.meta.url).href,
+      icon: new URL("../dist/icons/notepad.svg", import.meta.url).href,
     }),
 };
 $("#notepad").addEventListener("win2k:select", (event) => {
@@ -166,8 +166,9 @@ const pickers = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll
 const standard = /** @type {import("./schemes.js").Seeds} */ (schemes.Standard);
 const contrast = find("#effect-contrast", HTMLInputElement);
 const drag = find("#effect-drag", HTMLInputElement);
+const fade = find("#effect-fade", HTMLInputElement);
 
-let seeds = settings.seeds ?? standard;
+let seeds = { ...standard, ...settings.seeds };
 
 /** Shows the chosen colors everywhere. */
 function paint() {
@@ -175,17 +176,27 @@ function paint() {
   for (const name of [...root.style]) if (name.startsWith("--sys-")) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
   root.classList.toggle("win2k-accessible", contrast.checked);
+  if (fade.checked) root.style.removeProperty("--win2k-title-fade");
+  else root.style.setProperty("--win2k-title-fade", "0%");
   const same = Object.entries(schemes).find(([, other]) => pack(other) === pack(seeds));
   custom.hidden = Boolean(same);
   scheme.value = same?.[0] ?? "Custom";
   for (const input of pickers)
     input.value = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
-  const lines = Object.entries(colors).map(([name, value]) => `  ${name}: ${value};\n`);
+  const flat = fade.checked ? {} : { "--win2k-title-fade": "0%" };
+  const lines = Object.entries({ ...colors, ...flat }).map(([name, value]) => `  ${name}: ${value};\n`);
   css.value = lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n";
   return colors;
 }
 function change() {
-  save({ ...load(), seeds, accessible: contrast.checked, outline: !drag.checked, colors: paint() });
+  save({
+    ...load(),
+    seeds,
+    accessible: contrast.checked,
+    outline: !drag.checked,
+    flat: !fade.checked,
+    colors: paint(),
+  });
 }
 
 const custom = new Option("Custom");
@@ -203,12 +214,14 @@ for (const input of pickers) {
 }
 contrast.checked = settings.accessible === true;
 drag.checked = settings.outline !== true;
-for (const input of [contrast, drag]) input.addEventListener("change", change);
+fade.checked = settings.flat !== true;
+for (const input of [contrast, drag, fade]) input.addEventListener("change", change);
 onClick("#display-ok", () => shell.close($("#display")));
 onClick("#display-reset", () => {
   seeds = standard;
   contrast.checked = false;
   drag.checked = true;
+  fade.checked = true;
   change();
 });
 onClick("#copy-css", () => copy(css.value, "The CSS"));

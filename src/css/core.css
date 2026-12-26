@@ -17,6 +17,9 @@
 :where(.win2k, [data-theme="win2k"]) :any-link {
   color: var(--sys-hot);
 }
+:where(.win2k, [data-theme="win2k"]) :where(:any-link:focus-visible) {
+  outline: 1px dotted;
+}
 
 :is(.win2k, [data-theme="win2k"]) ::selection,
 [class*="win2k-"]::selection {
@@ -120,8 +123,10 @@
 /* Three-part gradient keeps title text over a readable color regardless of length. */
 .win2k-titlebar {
   --_from: var(--sys-title);
-  --_mid: var(--sys-title-mid);
-  --_to: var(--sys-title-grad);
+  --_grad: var(--sys-title-grad);
+  --_text: var(--sys-title-mid, color-mix(in srgb, var(--_from) 79%, var(--_grad)));
+  --_mid: color-mix(in srgb, var(--_text) var(--win2k-title-fade), var(--_from));
+  --_to: color-mix(in srgb, var(--_grad) var(--win2k-title-fade), var(--_from));
   display: flex;
   flex: none;
   align-items: center;
@@ -130,7 +135,7 @@
   padding: 0 2px;
   overflow: clip;
   overflow-clip-margin: 5px;
-  background: linear-gradient(90deg, var(--_from) 50%, var(--_to) 0);
+  background: linear-gradient(90deg, var(--_from) 40px, var(--_to) 0); /* behind the icon, and the buttons */
   color: var(--sys-title-text);
   font-weight: 700;
   white-space: nowrap;
@@ -143,8 +148,8 @@
 
 .win2k-inactive > .win2k-titlebar {
   --_from: var(--sys-ititle);
-  --_mid: var(--sys-ititle-mid);
-  --_to: var(--sys-ititle-grad);
+  --_grad: var(--sys-ititle-grad);
+  --_text: var(--sys-ititle-mid, color-mix(in srgb, var(--_from) 94%, var(--_grad)));
   color: var(--sys-ititle-text);
 }
 
@@ -162,7 +167,7 @@
   align-self: stretch;
   min-width: 0;
   margin: 0;
-  padding: 0 6px 0 2px;
+  padding: 1px 6px 0 2px;
   overflow: hidden;
   background: linear-gradient(90deg, var(--_from), var(--_mid));
   font: inherit;
@@ -198,7 +203,7 @@
 
 .win2k-titlebar-btn:focus-visible {
   outline: 1px dotted var(--sys-text);
-  outline-offset: -4px;
+  outline-offset: -2px; /* around the glyph */
 }
 
 .win2k-titlebar-btn::after {
@@ -214,14 +219,26 @@
   translate: 1px 1px;
 }
 
-.win2k-minimize {
-  --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M4 9h6v2H4z'/%3E%3C/svg%3E");
-}
+/* Plain boxes, which stay sharp at every scale. */
+.win2k-minimize,
 .win2k-maximize {
-  --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M3 2h9v9H3zm1 2v6h7V4z' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --_glyph: none;
+}
+.win2k-minimize::after {
+  inset: calc(50% + 2px) auto auto calc(50% - 4px);
+  width: 6px;
+  height: 2px;
+}
+.win2k-maximize::after {
+  inset: calc(50% - 5px) auto auto calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  border: 1px solid;
+  border-top-width: 2px;
+  background: none;
 }
 .win2k-restore {
-  --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M5 2h6v6H9v3H3V5h2zm1 2v1h3v2h1V4zM4 7v3h4V7z' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' shape-rendering='crispEdges'%3E%3Cpath d='M5 2h6v6H9v3H3V5h2zm1 2v1h3v2h1V4zM4 7v3h4V7z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
 .win2k-close {
   --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' shape-rendering='crispEdges'%3E%3Cpath d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v1H9v1h1v1h1v1h1v1h-2V9H9V8H7v1H6v1H4V9h1V8h1V7h1V6H6V5H5V4H4z'/%3E%3C/svg%3E");
@@ -319,6 +336,7 @@
   );
   mix-blend-mode: difference;
   pointer-events: none;
+  forced-color-adjust: none;
 }
 
 /* Flying title bar for minimize/maximize; animation-duration exposes --win2k-zoom to JS. */
@@ -326,7 +344,11 @@
   position: fixed;
   z-index: 2147483000;
   height: 18px;
-  background: linear-gradient(90deg, var(--sys-title), var(--sys-title-grad));
+  background: linear-gradient(
+    90deg,
+    var(--sys-title),
+    color-mix(in srgb, var(--sys-title-grad) var(--win2k-title-fade), var(--sys-title))
+  );
   animation-duration: var(--win2k-zoom);
   pointer-events: none;
 }
@@ -398,11 +420,15 @@
 
 .win2k-menubar-item {
   min-height: max(18px, var(--win2k-target));
-  padding: 0 6px;
+  padding: 1px 6px 0;
 }
 
 .win2k-menubar-item:is(:hover, :focus-visible) {
   background: var(--win2k-raised-thin);
+}
+.win2k-menubar-item:focus-visible {
+  outline: 1px dotted;
+  outline-offset: -3px;
 }
 
 .win2k-menubar-item[aria-expanded="true"] {
@@ -457,7 +483,7 @@
   --_glyph: var(--win2k-tick);
 }
 .win2k-menu-item[role="menuitemradio"] {
-  --_glyph: radial-gradient(circle at 5px 4px, #000 1.95px, #0000 0);
+  --_glyph: radial-gradient(circle at 5px 4px, #000 calc(1.95px - var(--_aa)), #0000 calc(1.95px + var(--_aa)));
 }
 .win2k-menu-item[aria-checked="true"]::before {
   left: 3px;
@@ -478,20 +504,21 @@
 
 /* Etched divider: horizontal in menus/dialogs, vertical in toolbars. */
 .win2k-separator {
-  height: 2px;
+  height: var(--win2k-edge);
   margin: 4px 1px 3px;
   border: 0;
-  background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0);
+  background: var(--_h);
+  forced-color-adjust: none;
 }
 .win2k-separator[aria-orientation="vertical"],
 .win2k-toolbar > .win2k-separator,
 .win2k-taskbar > .win2k-separator {
   flex: none;
   align-self: stretch;
-  width: 2px;
+  width: var(--win2k-edge);
   height: auto;
   margin: 1px 3px;
-  background: linear-gradient(90deg, var(--sys-shadow) 50%, var(--sys-hilight) 0);
+  background: var(--_v);
 }
 
 /* Toolbar or taskbar band gripper. */
@@ -554,12 +581,12 @@
 }
 
 .win2k-button[aria-pressed="true"] {
-  padding: 1px 9px 0 11px;
+  padding: 2px 9px 0 11px;
   background: var(--win2k-pressed), var(--win2k-dither);
 }
 
 .win2k-button:active {
-  padding: 1px 10px 0 12px;
+  padding: 2px 10px 0 12px;
   background:
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - var(--win2k-edge)) calc(100% - var(--win2k-edge))
     no-repeat padding-box,
@@ -582,7 +609,7 @@
   min-width: max(23px, var(--win2k-target));
   min-height: max(22px, var(--win2k-target));
   margin: 0;
-  padding: 0 3px;
+  padding: 1px 3px 0; /* odd, like the line of text; the icon is even and moves up */
   border: var(--win2k-px) solid transparent;
   background: none;
   text-decoration: none;
@@ -592,6 +619,7 @@
 .win2k-tool > img {
   width: 16px;
   height: 16px;
+  margin-top: -1px;
 }
 
 .win2k-tool:is(:hover, :focus-visible) {
@@ -600,7 +628,7 @@
 }
 
 .win2k-tool:is(:active, [aria-pressed="true"], [aria-expanded="true"]) {
-  padding: 1px 2px 0 4px;
+  padding: 3px 2px 0 4px;
   background: var(--win2k-sunken-thin);
 }
 
@@ -630,7 +658,7 @@
 .win2k-select {
   min-height: max(21px, var(--win2k-target));
   margin: 0;
-  padding: 1px 3px 2px;
+  padding: 2px 3px;
 }
 
 .win2k-edit {
@@ -638,7 +666,6 @@
 }
 
 textarea.win2k-edit {
-  padding: 2px 3px;
   resize: none;
 }
 
@@ -671,8 +698,8 @@ textarea.win2k-edit {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: max(16px, var(--win2k-target));
-  padding-bottom: 1px;
+  min-height: max(17px, var(--win2k-target));
+  vertical-align: top; /* rows of whole pixels */
 }
 
 .win2k-checkbox,
@@ -734,9 +761,11 @@ textarea.win2k-edit {
 :is(.win2k-edit, .win2k-select, .win2k-checkbox, .win2k-radio):disabled {
   --_fill: var(--sys-face);
   --_arrow: var(--sys-gray-text);
-  background-color: var(--sys-face);
   color: var(--sys-gray-text);
   opacity: 1;
+}
+:is(.win2k-edit, .win2k-select, .win2k-checkbox):disabled {
+  background-color: var(--sys-face);
 }
 
 /* ===== Group box ===== */
@@ -890,7 +919,7 @@ textarea.win2k-edit {
   .win2k-radio {
     width: 12px;
     height: 12px;
-    margin-left: 1px;
+    margin: 0 0 1px 1px;
     border: 0;
     color: var(--sys-window-text);
     background:
@@ -942,6 +971,10 @@ textarea.win2k-edit {
     &::-webkit-scrollbar-thumb {
       background: var(--win2k-frame), var(--sys-face);
     }
+    /* In a flex or grid scroller the second pair of buttons would take up room. */
+    &::-webkit-scrollbar-button {
+      display: none;
+    }
     &::-webkit-scrollbar-button:single-button {
       display: block;
       width: 16px;
@@ -989,17 +1022,27 @@ textarea.win2k-edit {
   .win2k-titlebar {
     border-bottom: 1px solid;
   }
+  .win2k-taskbar,
+  .win2k-wizard > .win2k-buttons {
+    border-top: 1px solid;
+  }
   .win2k-button.win2k-default {
     border: 3px solid;
   }
   /* Repeated [class] outweighs pressed states in other sheets. */
-  [class][class][class*="win2k-"]:is([aria-pressed="true"], .win2k-menubar-item[aria-expanded="true"]) {
+  [class][class][class*="win2k-"]:is(
+    [aria-pressed="true"]:not(.win2k-icon),
+    .win2k-menubar-item[aria-expanded="true"]
+  ) {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
   }
   [class*="win2k-"]:focus-visible {
     outline: 2px solid Highlight;
+  }
+  .win2k-menu-item[aria-disabled="true"]:is(:hover, :focus) {
+    background: Canvas;
   }
 }
 

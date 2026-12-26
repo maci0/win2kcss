@@ -10,6 +10,7 @@ body {
   height: 100dvh;
   padding: 0;
   border: 0;
+  background: var(--sys-face);
 }
 
 .help > .win2k-titlebar {
@@ -103,6 +104,11 @@ article code {
   font-family: var(--win2k-font-mono);
   font-size: 12px;
 }
+/* Names have hyphens; a line does not end at one. */
+article :is(p, li, dd, td) > code,
+.whole {
+  white-space: nowrap;
+}
 
 kbd {
   font: inherit;
@@ -157,6 +163,9 @@ article > .win2k-listview td {
 article > .win2k-listview td:first-child {
   white-space: nowrap;
 }
+article > .win2k-listview td code {
+  line-height: 0; /* the row keeps the height of its other text */
+}
 
 .chip {
   display: inline-block;
@@ -184,10 +193,10 @@ article > .win2k-listview td:first-child {
 }
 /* Room for a menu to open in. */
 .demo:has(> .win2k-menubar) {
-  min-height: 190px;
+  min-height: 60px;
 }
-.demo:has(> .win2k-desktop, .win2k-taskbar) {
-  padding: 16px;
+.demo:has(> .win2k-menubar [aria-expanded]) {
+  min-height: 190px;
 }
 .demo > p {
   margin: 0;
@@ -234,8 +243,10 @@ article > .win2k-listview td:first-child {
   -webkit-user-select: text; /* Safari */
   user-select: text;
 }
-.code > pre:focus-visible,
-#topic:focus-visible {
+#topic {
+  outline: 0;
+}
+.code > pre:focus-visible {
   outline: 1px dotted var(--sys-window-text);
   outline-offset: -3px;
 }
@@ -249,6 +260,10 @@ article > .win2k-listview td:first-child {
 }
 .t {
   color: #800000;
+}
+.a,
+.s {
+  white-space: nowrap;
 }
 .a {
   color: #b00000;
@@ -305,8 +320,10 @@ article .icons {
 }
 .icons > li {
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: 4px;
+  text-align: center;
 }
 
 /* ===== Phones: the page scrolls and the contents cover it ===== */
@@ -343,6 +360,12 @@ article .icons {
   article code {
     font-size: 13px;
   }
+  article :is(p, li, dd, td) > code,
+  .whole,
+  .a,
+  .s {
+    white-space: inherit;
+  }
   article,
   .pages {
     padding: 0 12px;
@@ -354,8 +377,18 @@ article .icons {
   .reference:not(.functions) dt {
     margin-top: 10px;
   }
+  /* No room for the sheet. */
+  [aria-label="Classes"] :is(th, td):last-child {
+    display: none;
+  }
+  [aria-label="Classes"] td {
+    overflow-wrap: anywhere;
+  }
   .demo {
     padding: 12px;
+  }
+  .demo > * {
+    max-width: 100%;
   }
   #contents {
     position: fixed;
@@ -372,6 +405,12 @@ article .icons {
   }
   #contents .win2k-tree-label {
     min-height: 36px;
+  }
+}
+
+@media (width < 360px) {
+  .help > .win2k-toolbar img {
+    display: none;
   }
 }
 

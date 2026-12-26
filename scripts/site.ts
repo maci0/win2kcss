@@ -21,7 +21,7 @@ interface Topic {
   body: string;
 }
 
-const kilobytes = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
+const kilobytes = (bytes: number) => `${(bytes / 1024).toFixed(1)}\u00a0KB`;
 const slugify = (text: string) =>
   text
     .replace(/<[^>]+>|&\w+;/g, "")
@@ -94,11 +94,14 @@ const sheetNotes: Record<string, string> = {
 
 const readCss = async (sheet: string) => (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** Names defined by the stylesheets, with the sheet each is in. */
-async function defined(pattern: RegExp): Promise<Map<string, string>> {
+/** Names in the stylesheets, with the first sheet where one of the patterns finds each; earlier patterns win. */
+async function defined(...patterns: RegExp[]): Promise<Map<string, string>> {
   const found = new Map<string, string>();
-  for (const sheet of sheets) {
-    for (const [, name = ""] of (await readCss(sheet)).matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
+  for (const pattern of patterns) {
+    for (const sheet of sheets) {
+      for (const [, name = ""] of (await readCss(sheet)).matchAll(pattern))
+        if (!found.has(name)) found.set(name, sheet);
+    }
   }
   return found;
 }
@@ -129,7 +132,8 @@ export async function site(): Promise<void> {
       classes.set(name, { topic, use });
     }
   }
-  const sheetOf = await defined(/\.(win2k-[\w-]+)/g);
+  // A selector of just the class is its main rule.
+  const sheetOf = await defined(/^\.(win2k-[\w-]+)(?= \{|,)/gm, /\.(win2k-[\w-]+)/g);
   const modes = ["win2k-accurate", "win2k-accessible"];
   compare("classes", [...classes.keys(), ...modes], sheetOf.keys());
 
@@ -143,13 +147,18 @@ export async function site(): Promise<void> {
   const described = all.flatMap((t) => [...t.body.matchAll(/<x-property name="([^"]+)">/g)].map((m) => m[1] ?? ""));
   compare("custom properties", described, properties.keys());
 
+  const shown = all.flatMap((t) =>
+    [...t.body.matchAll(/<x-icons>([\w\s-]+)</g)].flatMap((m) => m[1]?.split(/\s+/) ?? []),
+  );
+  compare("icons", shown, icons);
+
   const property = (name: string, use: string) => {
     const value = defaults.get(name) ?? "";
     const chip = /^#[0-9a-f]{6}$/.test(value)
       ? `<i class="chip ${styles.extract(`<i style="background: ${value}">`).slice(10, -2)}"></i> `
       : "";
-    const shown = value.length > 40 || !value ? "" : `${chip}<code>${escapeHtml(value)}</code>`;
-    return `<tr id="${name.slice(2)}"><td><code>${name}</code></td><td>${shown}</td><td>${use}</td></tr>`;
+    const shown = value.length > 40 || !value ? "" : `${chip}<code class="whole">${escapeHtml(value)}</code>`;
+    return { name, shown, use };
   };
 
   const expand: [RegExp, (...groups: string[]) => string | Promise<string>][] = [
@@ -176,7 +185,7 @@ export async function site(): Promise<void> {
           "Stylesheets",
           ["Sheet", "Contents", "Size"],
           Object.entries(sheetNotes).map(([name, note]) => [
-            `<code>${name}.css</code>`,
+            `<code>${name}.min.css</code>`,
             note,
             kilobytes(gzip.get(`css/${name}`) ?? 0),
           ]),
@@ -206,18 +215,29 @@ export async function site(): Promise<void> {
     ],
     [
       /<x-properties>([\s\S]*?)<\/x-properties>/g,
-      (body) =>
-        listTable(
+      (body) => {
+        const rows = [...body.matchAll(/<x-property name="([^"]+)">(.*?)<\/x-property>/g)].map(
+          ([, name = "", use = ""]) => property(name, use),
+        );
+        const any = rows.some(({ shown }) => shown);
+        return listTable(
           "Custom properties",
-          ["Property", "Default", "Use"],
-          `<tbody>${body.replace(/<x-property name="([^"]+)">(.*?)<\/x-property>/g, (_, name, use) => property(name, use))}</tbody>`,
-        ),
+          any ? ["Property", "Default", "Use"] : ["Property", "Use"],
+          `<tbody>${rows
+            .map(
+              ({ name, shown, use }) =>
+                `<tr id="${name.slice(2)}"><td><code>${name}</code></td>${any ? `<td>${shown}</td>` : ""}<td>${use}</td></tr>`,
+            )
+            .join("\n")}</tbody>`,
+        );
+      },
     ],
     [/<x-modules><\/x-modules>/g, () => exported.map((m) => m.html).join("\n")],
     [
-      /<x-icons><\/x-icons>/g,
-      () =>
-        `<ul class="icons">${icons
+      /<x-icons>([\w\s-]+)<\/x-icons>/g,
+      (names) =>
+        `<ul class="icons">${names
+          .split(/\s+/)
           .map(
             (name) =>
               `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" alt=""><code>${name}</code></li>`,

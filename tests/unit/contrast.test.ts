@@ -1,5 +1,6 @@
 /** Text the library puts on its own colors passes WCAG AA, and each palette holds what the docs say. */
 import { expect, test } from "bun:test";
+import { mix } from "../../site/js/schemes.js";
 
 const css = await Bun.file(new URL("../../src/css/tokens.css", import.meta.url)).text();
 /** The `--sys-*` colors of the rule that starts with `selector`, after `from`. */
@@ -11,7 +12,18 @@ function palette(selector: string, from = 0): Map<string | undefined, string | u
 }
 const standard = palette(":where(:root)");
 const changed = palette(":where(.win2k-accessible)");
-const accessible = new Map([...standard, ...changed]);
+/** With the colors under the end of a title, which core.css mixes from the two ends. */
+function withMiddle(colors: Map<string | undefined, string | undefined>) {
+  for (const [name, amount] of [
+    ["title", 0.21],
+    ["ititle", 0.06],
+  ] as const) {
+    colors.set(`${name}-mid`, mix(colors.get(name) ?? "", colors.get(`${name}-grad`) ?? "", amount));
+  }
+  return colors;
+}
+const accessible = withMiddle(new Map([...standard, ...changed]));
+withMiddle(standard);
 
 function luminance(hex: string): number {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {

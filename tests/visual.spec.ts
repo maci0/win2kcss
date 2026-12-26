@@ -29,10 +29,13 @@ test("menus open below and beside their titles", async ({ page }) => {
   await expect(page).toHaveScreenshot("menus.png", { clip: { x: 0, y: 0, width: 360, height: 220 } });
 });
 
-test("forced colors", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.setViewportSize({ width: 1520, height: 1500 });
-  await show(page, sheet, { head: layout });
-  await expect(page).toHaveScreenshot("forced-colors.png", { fullPage: true });
+test.describe("with forced colors", () => {
+  /* Set on the context, and with the final size: emulateMedia() and a resize, also that of a full page
+     picture, leave only the media query on. */
+  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 1920 } });
+  test("forced colors", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
+    await show(page, sheet, { head: layout });
+    await expect(page).toHaveScreenshot("forced-colors.png");
+  });
 });

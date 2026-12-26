@@ -264,7 +264,7 @@ export function toggleMaximize(win, on = !isMaximized(win)) {
  * Moves or sizes a window via keyboard (system menu Move/Size): arrow keys adjust,
  * Enter commits, Escape cancels.
  * @param {HTMLElement} win @param {"move" | "size"} mode @param {Pick<DragOptions, "outline">} [options]
- * @returns {Promise<void>} Settles when done.
+ * @returns {Promise<void>} A promise that settles when done.
  */
 export function moveWithKeys(win, mode, { outline } = {}) {
   return new Promise((resolve) => {

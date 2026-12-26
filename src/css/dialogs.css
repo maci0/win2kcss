@@ -16,6 +16,12 @@
   grid-template-columns: max-content minmax(0, 1fr) max-content;
 }
 
+/* Beside its first line, not its middle. */
+.win2k-fields > label:where(:has(+ textarea)) {
+  align-self: start;
+  margin-top: 4px;
+}
+
 /* Contents beside a column of push buttons. */
 .win2k-columns {
   display: flex;
@@ -89,13 +95,13 @@
   margin: 0 0 16px;
   font-size: 16px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.1875;
 }
 
 /* The etched line above Back, Next and Cancel. */
 .win2k-wizard > .win2k-buttons {
   padding: 13px 11px 11px;
-  background: linear-gradient(var(--sys-shadow) 50%, var(--sys-hilight) 0) 0 0 / 100% 2px no-repeat;
+  background: var(--_h);
 }
 
 /* No room for the picture on a phone. */
@@ -120,6 +126,12 @@
 .win2k-filedlg-lookin > :is(.win2k-select, .win2k-edit) {
   flex: 1;
   min-width: 0;
+  min-height: max(22px, var(--win2k-target)); /* as high as the buttons */
+  padding-top: 3px;
+}
+
+.win2k-filedlg-lookin > label {
+  margin-top: 1px;
 }
 
 .win2k-filedlg-main {
@@ -264,6 +276,7 @@
   border-radius: 0;
   appearance: none;
   background: var(--win2k-sunken), var(--sys-window);
+  vertical-align: middle;
 }
 .win2k-color:focus-visible {
   outline: 1px dotted var(--sys-text);
@@ -285,18 +298,29 @@
 
 /* Paper preview; padding acts as margins. Invert aspect-ratio for landscape. */
 .win2k-paper {
-  aspect-ratio: 210 / 297;
+  position: relative;
+  aspect-ratio: 80 / 113; /* A4 in whole pixels */
   height: 113px;
   margin: 0 auto 4px;
   padding: 11px;
   border: 1px solid;
   background: #fff;
-  box-shadow: 4px 4px var(--sys-shadow);
   color: #000;
   forced-color-adjust: none;
+}
+/* Firefox blurs a box-shadow that starts between two pixels. */
+.win2k-paper::after {
+  position: absolute;
+  inset: 3px -5px -5px 3px;
+  background:
+    var(--_s) 100% / 4px 100% no-repeat,
+    var(--_s) 0 100% / 100% 4px no-repeat;
+  content: "";
 }
 .win2k-paper > * {
   height: 100%;
   border: 1px dotted #808080;
-  background: repeating-linear-gradient(#0000 0 2px, #808080 0 3px) 2px 0 / calc(100% - 4px) no-repeat;
+  background:
+    repeating-linear-gradient(#0000 0 var(--win2k-edge), #808080 0 calc(3 * var(--win2k-px))) 2px 0 / calc(100% - 4px)
+    no-repeat;
 }

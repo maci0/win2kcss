@@ -1,6 +1,6 @@
 <!-- title: Custom properties | section: Reference | description: Every custom property with its default. -->
 <h2>Colors</h2>
-<p>Set these. Each is named after the <code>GetSysColor</code> index it stands for, except the two <code>-mid</code> colors, <code>--sys-sel-focus</code> and <code>--sys-error</code>.</p>
+<p>Set these. Each is named after the <code>GetSysColor</code> index it stands for, except <code>--sys-sel-focus</code> and <code>--sys-error</code>.</p>
 <x-properties>
 <x-property name="--sys-desktop">The desktop</x-property>
 <x-property name="--sys-app-workspace">Behind the windows of a program, and the places bar</x-property>
@@ -15,11 +15,9 @@
 <x-property name="--sys-window-text">Text in them</x-property>
 <x-property name="--sys-frame">Ring of the default button, border of tooltips</x-property>
 <x-property name="--sys-title">Title bar, left end</x-property>
-<x-property name="--sys-title-mid">Title bar where the text ends</x-property>
 <x-property name="--sys-title-grad">Title bar, right end</x-property>
 <x-property name="--sys-title-text">Title text</x-property>
 <x-property name="--sys-ititle">Inactive title bar, left end</x-property>
-<x-property name="--sys-ititle-mid">Inactive title bar where the text ends</x-property>
 <x-property name="--sys-ititle-grad">Inactive title bar, right end</x-property>
 <x-property name="--sys-ititle-text">Inactive title text</x-property>
 <x-property name="--sys-sel">Selection</x-property>
@@ -41,6 +39,7 @@
 <x-property name="--win2k-target">Smallest height of buttons, fields and rows. 0 leaves them at their own heights. 36px where the pointer is a finger.</x-property>
 <x-property name="--win2k-px">One line of an edge: one device pixel at the usual zoom steps. Read it, do not set it.</x-property>
 <x-property name="--win2k-edge">The border width of a box with an edge, two lines</x-property>
+<x-property name="--win2k-title-fade">How far title bars fade from their first color to the <code>-grad</code> one. 0% paints them flat.</x-property>
 <x-property name="--win2k-zoom">How long a title bar flies when a window is minimized, restored or maximized. 0s turns it off, and is the value under <code>prefers-reduced-motion</code>.</x-property>
 </x-properties>
 <h2>Edges</h2>
@@ -68,6 +67,8 @@
 <h2>On single components</h2>
 <p>These have no value until you set them on the element or above it.</p>
 <x-properties>
+<x-property name="--sys-title-mid">Title bar where the text ends. Mixed from its two colors by default.</x-property>
+<x-property name="--sys-ititle-mid">The same for inactive title bars</x-property>
 <x-property name="--win2k-surface">Color behind the label of a group box, when it is not the face</x-property>
 <x-property name="--win2k-desktop-text">Icon labels on a desktop. White by default.</x-property>
 <x-property name="--win2k-icon">On a <code>win2k-icon</code>: its picture as a <code>url()</code>, for the dither of the selection. <code>icons()</code> sets it.</x-property>
