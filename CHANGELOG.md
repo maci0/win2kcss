@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Fixed
+
+- The contents tree of the documentation site no longer shows a horizontal scroll bar.
+
 ## 0.5.0 - 2026-12-26
 
 ### Changed
