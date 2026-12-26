@@ -77,7 +77,7 @@ article,
   margin: 32px 0 24px;
 }
 
-/* The icons, not the edges around them, start where the text does. */
+/* Align icons, not their padding, with text. */
 .pages > :first-child {
   margin-left: -3px;
 }
@@ -111,7 +111,7 @@ article code {
   font-family: var(--win2k-font-mono);
   font-size: 12px;
 }
-/* Names have hyphens; a line does not end at one. */
+/* Prevent breaking hyphenated names mid-token. */
 article :is(p, li, dd, td) > code,
 .whole {
   white-space: nowrap;
@@ -253,7 +253,7 @@ article > .win2k-listview td code {
   -webkit-user-select: text; /* Safari */
   user-select: text;
 }
-/* What does not fit continues four characters to the right of the line's start. */
+/* Wrapped code lines indent 4ch past their line's start. */
 .line {
   --_i: 4;
   display: block;
@@ -367,7 +367,7 @@ article > .icons > li > code {
   font-size: 11px;
 }
 
-/* Long code wraps where the topic is narrow, short names stay whole. */
+/* Wrap long code in narrow topics while keeping short names unbroken. */
 @media (width < 960px) {
   article :is(p, li, dd, td) > code:not(.name),
   .s {

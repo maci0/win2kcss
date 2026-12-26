@@ -2,19 +2,24 @@
 import { expect, type Page, test } from "@playwright/test";
 import { example, examples, show } from "./page.ts";
 
-/* Without `contain`, the height of tabs in columns depends on how often Firefox lays them out. */
+/* Three explicit columns avoid Firefox's multi-column balancing height jitter. */
 const layout = `<style>
   html { width: 1520px }
   html::-webkit-scrollbar { display: none }
-  body { margin: 8px; width: 1500px; columns: 3; background: var(--sys-face) }
-  figure { margin: 0 0 12px; break-inside: avoid }
-  figure:has(.win2k-tabs) { contain: layout }
+  body { display: flex; gap: 16px; align-items: flex-start; margin: 8px; width: 1500px; background: var(--sys-face) }
+  body > div { flex: 1; min-width: 0 }
+  figure { margin: 0 0 12px }
   figure:has(dialog, .win2k-desktop, .win2k-wizard) { max-width: 495px }
   .win2k-filedlg { width: 490px }
 </style>`;
 const figures = (names: string[]) =>
   names.map((name) => `<figure>${example(name).replaceAll('"icons/', '"/icons/')}</figure>`).join("\n");
-const sheet = figures(examples.filter((name) => !name.startsWith("xp-")));
+const columnsOf = (names: string[]) => {
+  const cols: string[][] = [[], [], []];
+  for (const [i, name] of names.entries()) cols[i % 3]?.push(name);
+  return cols.map((col) => `<div>${figures(col)}</div>`).join("\n");
+};
+const sheet = columnsOf(examples.filter((name) => !name.startsWith("xp-")));
 
 for (const [name, mode] of [
   ["default", "win2k"],
@@ -29,7 +34,7 @@ for (const [name, mode] of [
 
 test("components, Windows XP", async ({ page }) => {
   if (page.viewportSize()) await page.setViewportSize({ width: 1520, height: 1500 });
-  await show(page, figures(examples), { mode: "win2k win2k-xp", css: ["win2k", "xp"], head: layout });
+  await show(page, columnsOf(examples), { mode: "win2k win2k-xp", css: ["win2k", "xp"], head: layout });
   await expect(page).toHaveScreenshot("xp.png", { fullPage: true });
 });
 
@@ -74,7 +79,7 @@ test("menus open below and beside their titles", async ({ page }) => {
 test.describe("with forced colors", () => {
   /* Set on context at final size: emulateMedia() or resizing (including full-page screenshots)
      leaves only the media query active. */
-  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 2800 }, locale: "en-US" });
+  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 3500 }, locale: "en-US" });
   test("forced colors", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
     await show(page, sheet, { head: layout });

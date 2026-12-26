@@ -25,7 +25,7 @@
   --sys-window: #ffffff;
   --sys-window-text: #000000;
   --sys-frame: #000000;
-  /* Title bars fade toward -grad (see --win2k-title-fade); white on --sys-title-grad is 1.7:1,
+  /* Title bars fade toward -grad (--win2k-title-fade); white on -grad is 1.7:1,
      so text ends over --sys-title-mid or a mix (9:1). */
   --sys-title: #0a246a;
   --sys-title-grad: #a6caf0;
@@ -58,17 +58,17 @@
   --win2k-px: 1px;
   --_aa: 0px;
 
-  /* How far title bars fade to their second color: 0% paints them flat. */
+  /* Title-bar gradient extent toward -grad (0% = flat). */
   --win2k-title-fade: 100%;
 
-  /* Disabled icons: dark parts gray, light parts lit, embossed. Dark schemes need the faded kind. */
+  /* Embossed disabled icon filter; dark schemes should override with a fade. */
   --win2k-disabled: grayscale(1) brightness(0.8) contrast(3) invert(1) brightness(0.5) invert(1)
     drop-shadow(1px 1px var(--sys-hilight));
 
   /* Title-bar zoom duration on minimize/maximize. */
   --win2k-zoom: 0.2s;
 
-  /* How long a pointer rests on a menu item before its submenu opens, and how long that slides out. */
+  /* Hover delay before submenu opens, and submenu slide duration. */
   --win2k-menu-delay: 0.4s;
   --win2k-menu-slide: 0s;
 
@@ -310,11 +310,10 @@
 }
 
 /*
- * DrawEdge background layers for `border: var(--win2k-edge) solid transparent`
- * (thin edges use var(--win2k-px)): four outer + four inner 1px lines, bottom/right
- * own corners, painted under the border (clear of content/scrollbars; forced-colors
- * falls back to the border). To recolor a subtree, put `.win2k` on the element
- * declaring --sys-* overrides so var() resolves there.
+ * DrawEdge layers for `border: var(--win2k-edge) solid transparent` (thin: --win2k-px):
+ * four outer + four inner 1px lines, bottom/right own corners, painted under the border
+ * (clear of content/scrollbars; forced-colors falls back to border). Put `.win2k` on any
+ * subtree declaring --sys-* overrides so var() resolves there.
  */
 :where(:root, .win2k, [data-theme="win2k"]) {
   --win2k-edge: calc(2 * var(--win2k-px));

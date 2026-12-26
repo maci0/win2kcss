@@ -46,7 +46,7 @@ Nothing may come from Windows (no fonts, bitmaps, icons, cursors, sounds, or tra
 
 ## Modules
 
-- One file per component in `src/js/`: plain JS with JSDoc types, zero dependencies. `bun check` type-checks them; `Bun.build` emits declarations.
+- One file per component in `src/js/`: TypeScript compiled to plain ES modules + `.d.ts` in `dist/js/`, zero dependencies. `bun check --no-script` type-checks them; `scripts/build.ts` transpiles modules, emits declarations, and builds `core` and full bundles.
 - Functions take existing elements (`listbox(box, { signal })`), add missing `tabindex`/ids, and return APIs only when callers must act on the component. No constructors or classes.
 - Every function accepts `{ signal }`; aborting removes all added listeners, timers, and elements.
 - Events are bubbling `CustomEvent`s named `win2k:verb` on the target element with data in `detail`, cancelable when preventable. Verbs: `open`, `close`, `change`, `activate`, `select`, `toggle`, `move`, `resize`.

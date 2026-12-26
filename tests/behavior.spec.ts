@@ -725,6 +725,32 @@ test("classic scripts share one global and find the icons", async ({ page }) => 
   await expect(page.getByRole("tabpanel")).toHaveText("Select a screen area.");
 });
 
+test("core bundles style and wire core components without extras", async ({ page }) => {
+  await show(page, bare("tabs"), {
+    css: ["win2k-core"],
+    csp: strict,
+    head: '<script type="module" src="/js/auto-core.js"></script>',
+  });
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await expect(page.getByRole("tabpanel")).toHaveText("Select a screen area.");
+  await show(page, bare("tabs"), {
+    css: ["win2k-core"],
+    csp: strict,
+    head: '<script defer src="/js/global-core.min.js"></script>',
+  });
+  const exported = await page.evaluate(() => {
+    const w = (window as unknown as { win2k: { enhance(): void } }).win2k;
+    w.enhance();
+    return Object.keys(w).sort();
+  });
+  const esm = await page.evaluate(async () => Object.keys(await import(`${location.origin}/js/core.js`)).sort());
+  expect(exported).toEqual(esm);
+  expect(exported).toContain("enhance");
+  expect(exported).not.toContain("screenSaver");
+  await page.getByRole("tab", { name: "Settings" }).click();
+  await expect(page.getByRole("tabpanel")).toHaveText("Select a screen area.");
+});
+
 test("aborting the signal takes the behavior away again", async ({ page }) => {
   await show(page, bare("tabs"), { csp: strict });
   await page.evaluate(async () => {

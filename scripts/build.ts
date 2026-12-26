@@ -9,18 +9,22 @@ import { nativeSheet } from "./native.ts";
 const root = new URL("..", import.meta.url).pathname;
 const dist = `${root}dist`;
 
-/** Order of the bundle. Each sheet may rely on the ones before it. */
+/** Order of the full bundle. Each sheet may rely on the ones before it. */
 export const sheets = [
   ...["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs"],
   ...["pickers", "displays", "screens", "extras", "cursors"],
 ];
 
+/** Core bundle: essential UI without specialty pickers, displays, screens, or extras. */
+export const coreSheets = ["tokens", "core", "shell", "controls", "explorer", "dialogs", "cursors"];
+
 /** Themes, loaded after the bundle and not part of it. */
 export const themes = ["xp", "dark"];
 
-/** Classic IIFE bundles extending global `win2k` (all-in-one, or split into shell, controls and extras). */
+/** Classic IIFE bundles extending global `win2k` (full, core, or split into shell, controls and extras). */
 const globals: Record<string, string> = {
   global: 'export * from "./index.js";',
+  "global-core": 'export * from "./core.js";',
   "global-shell": `export { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize, zoomTitle } from "./window.js";
 export * from "./desktop.js";
 export * from "./dialog.js";
@@ -39,15 +43,25 @@ export * from "./tabs.js";
 export { tree } from "./tree.js";
 export * from "./volume.js";`,
   "global-extras": `export * from "./calendar.js";
+export * from "./clock.js";
 export * from "./combo.js";
 export * from "./diskmap.js";
+export * from "./expandlist.js";
 export * from "./file.js";
 export * from "./graph.js";
 export * from "./ip.js";
+export * from "./media.js";
 export * from "./overflow.js";
+export * from "./permissions.js";
 export * from "./rename.js";
+export * from "./reorder.js";
+export * from "./screensaver.js";
 export * from "./shortcut.js";
-export * from "./tile.js";`,
+export * from "./taskbar.js";
+export * from "./tile.js";
+export * from "./tip.js";
+export * from "./transfer.js";
+export * from "./whatsthis.js";`,
 };
 
 async function classic(name: string, exports: string, banner: string): Promise<void> {
@@ -78,7 +92,7 @@ export function minify(name: string, code: string): string {
   return result.code.toString();
 }
 
-/** At 16px and low density, icons trade their soft shadow for an outline of a whole pixel. */
+/** At <=20px and <1.4dppx, trade soft icon shadows for crisp whole-pixel outlines. */
 export function crisp(icon: string): string {
   const style = `<style>@media (max-width:20px) and (max-resolution:1.4dppx){[fill="#141414"]{stroke-width:2.4}[transform="translate(.35 .35)"]{transform:none}[fill="#000"][opacity=".28"]{display:none}}</style>`;
   return icon.replace(/^<svg[^>]*>/, (tag) => tag + style);
@@ -92,6 +106,7 @@ export async function build(): Promise<void> {
   const sources = await Promise.all(sheets.map(source));
   const files = new Map(sheets.map((name, i) => [name, sources[i] as string]));
   files.set("native", nativeSheet(files));
+  files.set("win2k-core", coreSheets.map((name) => files.get(name) ?? "").join("\n"));
   files.set("win2k", sources.join("\n"));
   for (const name of themes) files.set(name, await source(name));
 
@@ -105,9 +120,11 @@ export async function build(): Promise<void> {
   for (const file of await readdir(`${root}src/icons`)) {
     await Bun.write(`${dist}/icons/${file}`, crisp(await Bun.file(`${root}src/icons/${file}`).text()));
   }
-  const modules = (await readdir(`${root}src/js`)).filter((file) => file.endsWith(".js"));
+  const transpiler = new Bun.Transpiler({ loader: "ts" });
+  const modules = (await readdir(`${root}src/js`)).filter((file) => file.endsWith(".ts"));
   for (const file of modules) {
-    await Bun.write(`${dist}/js/${file}`, Bun.file(`${root}src/js/${file}`));
+    const js = transpiler.transformSync(await Bun.file(`${root}src/js/${file}`).text());
+    await Bun.write(`${dist}/js/${file.replace(/\.ts$/, ".js")}`, js);
   }
   const declarations = await Bun.build({
     entrypoints: modules.map((file) => `${root}src/js/${file}`),
@@ -120,7 +137,12 @@ export async function build(): Promise<void> {
     if (output.kind === "declaration") await Bun.write(`${dist}/js/${output.path}`, output);
   }
   const bundle = await Bun.build({
-    entrypoints: [`${root}src/js/index.js`, `${root}src/js/auto.js`],
+    entrypoints: [
+      `${root}src/js/index.ts`,
+      `${root}src/js/auto.ts`,
+      `${root}src/js/core.ts`,
+      `${root}src/js/auto-core.ts`,
+    ],
     outdir: `${dist}/js`,
     naming: "[name].min.js",
     minify: true,

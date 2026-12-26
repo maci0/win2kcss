@@ -4,6 +4,7 @@
 <h2>Taskbar bands</h2>
 <p>A separator and a gripper begin a band. In <a href="../xp/">the Windows XP look</a> the separator is hidden; leave out the grippers for a locked taskbar. Quick Launch holds tool buttons.</p>
 <x-example name="taskbar"></x-example>
+<p><code>taskbar()</code> adds a top resize edge (snapping to multiples of one row and firing <code>win2k:resize</code>) and optional auto-hide when the pointer leaves. Styles are in <code>extras.css</code>.</p>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-desktop</code></dt><dd>The area windows live in. Give it a height. Windows directly inside are positioned by <code>left</code> and <code>top</code>.</dd>
@@ -11,6 +12,7 @@
 <dt><code>win2k-icon</code></dt><dd>A button or link with a 32px image and a label.</dd>
 <dt><code>win2k-icon-label</code></dt><dd>The label: two lines, and the whole name when selected. <code>--win2k-desktop-text</code> is its color on a desktop.</dd>
 <dt><code>win2k-taskbar</code></dt><dd>The bar below the desktop.</dd>
+<dt><code>win2k-taskbar-handle</code></dt><dd>Top resize edge added by <code>taskbar()</code>.</dd>
 <dt><code>win2k-start</code></dt><dd>With <code>win2k-button</code>: the Start button.</dd>
 <dt><code>win2k-start-menu</code></dt><dd>With <code>win2k-menu</code>, right after the Start button. Its first level has 24px icons in 32px rows.</dd>
 <dt><code>win2k-small-icons</code></dt><dd>On the Start menu: 16px icons on the first level too.</dd>

@@ -17,3 +17,9 @@ tooltips(); // the whole page</x-code>
 <dt><code>win2k-balloon-close</code></dt><dd>Close button.</dd>
 </dl>
 <p>Clicking the balloon fires <code>win2k:activate</code> on the anchor; closing fires <code>win2k:close</code>. Styles are in <code>extras.css</code>.</p>
+<h2>What's This? help</h2>
+<p><code>whatsThis()</code> wires a dialog's <code>win2k-help</code> title bar button and Shift+F1. Clicking <code>?</code> switches to the help pointer; clicking any control shows its <code>data-help</code> text in a yellow box until you click or press Escape.</p>
+<x-example name="whatsthis"></x-example>
+<dl class="reference">
+<dt><code>win2k-whatsthis</code></dt><dd>Multiline yellow help box added by <code>whatsThis()</code>. Styles are in <code>extras.css</code>.</dd>
+</dl>

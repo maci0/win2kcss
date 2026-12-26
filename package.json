@@ -22,7 +22,8 @@
   "type": "module",
   "sideEffects": [
     "*.css",
-    "./dist/js/auto.js"
+    "./dist/js/auto.js",
+    "./dist/js/auto-core.js"
   ],
   "style": "./dist/css/win2k.css",
   "types": "./dist/js/index.d.ts",
@@ -31,6 +32,11 @@
       "style": "./dist/css/win2k.css",
       "types": "./dist/js/index.d.ts",
       "default": "./dist/js/index.js"
+    },
+    "./core": {
+      "style": "./dist/css/win2k-core.css",
+      "types": "./dist/js/core.d.ts",
+      "default": "./dist/js/core.js"
     },
     "./css/*": "./dist/css/*",
     "./icons/*": "./dist/icons/*",

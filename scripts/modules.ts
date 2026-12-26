@@ -6,21 +6,30 @@ const order: Record<string, string> = {
   enhance: "Everything at once",
   window: "Windows",
   desktop: "Desktop",
+  taskbar: "Taskbar",
   dialog: "Dialogs",
+  tip: "Tip of the Day",
   menu: "Menus",
   list: "Lists and icons",
   listview: "Large lists",
+  expandlist: "Expanding list rows",
+  transfer: "Dual lists",
+  permissions: "Permission grids",
   arrange: "Arranging icons",
   tabs: "Tabs",
   tree: "Trees",
   spinner: "Spinners",
   splitter: "Panes",
   table: "Sorting",
+  reorder: "Movable columns and toolbars",
   tooltip: "Tooltips",
   balloon: "Balloons",
+  whatsthis: "What's This? help",
   switcher: "Alt+Tab",
   volume: "Volume control",
+  media: "Media player bar",
   calendar: "Calendars and date fields",
+  clock: "Analog clock and time zone map",
   combo: "Combo boxes",
   ip: "IP address fields",
   shortcut: "Shortcut key fields",
@@ -30,6 +39,7 @@ const order: Record<string, string> = {
   tile: "Cascade and Tile",
   graph: "History graphs",
   diskmap: "Disk maps",
+  screensaver: "Screen savers",
 };
 
 /** A doc comment as HTML, without its tags. An indented block is an example. */
@@ -61,8 +71,8 @@ const lineComments = (type: string) =>
     return text ? `// ${text}${space}` : "";
   });
 
-/** What `@returns {type} text` says, if it says something. */
-const returns = (comment: string) => comment.match(/@returns \{.+?\} ([A-Z][^\n]*)/)?.[1];
+/** What `@returns [{type}] text` says, if it says something. */
+const returns = (comment: string) => comment.match(/@returns (?:\{.+?\} )?([A-Z][^\n]*)/)?.[1];
 
 export interface Module {
   name: string;

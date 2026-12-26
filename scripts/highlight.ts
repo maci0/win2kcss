@@ -28,7 +28,7 @@ export function highlight(text: string, language: Language): string {
   return html + escapeHtml(text.slice(at));
 }
 
-/** Wraps each line in an element classed by its indent, so that long lines wrap below their own start. */
+/** Wraps each line with an indent class so wrapped continuations align below their start. */
 export function lines(html: string): string {
   return html
     .split("\n")

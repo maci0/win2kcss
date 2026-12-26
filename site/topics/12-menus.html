@@ -4,12 +4,16 @@
 <h2>Without a script</h2>
 <p>Leave <code>aria-expanded</code> out and the menu opens on hover and focus:</p>
 <x-example name="menu-css"></x-example>
+<h2>Personalized menus</h2>
+<p>Mark rarely used items with <code>data-rare</code> and end the menu with a <code>win2k-menu-more</code> button (or pass <code>rare: true</code> to <code>createMenu()</code>). Clicking or resting the pointer on the chevron reveals the hidden items until the menu closes. Styles are in <code>extras.css</code>.</p>
+<x-example name="menu-rare"></x-example>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-menubar</code></dt><dd>The bar.</dd>
 <dt><code>win2k-menubar-item</code></dt><dd>A title in the bar.</dd>
 <dt><code>win2k-menu</code></dt><dd>A menu or submenu.</dd>
 <dt><code>win2k-menu-item</code></dt><dd>A row: a button or a link. <code>aria-disabled</code>, <code>aria-checked</code> and <code>role="menuitemradio"</code> show as grayed, ticked and dotted. A 16px <code>&lt;img&gt;</code> takes the place of the tick, and <code>win2k-default</code> makes the row bold, for what a double click would do.</dd>
+<dt><code>win2k-menu-more</code></dt><dd>With <code>win2k-menu-item</code>: bottom chevron that expands hidden <code>data-rare</code> items.</dd>
 <dt><code>win2k-menu-shortcut</code></dt><dd>Text at the right end of a row.</dd>
 <dt><code>win2k-separator</code></dt><dd>The etched line. Also works on an <code>&lt;hr&gt;</code> and, standing up, in a toolbar.</dd>
 <dt><code>win2k-flip</code></dt><dd>On a submenu that opens to the left. The module sets it at the edge of the screen.</dd>

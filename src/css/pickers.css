@@ -12,7 +12,7 @@
 
 /* ===== Popup ===== */
 
-/* A list or calendar that drops from a field; popup.js places it. */
+/* Drop-down list or calendar anchored to a field by popup.js. */
 .win2k-popup {
   position: fixed;
   inset: auto;
@@ -26,7 +26,7 @@
   max-height: 152px;
 }
 
-/* As a field with a `list`, which combo.js takes away. */
+/* Matches `[list]` fields after combo.js strips the `list` attribute. */
 @media (forced-colors: none) {
   .win2k-combo {
     padding-right: 19px;
@@ -83,7 +83,7 @@
   border-spacing: 0;
   table-layout: fixed;
 }
-/* --sys-hot, as titles are too dark for the text of dark schemes. */
+/* Uses --sys-hot because --sys-title is too dark on dark schemes. */
 .win2k-calendar th {
   height: 14px;
   padding: 0 0 1px;
@@ -154,7 +154,7 @@
 
 /* ===== Date field ===== */
 
-/* The button covers that of Firefox, which cannot be hidden. */
+/* Covers Firefox's native picker button, which cannot be hidden. */
 .win2k-datefield {
   position: relative;
   display: inline-flex;
@@ -250,7 +250,7 @@
 
 /* ===== Files ===== */
 
-/* The browser's file input lies unseen over a field and a button, and takes clicks, keys and drops. */
+/* Invisible native file input overlays the field and button to handle clicks, keys, and drops. */
 .win2k-file,
 .win2k-drop {
   position: relative;

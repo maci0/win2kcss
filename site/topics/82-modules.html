@@ -5,5 +5,5 @@
 const controller = new AbortController();
 enhance(document, { signal: controller.signal }); // everything on the page
 controller.abort();                               // and back</x-code>
-<p><code>auto.js</code> is that one call to <code>enhance()</code>. <code>index.min.js</code> has all modules in one file.</p>
+<p><code>auto.js</code> calls <code>enhance()</code> for all components; <code>auto-core.js</code> calls it for core components only. <code>index.min.js</code> bundles all modules and <code>core.min.js</code> bundles the core subset.</p>
 <x-modules></x-modules>

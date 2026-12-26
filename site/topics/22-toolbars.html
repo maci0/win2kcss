@@ -21,11 +21,23 @@ overflow(document.querySelector(".win2k-overflow"));</x-code>
 <h2>Information pane</h2>
 <p>Explorer's left side, with the details of what is selected. Fill it when the list fires <code>win2k:change</code>; <code>aria-live="polite"</code> reads out the new text.</p>
 <x-example name="infopane"></x-example>
+<h2>Movable toolbar bands</h2>
+<p>Wrap multiple toolbars in <code>win2k-rebar</code> and give each a <code>win2k-gripper</code>. <code>reorderBands()</code> lets users drag grippers (or press Alt+Arrow keys) to reorder bands and fires <code>win2k:move</code>.</p>
+<x-example name="rebar"></x-example>
+<h2>Management console</h2>
+<p>The Services and Event Viewer layout: a tree pane beside a list pane, each with a narrow header bar.</p>
+<x-example name="mmc"></x-example>
 <dl class="reference">
 <dt><code>win2k-overflow</code></dt><dd>On a toolbar that must not wrap.</dd>
 <dt><code>win2k-chevron</code></dt><dd>The &raquo; button. The module adds it.</dd>
+<dt><code>win2k-rebar</code></dt><dd>Container of reorderable <code>win2k-toolbar</code> bands.</dd>
+<dt><code>win2k-drag-ghost</code></dt><dd>Translucent copy drawn while dragging a band or column header.</dd>
+<dt><code>win2k-drop-mark</code></dt><dd>Insertion bar shown while reordering bands or columns.</dd>
 <dt><code>win2k-infopane</code></dt><dd>The pane, 184px wide. A picture at its start gets a colored background.</dd>
 <dt><code>win2k-infopane-title</code></dt><dd>The name of the folder, with a line below.</dd>
+<dt><code>win2k-infopane-preview</code></dt><dd>Sunken 4:3 preview box inside an information pane.</dd>
+<dt><code>win2k-mmc-pane</code></dt><dd>Column holding a header bar above a tree or list view.</dd>
+<dt><code>win2k-mmc-head</code></dt><dd>20px sunken pane title bar.</dd>
 </dl>
 <h2>Module</h2>
 <x-code lang="js">import { splitter } from "win2kcss/js/splitter.js";

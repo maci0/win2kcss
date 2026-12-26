@@ -68,9 +68,29 @@ body {
 #date {
   right: 24px;
   bottom: 24px;
+  width: 390px;
 }
-#date .win2k-calendar {
-  margin: 0 auto;
+#calc {
+  top: 72px;
+  left: 200px;
+  width: 262px;
+}
+#paint {
+  top: 38px;
+  left: 110px;
+  width: 500px;
+  height: 390px;
+}
+#charmap {
+  top: 64px;
+  left: 160px;
+  width: 410px;
+}
+#solitaire {
+  top: 28px;
+  left: 90px;
+  width: 580px;
+  height: 440px;
 }
 #trash {
   top: 110px;
@@ -454,6 +474,299 @@ body {
 }
 .cell[data-n="6"] {
   color: light-dark(#005858, #6fdada);
+}
+
+/* ===== Date/Time, Screen Saver, Calculator, Paint, Character Map, Solitaire ===== */
+
+.saver-marquee-row {
+  margin-top: 8px;
+}
+.date-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+}
+.date-clock-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.date-digital {
+  width: 108px;
+  text-align: center;
+  font-family: var(--win2k-font-mono);
+}
+.date-tz-line {
+  margin: 8px 0 0;
+}
+.date-tz-select {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.date-buttons {
+  margin-top: 8px;
+}
+
+.calc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.calc-readout {
+  width: 100%;
+  text-align: right;
+  font-size: 13px;
+}
+.calc-top {
+  display: grid;
+  grid-template-columns: 36px repeat(3, 1fr);
+  gap: 4px;
+}
+.calc-mem {
+  display: grid;
+  place-items: center;
+  min-height: 23px;
+  background-color: var(--sys-face);
+  font-weight: 700;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.calc-top > .win2k-button,
+.calc-grid > .win2k-button {
+  min-width: 0;
+  padding-inline: 2px;
+}
+.calc-red {
+  color: light-dark(#800000, #ff9090);
+}
+.calc-blue {
+  color: light-dark(#0000c0, #90b8ff);
+}
+
+.paint-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 4px;
+  padding: 2px 4px;
+}
+.paint-tools {
+  display: grid;
+  grid-template-columns: repeat(2, 26px);
+  align-content: start;
+  gap: 2px;
+  flex: none;
+}
+.paint-tools > .win2k-tool {
+  min-width: 26px;
+  padding: 0;
+}
+.paint-sizes {
+  grid-column: span 2;
+  display: flex;
+  justify-content: space-around;
+  margin-top: 4px;
+  padding: 2px;
+}
+.paint-sizes > .win2k-tool {
+  min-width: 16px;
+  min-height: 18px;
+  padding: 0;
+}
+.paint-workspace {
+  flex: 1;
+  overflow: auto;
+  padding: 4px;
+  background-color: var(--sys-app-workspace);
+}
+#paint-canvas {
+  display: block;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+}
+.paint-colors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+}
+.paint-current {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background-color: var(--sys-face);
+}
+.paint-bg,
+.paint-fg {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #000;
+}
+.paint-bg {
+  right: 3px;
+  bottom: 3px;
+}
+.paint-fg {
+  top: 3px;
+  left: 3px;
+}
+.paint-palette {
+  display: grid;
+  grid-template-columns: repeat(14, 16px);
+  gap: 2px;
+}
+.paint-swatch {
+  width: 16px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid var(--sys-shadow);
+  cursor: pointer;
+}
+.paint-coords {
+  width: 68px;
+}
+
+.charmap-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.charmap-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.charmap-top > select {
+  flex: 1;
+}
+.charmap-preview {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 30px;
+  font-size: 20px;
+}
+.charmap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
+  height: 160px;
+  overflow: auto;
+  padding: 2px;
+}
+.charmap-cell {
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--sys-face);
+  background: var(--sys-window);
+  color: var(--sys-window-text);
+  font-size: 13px;
+  cursor: default;
+}
+.charmap-cell[aria-selected="true"] {
+  background: var(--sys-sel);
+  color: var(--sys-sel-text);
+}
+.charmap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.charmap-foot > input {
+  flex: 1;
+  min-width: 100px;
+}
+
+.sol-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 10px;
+  overflow: auto;
+  background: #008000;
+  color: #fff;
+  forced-color-adjust: none;
+}
+.sol-top,
+.sol-tableau {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.sol-top {
+  margin-bottom: 12px;
+}
+.sol-col {
+  position: relative;
+  min-height: 240px;
+}
+.sol-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 82px;
+  padding: 3px 4px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: #fff;
+  color: #000;
+  font: 700 12px / 1 var(--win2k-font);
+  text-align: left;
+  cursor: pointer;
+}
+.sol-col > .sol-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.sol-card.red {
+  color: #c00000;
+}
+.sol-card.back {
+  background: repeating-linear-gradient(45deg, #003090 0 4px, #1050c0 0 8px), #003090;
+  border-color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.sol-card.empty {
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.18);
+  border: 1px solid rgb(255 255 255 / 0.4);
+  color: rgb(255 255 255 / 0.65);
+  font-size: 18px;
+}
+.sol-card.picked {
+  outline: 2px solid #ffff00;
+  outline-offset: -2px;
+}
+.sol-pip {
+  align-self: center;
+  font-size: 24px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.sol-win {
+  position: sticky;
+  bottom: 4px;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border: 1px solid #000;
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+  text-align: center;
+  font-weight: 700;
 }
 
 /* ===== The rest ===== */

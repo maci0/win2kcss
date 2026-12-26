@@ -3,7 +3,7 @@
  * Load after win2k.css and put `win2k-dark` next to `win2k`. Colors only.
  */
 
-/* Forced colors keep the palette of the system. */
+/* Forced colors keep system palette. */
 @media (forced-colors: none) {
   :where(.win2k-dark) {
     --sys-desktop: #101418;
@@ -40,7 +40,7 @@
   .win2k-dark {
     color-scheme: dark;
   }
-  /* The lit edge below disabled text smears it when the face is dark. */
+  /* Light bevel shadow smears disabled text on dark faces. */
   .win2k-dark [class*="win2k-"]:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
     text-shadow: none;
   }

@@ -8,7 +8,7 @@
 
 <button type="button" class="win2k-button">OK</button></x-code>
 <p><code>win2k</code> on <code>&lt;html&gt;</code> sets font, colors, text selection, cursors, and scroll bars for the subtree. Omit it to style only elements with component classes.</p>
-<p>The script is optional; <code>auto.js</code> wires up menus, tabs, lists, and desktops automatically.</p>
+<p>The script is optional; <code>auto.js</code> wires up every component automatically. For a smaller core baseline (windows, menus, dialogs, tabs, lists, trees, spinners, splitters, sorting, tooltips), use <code>dist/css/win2k-core.min.css</code> and <code>dist/js/auto-core.js</code>.</p>
 <h2>Only some sheets</h2>
 <p>Load <code>tokens.css</code> first, then <code>core.css</code>. Other sheets depend on those two and can load later (for example, when the first dialog opens).</p>
 <x-code lang="html"><link rel="stylesheet" href="dist/css/tokens.min.css">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="dist/css/controls.min.css"></x-code>
 <p><code>xp.css</code> is outside the bundle and switches to <a href="../xp/">Windows XP Classic</a>. <code>dark.css</code> is too, and adds a <a href="../theming/">dark color scheme</a>.</p>
 <h2>Without modules</h2>
-<p>For classic scripts, <code>global.min.js</code> exposes every function on <code>win2k</code>, or split into <code>global-shell.min.js</code> (windows, menus, dialogs, desktop), <code>global-controls.min.js</code> (tabs, lists, trees, spinners), and <code>global-extras.min.js</code> (calendars, combo boxes, files, renaming, graphs).</p>
+<p>For classic scripts, <code>global.min.js</code> exposes every function on <code>win2k</code>, <code>global-core.min.js</code> exposes the core bundle, or split into <code>global-shell.min.js</code> (windows, menus, dialogs, desktop), <code>global-controls.min.js</code> (tabs, lists, trees, spinners), and <code>global-extras.min.js</code> (calendars, combo boxes, files, renaming, graphs).</p>
 <x-code lang="html"><script src="dist/js/global.min.js"></script>
 <script src="app.js"></script></x-code>
 <x-code lang="js">win2k.enhance();
@@ -24,8 +24,8 @@ win2k.messageBox({ title: "Setup", text: "Done.", icon: "info" });</x-code>
 <h2>A bundler</h2>
 <p>Not on npm yet; install the release archive by URL (the exports map is ready).</p>
 <x-code lang="sh">bun add https://github.com/maci0/win2kcss/releases/download/v<x-version></x-version>/win2kcss-<x-version></x-version>.tar.gz</x-code>
-<x-code lang="js">import "win2kcss/css/win2k.css";
-import { menubar, messageBox } from "win2kcss";
+<x-code lang="js">import "win2kcss/css/win2k.css"; // or "win2kcss/css/win2k-core.css"
+import { menubar, messageBox } from "win2kcss"; // or "win2kcss/core"
 import { tabs } from "win2kcss/js/tabs.js"; // or one module alone</x-code>
 <h2>Content security policy</h2>
 <p>Works under <code>default-src 'self'; img-src 'self' data:</code>. Glyphs and cursors use <code>data:</code> URIs, and modules set positions via <code>element.style</code> (no <code>unsafe-inline</code>).</p>

@@ -83,14 +83,17 @@ const sheetNotes: Record<string, string> = {
   core: "Windows, menus, dialogs, buttons, fields, check boxes, scroll bars",
   shell: "Desktop, icons, taskbar and Start menu",
   controls:
-    "Tabs, list boxes, progress bars, trackbars, spinners, switches, segmented strips, split buttons, badges, balloons, console text",
+    "Tabs, list boxes, expanding rows, permission grids, progress bars, trackbars, media bar, spinners, switches, segmented strips, split buttons, badges, balloons, console text",
   listview: "Columns for any number of rows",
   pickers: "Calendar, date field, combo box list, IP address, file field, drop area",
-  displays: "Gauge, history graph, pie, disk stripes, partitions",
-  screens: "Logon banner, startup screen, blue screen, flying paper",
-  extras: "Rubber band, balloon over the tray, Alt+Tab window, volume control, windows in a window, palettes",
-  explorer: "Toolbars, panes, trees, list views, headers, information pane and status bars",
-  dialogs: "Message box, wizard, and the file, font, color and page setup dialogs",
+  displays: "Gauge, history graph, pie, disk stripes, partitions, analog clock, time zone map",
+  screens: "Logon banner, startup screen, blue screen, flying paper, screen saver monitor",
+  extras:
+    "Rubber band, balloon over the tray, What's This? help, personalized menus, resizable taskbar, Alt+Tab window, volume control, windows in a window, palettes",
+  explorer:
+    "Toolbars, rebar, panes, management console, trees, list views, thumbnails, headers, information pane and status bars",
+  dialogs:
+    "Message box, details, step list, dual list, Tip of the Day, wizard, and file, font, color and page setup dialogs",
   cursors: "Pointers, resize arrows and the rest",
   native: "The same look for plain elements without classes",
   win2k: "All of the above except native.css",
@@ -342,7 +345,7 @@ ${items
 
   /** Bundle & minify site scripts to eliminate module waterfalls; keep example scripts standalone. */
   const bundleResult = await Bun.build({
-    entrypoints: [`${root}site/js/desktop.js`, `${root}site/js/docs.js`, `${root}site/js/restore.js`],
+    entrypoints: [`${root}site/js/desktop.ts`, `${root}site/js/docs.ts`, `${root}site/js/restore.ts`],
     outdir: `${out}/js`,
     target: "browser",
     minify: true,

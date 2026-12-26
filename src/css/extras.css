@@ -170,7 +170,7 @@
   position: absolute;
 }
 
-/* A title bar at the bottom, 24px high; desktop.js gives it its width and place. */
+/* 24px minimized title bar at bottom; desktop.js sets width and position. */
 .win2k-minimized {
   padding: 1px;
 }
@@ -183,7 +183,7 @@
 
 /* ===== Palette ===== */
 
-/* The small window of tools: a title bar of 15px and a close button of 11px. */
+/* Small tool window: 15px title bar, 11px close button. */
 .win2k-palette > .win2k-titlebar {
   min-height: max(15px, var(--win2k-target));
   padding-inline: 0 3px;
@@ -200,4 +200,89 @@
 /* As high as the title bar: tools start right below it. */
 .win2k-palette .win2k-titlebar-btn::before {
   inset-block: clamp(-6px, 18px - var(--win2k-target), -4px);
+}
+
+/* ===== "What's This?" help ===== */
+
+/* Arrow with question mark while the title bar's ? button is active. */
+.win2k-window:has(> .win2k-titlebar .win2k-help[aria-pressed="true"]),
+.win2k-window:has(> .win2k-titlebar .win2k-help[aria-pressed="true"]) * {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M1 1l10 10H6l3 6-3 1-3-6-2 2z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M14 2h5v1h1v3h-1v1h-2v2h-2V6h2V4h-2v1h-2V3h1zm1 9h2v2h-2z' fill='%23000' stroke='%23fff' paint-order='stroke' stroke-width='2'/%3E%3C/svg%3E")
+    1 1,
+    help;
+}
+.win2k-help[aria-pressed="true"] {
+  background: var(--win2k-pressed), var(--win2k-dither);
+}
+
+.win2k-whatsthis {
+  position: fixed;
+  z-index: 2147483000;
+  inset: auto;
+  max-width: min(260px, 100vw - 16px);
+  margin: 0;
+  padding: 5px 7px;
+  border: var(--win2k-px) solid var(--sys-frame);
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+  font: var(--win2k-font-size) / 1.35 var(--win2k-font);
+  box-shadow: 2px 2px 0 rgb(0 0 0 / 0.25);
+}
+
+/* ===== Personalized menus ===== */
+
+/* Rarely used items stay hidden until the menu expands via its bottom chevron. */
+.win2k-menu-more {
+  justify-content: center;
+  min-height: max(14px, var(--win2k-target));
+  padding: 2px 0;
+}
+.win2k-menu-more::after {
+  width: 7px;
+  height: 8px;
+  background-color: currentColor;
+  -webkit-mask: var(--_more) center no-repeat;
+  mask: var(--_more) center no-repeat;
+  forced-color-adjust: none;
+  --_more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='8' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h1v1h1v1h1V2h1V1h1V0h1v2H6v1H5v1H2V3H1V2H0zm0 4h1v1h1v1h1v1h1V6h1V5h1V4h1v2H6v1H5v1H2V7H1V6H0z'/%3E%3C/svg%3E");
+  content: "";
+}
+.win2k-menu:not([data-expanded="true"]) > li:has(> [data-rare]),
+.win2k-menu:not([data-expanded="true"]) > [data-rare] {
+  display: none;
+}
+.win2k-menu[data-expanded="true"] .win2k-menu-more {
+  display: none;
+}
+
+/* ===== Resizable and auto-hiding taskbar ===== */
+
+.win2k-taskbar[data-rows] {
+  align-items: flex-start;
+  height: calc(var(--win2k-taskbar-rows, 1) * 24px + 4px);
+}
+.win2k-taskbar[data-rows] > .win2k-tasks {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow: hidden;
+  max-height: 100%;
+}
+.win2k-taskbar-handle {
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 5px;
+  cursor: var(--win2k-cursor-ns, ns-resize);
+  touch-action: none;
+}
+.win2k-taskbar[data-autohide] {
+  transition: transform 0.14s linear;
+}
+.win2k-taskbar[data-autohide][data-hidden="true"] {
+  transform: translateY(calc(100% - 2px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .win2k-taskbar[data-autohide] {
+    transition: none;
+  }
 }

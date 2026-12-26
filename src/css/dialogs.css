@@ -350,3 +350,162 @@
     repeating-linear-gradient(#0000 0 var(--win2k-edge), #808080 0 calc(3 * var(--win2k-px))) 2px 0 / calc(100% - 4px)
     no-repeat;
 }
+
+/* ===== Details expansion ===== */
+
+/* Technical details revealed below a dialog's buttons by "Details >>". */
+.win2k-details {
+  margin-top: 11px;
+  padding-top: 11px;
+  background: var(--win2k-etched-h);
+}
+.win2k-details[hidden] {
+  display: none;
+}
+.win2k-details > :is(textarea, pre) {
+  width: 100%;
+  margin: 0;
+  font-family: var(--win2k-font-mono);
+}
+.win2k-details > pre {
+  max-height: 140px;
+  padding: 4px 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Step list ===== */
+
+/* Setup-style checklist: completed steps get a tick, aria-current="step" gets an arrow. */
+.win2k-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  list-style: none;
+}
+.win2k-steps > li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--sys-gray-text);
+}
+.win2k-steps > li:is([data-done], :has(~ [aria-current="step"])) {
+  color: var(--sys-text);
+}
+.win2k-steps > li:is([data-done], :has(~ [aria-current="step"]))::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 7px;
+  height: 7px;
+  background-color: currentColor;
+  -webkit-mask: var(--win2k-tick) center no-repeat;
+  mask: var(--win2k-tick) center no-repeat;
+  forced-color-adjust: none;
+  content: "";
+}
+.win2k-steps > li[aria-current="step"] {
+  color: var(--sys-text);
+  font-weight: 700;
+}
+.win2k-steps > li[aria-current="step"]::before {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 4px;
+  height: 7px;
+  background: var(--win2k-arrow-right);
+  forced-color-adjust: none;
+  content: "";
+}
+
+/* ===== Dual list transfer ===== */
+
+/* Two list boxes with Add / Remove buttons between them (Customize Toolbar style). */
+.win2k-transfer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+.win2k-transfer-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.win2k-transfer-pane > .win2k-listbox {
+  flex: 1;
+  min-height: 120px;
+}
+.win2k-transfer-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 17px;
+}
+@media (max-width: 480px) {
+  .win2k-transfer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .win2k-transfer-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding-top: 0;
+  }
+}
+
+/* ===== Tip of the Day ===== */
+
+.win2k-tip {
+  width: 390px;
+}
+.win2k-tip-body {
+  display: flex;
+  min-height: 170px;
+  margin-bottom: 11px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-window);
+  color: var(--sys-window-text);
+}
+.win2k-tip-rail {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 52px;
+  padding-top: 14px;
+  background: var(--sys-face);
+}
+.win2k-tip-rail > :is(img, svg) {
+  width: 32px;
+  height: 32px;
+}
+.win2k-tip-text {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  overflow: auto;
+}
+.win2k-tip-heading {
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  background: var(--win2k-etched-h) 0 100% / 100% var(--win2k-edge) no-repeat;
+  font-size: 13px;
+  font-weight: 700;
+}
+.win2k-tip-text > p {
+  margin: 0;
+  line-height: 1.4;
+}
+.win2k-tip-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

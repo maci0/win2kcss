@@ -4,8 +4,14 @@
 <p><code>openDialog()</code> adds draggable title bars, Enter triggering the default button from any field, and a promise resolving to the closing button's value (or <code>""</code>).</p>
 <h2>Message box</h2>
 <x-example name="messagebox" script></x-example>
-<p><code>messageBox()</code> builds the dialog and resolves with the clicked button's caption. <code>icon</code> takes <code>info</code>, <code>question</code>, <code>warning</code>, <code>error</code>, or an image URL. Generated markup:</p>
+<p><code>messageBox()</code> builds the dialog and resolves with the clicked button's caption. <code>icon</code> takes <code>info</code>, <code>question</code>, <code>warning</code>, <code>error</code>, or an image URL. Pass <code>details</code> to add a <code>Details &gt;&gt;</code> toggle below the message. Generated markup:</p>
 <x-example name="msgbox"></x-example>
+<h2>Details</h2>
+<p>A dialog with a button that reveals technical text below an etched line. <code>details()</code> toggles <code>hidden</code> and swaps <code>&gt;&gt;</code> and <code>&lt;&lt;</code> in the label.</p>
+<x-example name="details"></x-example>
+<h2>Tip of the Day</h2>
+<p>A sunken tip card with a light bulb rail and a Next Tip button. <code>tipOfTheDay()</code> steps through a list of tips and fires <code>win2k:change</code>.</p>
+<x-example name="tip" script></x-example>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-dialog</code></dt><dd>With <code>win2k-window</code>: as wide as its content, with the thinner frame of a window that cannot be sized.</dd>
@@ -13,5 +19,12 @@
 <dt><code>win2k-columns</code></dt><dd>Contents on the left, a column of <code>win2k-buttons</code> on the right.</dd>
 <dt><code>win2k-msgbox</code></dt><dd>On a message box. Centers the buttons.</dd>
 <dt><code>win2k-msgbox-text</code></dt><dd>The 32px icon and the text.</dd>
+<dt><code>win2k-details</code></dt><dd>Expandable details area below the buttons, separated by an etched line.</dd>
+<dt><code>win2k-tip</code></dt><dd>Tip of the Day dialog width.</dd>
+<dt><code>win2k-tip-body</code></dt><dd>Sunken box holding the rail and text.</dd>
+<dt><code>win2k-tip-rail</code></dt><dd>Left strip for the 32px icon.</dd>
+<dt><code>win2k-tip-text</code></dt><dd>Scrollable area for the heading and tip.</dd>
+<dt><code>win2k-tip-heading</code></dt><dd>Bold heading above an etched divider.</dd>
+<dt><code>win2k-tip-foot</code></dt><dd>Bottom row with the startup check box and buttons.</dd>
 </dl>
-<p><code>win2k-msgbox</code> and <code>win2k-columns</code> are in <code>dialogs.css</code>, the rest in <code>core.css</code>. For Open, Font and Color see <a href="../common-dialogs/">common dialogs</a>.</p>
+<p><code>win2k-msgbox</code>, <code>win2k-columns</code>, <code>win2k-details</code> and <code>win2k-tip*</code> are in <code>dialogs.css</code>, the rest in <code>core.css</code>. For Open, Font and Color see <a href="../common-dialogs/">common dialogs</a>.</p>

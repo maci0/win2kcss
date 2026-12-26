@@ -238,7 +238,7 @@ button.win2k-listbox-item {
     linear-gradient(-45deg, #0000 calc(3.9px - var(--_aa)), #000 calc(3.9px + var(--_aa)));
   height: 32px;
   padding-bottom: 6px;
-  /* The gradient ends short of the last tick, which has its own layer. */
+  /* Gradient stops before the last tick, drawn on its own layer. */
   background:
     linear-gradient(var(--sys-text) 0 0) 5px 100% / var(--win2k-px) var(--_t),
     linear-gradient(var(--sys-text) 0 0) right 5px bottom 0 / var(--win2k-px) var(--_t),
@@ -300,7 +300,7 @@ button.win2k-listbox-item {
 
 /* ===== Spinner ===== */
 
-/* Input with two half-height pointer buttons inside its edge; arrow keys step from the field. */
+/* Input with two half-height spin buttons inside its border; arrow keys step from the field. */
 .win2k-spinner {
   display: inline-grid;
   grid-template: 1fr 1fr / minmax(0, 1fr) max(15px, var(--win2k-target) - 8px);
@@ -431,7 +431,7 @@ button.win2k-listbox-item {
 
 /* ===== Switch ===== */
 
-/* Toggle switch: sunken track with a raised thumb on checkbox or button with role="switch". */
+/* Toggle switch: sunken track and raised thumb on checkbox or button[role="switch"]. */
 .win2k-switch {
   position: relative;
   display: inline-block;
@@ -597,7 +597,7 @@ button.win2k-listbox-item {
   filter: drop-shadow(var(--win2k-px) var(--win2k-px) 0 var(--sys-hilight));
 }
 
-/* Hovering either half of a toolbar split button raises both halves together. */
+/* Hovering either half of a toolbar split button raises both. */
 .win2k-split:has(> .win2k-tool:hover:not(:disabled, [aria-disabled="true"]))
   > .win2k-tool:not(:active, [aria-pressed="true"], [aria-expanded="true"], :disabled, [aria-disabled="true"]) {
   background: var(--win2k-raised-thin);
@@ -631,6 +631,121 @@ button.win2k-listbox-item {
 .win2k-badge-error {
   color: var(--sys-error);
   font-weight: 700;
+}
+
+/* ===== Permission grid ===== */
+
+/* Security-tab Allow / Deny checkbox matrix inside a table list view. */
+.win2k-perms th:not(:first-child),
+.win2k-perms td:not(:first-child) {
+  width: 52px;
+  padding: 1px 4px;
+  text-align: center;
+}
+.win2k-perms td:not(:first-child) > .win2k-checkbox {
+  margin: 0 auto;
+  vertical-align: middle;
+}
+
+/* ===== Expanding list rows ===== */
+
+/* Add/Remove Programs list: selecting a row expands its details and actions. */
+.win2k-expandlist {
+  margin: 0;
+  padding: 0;
+  border: var(--win2k-edge) solid transparent;
+  overflow: auto;
+  background: var(--win2k-sunken), var(--sys-window);
+  color: var(--sys-window-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  list-style: none;
+  cursor: var(--win2k-cursor-arrow, default);
+}
+.win2k-expandlist-item {
+  border-bottom: var(--win2k-px) solid var(--sys-face);
+}
+.win2k-expandlist-item:last-child {
+  border-bottom: 0;
+}
+.win2k-expandlist-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: max(22px, var(--win2k-target));
+  margin: 0;
+  padding: 3px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: inherit;
+}
+.win2k-expandlist-head > img {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.win2k-expandlist-head > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+.win2k-expandlist-head:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -2px;
+}
+.win2k-expandlist-body {
+  display: none;
+  padding: 2px 8px 8px 30px;
+}
+.win2k-expandlist-body > p {
+  margin: 0 0 8px;
+}
+.win2k-expandlist-item[aria-selected="true"] {
+  background: var(--sys-sel);
+  color: var(--sys-sel-text);
+  forced-color-adjust: none;
+}
+.win2k-expandlist-item[aria-selected="true"] > .win2k-expandlist-head {
+  font-weight: 700;
+}
+.win2k-expandlist-item[aria-selected="true"] > .win2k-expandlist-body {
+  display: block;
+}
+.win2k-expandlist-item[aria-selected="true"] .win2k-button {
+  color: var(--sys-text);
+}
+
+/* ===== Media player bar ===== */
+
+/* Transport buttons, LCD time readout, seek bar and volume for <audio> / <video>. */
+.win2k-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+}
+.win2k-media-time {
+  padding: 2px 6px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin), #000;
+  color: #0f0;
+  font-family: var(--win2k-font-mono);
+  white-space: nowrap;
+  forced-color-adjust: none;
+}
+.win2k-media-seek {
+  flex: 1 1 110px;
+  width: auto;
+  min-width: 80px;
+}
+.win2k-media-volume {
+  width: 64px;
 }
 
 @media (forced-colors: active) {

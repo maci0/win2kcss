@@ -13,8 +13,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first (layout, naming, modules, tests).
 
 Before completing any task that adds or edits docs, site prose, or comments, evaluate only affected content and relevant dependencies (never repo-wide):
 
-- Minimize wording, filler, and overlap without altering meaning, intent, precision, scope, applicability, or precedence.
-- Use plain, direct, concrete prose: no AI-slop clichés, inflated qualifiers, formulaic phrasing, or gratuitous em-dashes.
+- Maximize information density: cut filler, redundancy, and overlap without altering meaning, precision, scope, applicability, or precedence.
+- Use plain, direct prose: no AI-slop clichés, inflated qualifiers, formulaic phrasing, or gratuitous em-dashes.
 - Preserve all constraints, invariants, requirements, prohibitions, exceptions, verification steps, normative terms (MUST/SHOULD/MAY), qualifiers, ordering, paths, commands, references, statuses, and decisions.
 - Leave functional code, machine-readable directives, type/JSDoc annotations, and tooling-sensitive comments unchanged (e.g., `site/topics/*.html` headers, `scripts/modules.ts`-parsed doc comments).
 - Prioritize accuracy, completeness, and clarity over brevity; leave text unchanged when equivalence is uncertain or savings are negligible.

@@ -631,7 +631,7 @@
   white-space: nowrap;
 }
 
-/* The icon takes back 5px, so only text after it gets more room on the right. */
+/* Icon reclaims 5px so only trailing text gets extra right padding. */
 .win2k-tool:has(> :is(img, svg)) {
   --_pl: 2px;
   --_pr: 8px;
@@ -685,7 +685,7 @@
 .win2k-edit {
   cursor: var(--win2k-cursor-text, text);
 }
-/* The text is centered. Less padding leaves room for fonts with tall lines. */
+/* Centered text; minimal padding leaves room for taller line metrics. */
 input.win2k-edit {
   padding-block: 1px;
 }
@@ -949,7 +949,7 @@ textarea.win2k-edit {
     background: var(--win2k-select-disabled), var(--sys-face);
   }
 
-  /* Style the drop-down popup itself where customizable select is supported. */
+  /* Style drop-down popups where customizable select is supported. */
   @supports (appearance: base-select) {
     .win2k-select,
     .win2k-select::picker(select) {
@@ -1029,7 +1029,7 @@ textarea.win2k-edit {
     --_dot: radial-gradient(circle, currentColor calc(1.95px - var(--_aa)), #0000 calc(1.95px + var(--_aa)));
   }
 
-  /* Chromium and WebKit draw the real parts; reset standard scrollbar properties so host rules do not disable them. */
+  /* Chromium/WebKit draw native parts; reset standard scrollbar properties so host rules cannot disable them. */
   @supports selector(::-webkit-scrollbar) {
     :is(.win2k, .win2k *, [data-theme="win2k"], [data-theme="win2k"] *, [class*="win2k-"]) {
       scrollbar-width: auto;

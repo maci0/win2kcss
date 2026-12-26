@@ -1,0 +1,37 @@
+<div class="win2k-window" style="width: 440px; height: 190px">
+  <div class="win2k-titlebar">
+    <img src="icons/admin-tools.svg" width="16" height="16" alt="">
+    <span class="win2k-titlebar-text">Services</span>
+    <div class="win2k-titlebar-buttons">
+      <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+      <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+      <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+    </div>
+  </div>
+  <div class="win2k-panes">
+    <div class="win2k-mmc-pane" style="width: 150px">
+      <div class="win2k-mmc-head">Tree</div>
+      <ul class="win2k-tree" role="tree" aria-label="Console Root">
+        <li role="treeitem" aria-expanded="true" aria-selected="false">
+          <span class="win2k-tree-label"><img src="icons/computer.svg" width="16" height="16" alt=""> Services (Local)</span>
+          <ul role="group">
+            <li role="treeitem" aria-selected="true"><span class="win2k-tree-label"><img src="icons/admin-tools.svg" width="16" height="16" alt=""> Services</span></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+    <div class="win2k-splitter"></div>
+    <div class="win2k-mmc-pane" style="flex: 1">
+      <div class="win2k-mmc-head"><img src="icons/admin-tools.svg" alt=""> Services</div>
+      <div class="win2k-listview" tabindex="0" role="region" aria-label="Services">
+        <table class="win2k-table">
+          <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Startup</th></tr></thead>
+          <tbody>
+            <tr aria-selected="true"><td>Event Log</td><td>Started</td><td>Automatic</td></tr>
+            <tr><td>Print Spooler</td><td>Started</td><td>Automatic</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

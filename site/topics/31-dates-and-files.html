@@ -11,6 +11,9 @@ box.addEventListener("win2k:activate", (event) => plan(event.detail.value));</x-
 <h2>Date and time</h2>
 <p>A native date input with a button that drops the calendar. It also opens with Alt+Down or F4, and keeps to the <code>min</code> and <code>max</code> of the input, which fires its own events. For a time, put a native input in a <a href="../spinners/">spinner</a>.</p>
 <x-example name="datefield"></x-example>
+<h2>Analog clock and time zone map</h2>
+<p><code>analogClock()</code> draws the teal dial and ticking hands into an empty <code>&lt;svg class="win2k-analog"&gt;</code>. <code>timeZoneMap()</code> draws a clickable UTC world map and fires <code>win2k:change</code> with <code>detail.offset</code>. Styles are in <code>displays.css</code>.</p>
+<x-example name="clock-tz"></x-example>
 <h2>Files</h2>
 <p>The browser's file input lies unseen over both of these, so clicks, keys, dropped files, forms and screen readers work without a script. <code>fileField()</code> shows the names of the files, and outlines the drop area while files are over it. <code>accept</code> does not hold for dropped files; check them.</p>
 <x-example name="file"></x-example>
@@ -29,5 +32,7 @@ box.addEventListener("win2k:activate", (event) => plan(event.detail.value));</x-
 <dt><code>win2k-drop</code></dt><dd>The drop area: a picture, a <code>&lt;span&gt;</code> and a file input.</dd>
 <dt><code>win2k-over</code></dt><dd>On the drop area while files are over it.</dd>
 <dt><code>win2k-ip</code></dt><dd>Four inputs with dots between them. Give each a name.</dd>
+<dt><code>win2k-analog</code></dt><dd>124px analog clock SVG filled by <code>analogClock()</code> (in <code>displays.css</code>).</dd>
+<dt><code>win2k-tzmap</code></dt><dd>Sunken world time zone map filled by <code>timeZoneMap()</code> (in <code>displays.css</code>).</dd>
 </dl>
 <p>All of these are in <code>pickers.css</code>.</p>

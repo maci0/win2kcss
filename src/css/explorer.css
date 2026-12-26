@@ -82,7 +82,7 @@
 
 /* ===== Toolbar overflow ===== */
 
-/* One line; overflow.js moves what does not fit into the menu of the last button. */
+/* Single line; overflow.js moves overflowing items into the trailing button's menu. */
 .win2k-overflow:has(> .win2k-chevron) {
   position: relative;
   flex-wrap: nowrap;
@@ -237,7 +237,7 @@
   padding-top: 0;
 }
 
-/* A header of rows is a cell in bold, not a button on top of the list. */
+/* Row header: bold cell, not a sticky column header button. */
 .win2k-table th:is([scope="row"], [scope="rowgroup"]) {
   position: static;
   height: max(13px, var(--win2k-target));
@@ -379,7 +379,7 @@
 
 /* ===== Check boxes in trees and lists ===== */
 
-/* Flat, and left of what the selection covers. */
+/* Flat, left of the selection highlight. */
 .win2k-tree :where([aria-checked]) > .win2k-tree-label {
   margin-left: 16px;
 }
@@ -419,7 +419,7 @@
 .win2k-table td:has(> .win2k-checkbox) {
   padding: 0 0 0 4px;
 }
-/* The mask leaves the tick and what is outside of its square. */
+/* Mask preserves the tick and area outside its square. */
 .win2k-listbox-item[aria-checked="true"]::before,
 .win2k-tree :is([aria-checked="true"], [aria-checked="mixed"]) > .win2k-tree-label::after {
   --_tick: var(--sys-window-text);
@@ -509,7 +509,7 @@
 
 /* ===== Information pane ===== */
 
-/* Name and details of the selected item, left of the files. */
+/* Selected-item details pane, left of the file list. */
 .win2k-infopane {
   flex: none;
   width: 184px;
@@ -541,6 +541,164 @@
   margin: 0 0 13px;
   padding: 0;
   list-style: none;
+}
+.win2k-infopane-preview {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 10px;
+  padding: 4px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin), var(--sys-window);
+  place-items: center;
+}
+.win2k-infopane-preview > :is(img, svg) {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ===== Rebar and drag markers ===== */
+
+/* Stack of movable toolbar bands; reorderBands() drags bands by their gripper. */
+.win2k-rebar {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--sys-face);
+}
+.win2k-rebar > .win2k-toolbar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.win2k-rebar > .win2k-toolbar > .win2k-gripper {
+  cursor: var(--win2k-cursor-move, move);
+  touch-action: none;
+}
+.win2k-rebar > .win2k-toolbar > .win2k-gripper:focus-visible {
+  outline: 1px dotted var(--sys-text);
+}
+
+/* Floating header or band copy while reordering, and the insertion bar. */
+.win2k-drag-ghost {
+  position: fixed;
+  z-index: 2147483000;
+  margin: 0;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.win2k-drop-mark {
+  position: fixed;
+  z-index: 2147483000;
+  background: var(--sys-sel);
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+/* ===== Thumbnail view ===== */
+
+/* Explorer's picture grid: framed preview tiles above centered labels. */
+.win2k-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+.win2k-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 104px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sys-window-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  text-align: center;
+  text-decoration: none;
+  cursor: var(--win2k-cursor-arrow, default);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.win2k-thumb-frame {
+  display: grid;
+  width: 96px;
+  height: 96px;
+  padding: 4px;
+  border: 1px solid var(--sys-shadow);
+  background: var(--sys-window);
+  place-items: center;
+}
+.win2k-thumb-frame > :is(img, svg) {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.win2k-thumb:is([aria-selected="true"], [aria-pressed="true"]) > .win2k-thumb-frame {
+  border: 3px solid var(--sys-face);
+  padding: 2px;
+}
+.win2k-thumb:focus > .win2k-thumb-frame,
+.win2k-thumbs:focus-within .win2k-thumb:is([aria-selected="true"], [aria-pressed="true"]) > .win2k-thumb-frame {
+  border: 3px solid var(--sys-sel);
+  padding: 2px;
+  forced-color-adjust: none;
+}
+.win2k-thumb:is([aria-selected="true"], [aria-pressed="true"]) > .win2k-icon-label {
+  --_label: var(--sys-face);
+  --_ink: var(--sys-text);
+  --_lines: none;
+}
+.win2k-thumb:focus,
+.win2k-thumbs:focus-within .win2k-thumb:is([aria-selected="true"], [aria-pressed="true"]) {
+  outline: 0;
+}
+.win2k-thumb:focus > .win2k-icon-label {
+  outline: 1px dotted var(--sys-sel-focus);
+  outline-offset: -1px;
+}
+.win2k-thumb:focus > .win2k-icon-label,
+.win2k-thumbs:focus-within .win2k-thumb:is([aria-selected="true"], [aria-pressed="true"]) > .win2k-icon-label {
+  --_label: var(--sys-sel);
+  --_ink: var(--sys-sel-text);
+  --_lines: none;
+}
+
+/* ===== Management console ===== */
+
+/* MMC tree and detail panes, each topped by a narrow header bar. */
+.win2k-mmc-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.win2k-mmc-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 1px 6px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin), var(--sys-face);
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.win2k-mmc-head > :is(img, svg) {
+  width: 16px;
+  height: 16px;
+}
+.win2k-mmc-pane > :is(.win2k-tree, .win2k-listview) {
+  flex: 1;
+  min-height: 0;
 }
 
 /* ===== Status bar ===== */

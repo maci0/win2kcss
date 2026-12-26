@@ -13,6 +13,18 @@
 <h2>Check boxes</h2>
 <p>A native check box in the first cell. With <code>tabindex="-1"</code> it is no stop of its own; Space on the selected row clicks it.</p>
 <x-example name="checks-table"></x-example>
+<h2>Permission grid</h2>
+<p>Allow and Deny check boxes per right, like the Security tab. <code>permissions()</code> keeps Allow and Deny mutually exclusive on each row and fires <code>win2k:change</code>. Styles are in <code>controls.css</code>.</p>
+<x-example name="perms"></x-example>
+<h2>Thumbnail view</h2>
+<p>Framed picture tiles inside a list view, paired with an <a href="../toolbars/#information-pane">information pane</a> preview. <code>icons()</code> handles clicks, arrow keys, and <code>win2k:change</code>.</p>
+<x-example name="thumbs"></x-example>
+<dl class="reference">
+<dt><code>win2k-perms</code></dt><dd>With <code>win2k-table</code>: centers the Allow and Deny check box columns.</dd>
+<dt><code>win2k-thumbs</code></dt><dd>Wrapping grid of thumbnail tiles.</dd>
+<dt><code>win2k-thumb</code></dt><dd>One tile button with a frame and <code>win2k-icon-label</code>.</dd>
+<dt><code>win2k-thumb-frame</code></dt><dd>96px framed preview box that thickens when selected.</dd>
+</dl>
 <h2>Thousands of rows</h2>
 <p><code>listview()</code> populates an empty box from an array, rendering only visible rows so large lists stay fast. Drag header edges to resize columns, or double-click an edge to fit. Below 460px, rows switch to two lines.</p>
 <x-example name="listview-large" script></x-example>
@@ -28,9 +40,11 @@
 </dl>
 <h2>Modules</h2>
 <x-code lang="js">import { listbox } from "win2kcss/js/list.js";
+import { reorderColumns } from "win2kcss/js/reorder.js";
 import { sortable } from "win2kcss/js/table.js";
 
 listbox(document.querySelector("#files"));              // selects rows
-sortable(document.querySelector("#files > table"));     // sorts them</x-code>
+sortable(document.querySelector("#files > table"));     // sorts them
+reorderColumns(document.querySelector("#files > table")); // drags column headers</x-code>
 <p>Columns sort by cell text (whole numbers numerically); set <code>data-sort</code> for dates or grouped digits. <code>win2k:sort</code> fires on the header first; prevent it for custom or server-side sorting.</p>
 <p><a href="../list-boxes/"><code>listbox()</code></a> handles row selection. For icon grids instead of rows, put <a href="../desktop/"><code>win2k-icon</code></a> elements in the box.</p>

@@ -13,3 +13,18 @@ box.addEventListener("win2k:activate", (event) => open(event.target));</x-code>
 <p>Arrow keys, Page Up, Page Down, Home and End move, typing jumps to a name, and Enter or a double click activates. With <code>aria-multiselectable="true"</code>, Shift and Ctrl select several rows and Ctrl+A all of them. You can replace the rows at any time.</p>
 <p><code>aria-checked</code> on a row adds <a href="../trees/#check-boxes">a check box</a>, and F2 can <a href="../trees/#renaming">rename</a> it.</p>
 <p>The module also runs a <a href="../list-views/">list view</a>. It returns <code>select(row)</code> and <code>selected()</code>.</p>
+<h2>Dual list transfer</h2>
+<p>Two list boxes with Add, Remove, and Move buttons between them. <code>transfer()</code> moves items on button click or double-click, manages disabled states, and fires <code>win2k:change</code>. Styles are in <code>dialogs.css</code>.</p>
+<x-example name="transfer"></x-example>
+<h2>Expanding rows</h2>
+<p>Like Add/Remove Programs: selecting a row opens its details and action buttons. <code>expandList()</code> handles clicks and arrow keys and fires <code>win2k:change</code>. Styles are in <code>controls.css</code>.</p>
+<x-example name="expandlist"></x-example>
+<dl class="reference">
+<dt><code>win2k-transfer</code></dt><dd>Three-column grid of two panes and action buttons.</dd>
+<dt><code>win2k-transfer-pane</code></dt><dd>One labeled list box column.</dd>
+<dt><code>win2k-transfer-actions</code></dt><dd>Middle column of <code>data-transfer</code> buttons (<code>add</code>, <code>remove</code>, <code>add-all</code>, <code>remove-all</code>, <code>up</code>, <code>down</code>).</dd>
+<dt><code>win2k-expandlist</code></dt><dd>Sunken list of expandable rows.</dd>
+<dt><code>win2k-expandlist-item</code></dt><dd>One row. <code>aria-selected="true"</code> highlights it and shows its body.</dd>
+<dt><code>win2k-expandlist-head</code></dt><dd>Summary button row.</dd>
+<dt><code>win2k-expandlist-body</code></dt><dd>Details and buttons shown when selected.</dd>
+</dl>

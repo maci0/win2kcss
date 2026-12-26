@@ -14,7 +14,7 @@
   forced-color-adjust: none;
 }
 
-/* White, above the contents of a dialog, and closed by a blue strip. */
+/* White header above dialog content, bordered below by a blue strip. */
 .win2k-banner {
   position: relative;
   display: flex;
@@ -29,7 +29,7 @@
   height: 48px;
 }
 
-/* The light runs through the strip while something goes on. */
+/* Animated highlight sweeps across the strip during progress. */
 .win2k-banner::after,
 .win2k-startup-foot::before {
   position: absolute;
@@ -128,7 +128,7 @@
 
 /* ===== Copying ===== */
 
-/* A sheet of paper flies from the first picture to the last. */
+/* Paper sheet animates from first icon to last. */
 .win2k-copying {
   position: relative;
   display: flex;
@@ -173,4 +173,74 @@
   to {
     bottom: 40px;
   }
+}
+
+/* ===== Preview monitor and screen saver ===== */
+
+/* Beige CRT housing around a live preview screen (Display Properties). */
+.win2k-monitor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 184px;
+  margin: 0 auto 10px;
+  forced-color-adjust: none;
+}
+.win2k-monitor-bezel {
+  position: relative;
+  width: 184px;
+  padding: 12px 14px 18px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+}
+/* Power LED on the lower right of the bezel. */
+.win2k-monitor-bezel::after {
+  position: absolute;
+  right: 16px;
+  bottom: 6px;
+  width: 6px;
+  height: 4px;
+  background: #00c000;
+  border: 1px solid var(--sys-shadow);
+  content: "";
+}
+.win2k-monitor-screen {
+  display: block;
+  width: 152px;
+  height: 112px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), #000;
+  overflow: hidden;
+}
+.win2k-monitor-screen > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.win2k-monitor-stand {
+  width: 64px;
+  height: 10px;
+  border: var(--win2k-edge) solid transparent;
+  border-top: 0;
+  background: var(--win2k-raised), var(--sys-face);
+}
+.win2k-monitor-base {
+  width: 116px;
+  height: 10px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--sys-face);
+}
+
+/* Fullscreen screen saver canvas overlay. */
+.win2k-screensaver {
+  position: fixed;
+  z-index: 2147483000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000;
+  cursor: none;
 }

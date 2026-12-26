@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="dist/css/dialogs.min.css?v={{version}}" data-size="{{size:css/dialogs}}">
 <link rel="stylesheet" href="dist/css/pickers.min.css?v={{version}}" data-size="{{size:css/pickers}}">
 <link rel="stylesheet" href="dist/css/displays.min.css?v={{version}}" data-size="{{size:css/displays}}">
+<link rel="stylesheet" href="dist/css/screens.min.css?v={{version}}" data-size="{{size:css/screens}}">
 <link rel="stylesheet" href="dist/css/extras.min.css?v={{version}}" data-size="{{size:css/extras}}">
 <link rel="stylesheet" href="dist/css/cursors.min.css?v={{version}}" data-size="{{size:css/cursors}}">
 <link rel="stylesheet" href="dist/css/xp.min.css?v={{version}}" data-size="{{size:css/xp}}">
@@ -168,7 +169,7 @@ Bundlers and themes for existing sites: see Help.
       </ul>
       <div class="win2k-splitter"></div>
       <div class="win2k-listview" id="components-list" tabindex="0" role="region" aria-label="Topics">
-        <table class="win2k-table">
+        <table class="win2k-table" data-reorder>
           <thead><tr><th scope="col" aria-sort="ascending"><button type="button">Name</button></th><th scope="col"><button type="button">Description</button></th></tr></thead>
 {{topics}}
         </table>
@@ -183,40 +184,72 @@ Bundlers and themes for existing sites: see Help.
   <section class="win2k-window win2k-dialog" id="display" data-icon="dist/icons/display.svg" aria-labelledby="display-title" hidden>
     <div class="win2k-titlebar">
       <h2 class="win2k-titlebar-text" id="display-title">Display Properties</h2>
-      <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-help" aria-label="What's This?"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
     </div>
     <div class="win2k-content">
       <div class="win2k-tabs" role="tablist" aria-label="Display Properties">
         <button type="button" class="win2k-tab" role="tab" aria-selected="true" aria-controls="display-colors" id="display-tab-1">Appearance</button>
+        <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="display-saver" id="display-tab-saver">Screen Saver</button>
         <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="display-effects" id="display-tab-2">Effects</button>
         <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="display-css" id="display-tab-3">CSS</button>
       </div>
       <div class="win2k-tab-page" role="tabpanel" id="display-colors" aria-labelledby="display-tab-1">
         <div class="win2k-fields">
           <label for="look">Look:</label>
-          <select class="win2k-select" id="look"><option value="2000">Windows 2000</option><option value="xp">Windows XP, classic</option></select>
+          <select class="win2k-select" id="look" data-help="Switch between Windows 2000 and Windows XP Classic chrome."><option value="2000">Windows 2000</option><option value="xp">Windows XP, classic</option></select>
           <label for="scheme">Scheme:</label>
-          <select class="win2k-select" id="scheme"></select>
+          <select class="win2k-select" id="scheme" data-help="Pick a preset color scheme. Edges and text contrast derive automatically."></select>
           <label for="color-desktop">Desktop:</label>
-          <input type="color" class="win2k-color" id="color-desktop" data-seed="desktop">
+          <input type="color" class="win2k-color" id="color-desktop" data-seed="desktop" data-help="Background color of the desktop behind all icons and windows.">
           <label for="color-face">3D Objects:</label>
-          <input type="color" class="win2k-color" id="color-face" data-seed="face">
+          <input type="color" class="win2k-color" id="color-face" data-seed="face" data-help="Base surface color for windows, buttons, menus, and bars.">
           <label for="color-title">Active title bar:</label>
-          <span class="two"><input type="color" class="win2k-color" id="color-title" data-seed="title"><input type="color" class="win2k-color" aria-label="Active title bar, right end" data-seed="titleGrad"></span>
+          <span class="two"><input type="color" class="win2k-color" id="color-title" data-seed="title" data-help="Left end of the active window title bar gradient."><input type="color" class="win2k-color" aria-label="Active title bar, right end" data-seed="titleGrad" data-help="Right end of the active window title bar gradient."></span>
           <label for="color-ititle">Inactive title bar:</label>
-          <span class="two"><input type="color" class="win2k-color" id="color-ititle" data-seed="ititle"><input type="color" class="win2k-color" aria-label="Inactive title bar, right end" data-seed="ititleGrad"></span>
+          <span class="two"><input type="color" class="win2k-color" id="color-ititle" data-seed="ititle" data-help="Left end of inactive window title bars."><input type="color" class="win2k-color" aria-label="Inactive title bar, right end" data-seed="ititleGrad" data-help="Right end of inactive window title bars."></span>
           <label for="color-window">Window:</label>
-          <input type="color" class="win2k-color" id="color-window" data-seed="window">
+          <input type="color" class="win2k-color" id="color-window" data-seed="window" data-help="Background color of text fields, lists, and documents.">
         </div>
         <p>Edges and text colors follow from these, so that text stays readable.</p>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="display-saver" aria-labelledby="display-tab-saver" hidden>
+        <div class="win2k-monitor">
+          <div class="win2k-monitor-bezel">
+            <div class="win2k-monitor-screen">
+              <canvas id="saver-canvas" width="152" height="112" aria-label="Screen saver preview"></canvas>
+            </div>
+          </div>
+          <div class="win2k-monitor-stand"></div>
+          <div class="win2k-monitor-base"></div>
+        </div>
+        <fieldset class="win2k-groupbox">
+          <legend>Screen Saver</legend>
+          <div class="win2k-fields">
+            <label for="saver-kind">Name:</label>
+            <select class="win2k-select" id="saver-kind" data-help="Choose a classic Windows 2000 screen saver to preview in the monitor above.">
+              <option value="starfield">Starfield</option>
+              <option value="marquee">Marquee</option>
+              <option value="pipes">3D Pipes</option>
+              <option value="none">(None)</option>
+            </select>
+            <button type="button" class="win2k-button" id="saver-preview" data-help="Run the selected screen saver fullscreen until you move the pointer or press a key.">Preview</button>
+          </div>
+          <div class="win2k-fields saver-marquee-row" id="saver-marquee-row" hidden>
+            <label for="saver-text">Text:</label>
+            <input class="win2k-edit" id="saver-text" value="Windows 2000" data-help="Scrolling message shown by the Marquee screen saver.">
+          </div>
+        </fieldset>
       </div>
       <div class="win2k-tab-page" role="tabpanel" id="display-effects" aria-labelledby="display-tab-2" hidden>
         <fieldset class="win2k-groupbox">
           <legend>Visual effects</legend>
-          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-drag" checked> Show window contents while dragging</label>
-          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-fade" checked> Fade title bars from one color to the other</label>
-          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-slide" checked> Slide submenus open</label>
-          <label class="win2k-label"><input type="checkbox" class="win2k-checkbox" id="effect-contrast"> Use higher contrast and larger targets</label>
+          <label class="win2k-label" data-help="Uncheck to drag a dithered outline instead of moving the whole window."><input type="checkbox" class="win2k-checkbox" id="effect-drag" checked> Show window contents while dragging</label>
+          <label class="win2k-label" data-help="Draws the two-color gradient across title bars instead of a solid fill."><input type="checkbox" class="win2k-checkbox" id="effect-fade" checked> Fade title bars from one color to the other</label>
+          <label class="win2k-label" data-help="Slides submenus out from their parent menu."><input type="checkbox" class="win2k-checkbox" id="effect-slide" checked> Slide submenus open</label>
+          <label class="win2k-label" data-help="Enables 4.5:1 disabled text contrast and 24px minimum target sizes."><input type="checkbox" class="win2k-checkbox" id="effect-contrast"> Use higher contrast and larger targets</label>
         </fieldset>
       </div>
       <div class="win2k-tab-page" role="tabpanel" id="display-css" aria-labelledby="display-tab-3" hidden>
@@ -391,15 +424,252 @@ Bundlers and themes for existing sites: see Help.
     </div>
   </section>
 
-  <section class="win2k-window" id="date" data-icon="dist/icons/date-time.svg" aria-labelledby="date-title" hidden>
+  <section class="win2k-window win2k-dialog" id="date" data-icon="dist/icons/date-time.svg" aria-labelledby="date-title" hidden>
     <div class="win2k-titlebar">
       <h2 class="win2k-titlebar-text" id="date-title">Date/Time Properties</h2>
-      <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-help" aria-label="What's This?"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
     </div>
     <div class="win2k-content">
-      <div class="win2k-calendar"></div>
-      <p>Current time zone:<br><span id="time-zone"></span></p>
-      <div class="win2k-buttons"><button type="button" class="win2k-button win2k-default" id="date-close">OK</button></div>
+      <div class="win2k-tabs" role="tablist" aria-label="Date/Time Properties">
+        <button type="button" class="win2k-tab" role="tab" aria-selected="true" aria-controls="date-page-dt" id="date-tab-1">Date &amp; Time</button>
+        <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="date-page-tz" id="date-tab-2">Time Zone</button>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="date-page-dt" aria-labelledby="date-tab-1">
+        <div class="date-split">
+          <fieldset class="win2k-groupbox">
+            <legend>Date</legend>
+            <div class="win2k-calendar" data-help="Select a date with click or arrow keys."></div>
+          </fieldset>
+          <fieldset class="win2k-groupbox date-clock-box">
+            <legend>Time</legend>
+            <svg class="win2k-analog" id="date-analog" role="img" aria-label="Analog clock" data-help="Live analog clock for the selected time zone."></svg>
+            <output class="win2k-edit date-digital" id="date-digital" aria-label="Current time"></output>
+          </fieldset>
+        </div>
+        <p class="date-tz-line">Current time zone: <span id="time-zone"></span></p>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="date-page-tz" aria-labelledby="date-tab-2" hidden>
+        <select class="win2k-select date-tz-select" id="tz-select" aria-label="Time zone" data-help="Pick a UTC offset; the map and analog clock update together."></select>
+        <div class="win2k-tzmap" id="date-tzmap" data-help="Click or press Left and Right arrows to pick a UTC time zone."></div>
+      </div>
+      <div class="win2k-buttons date-buttons"><button type="button" class="win2k-button win2k-default" id="date-close">OK</button></div>
+    </div>
+  </section>
+
+  <section class="win2k-window win2k-dialog" id="calc" data-icon="dist/icons/calculator.svg" aria-labelledby="calc-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/calculator.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="calc-title">Calculator</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <ul class="win2k-menubar" role="menubar" aria-label="Calculator">
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>E</u>dit</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Edit">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="copy"><span><u>C</u>opy</span><span class="win2k-menu-shortcut">Ctrl+C</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="paste"><span><u>P</u>aste</span><span class="win2k-menu-shortcut">Ctrl+V</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>V</u>iew</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="View">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitemcheckbox" aria-checked="false" data-do="group"><span><u>D</u>igit grouping</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>H</u>elp</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Help">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="about"><span><u>A</u>bout Calculator</span></button></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="win2k-content calc-body">
+      <input class="win2k-edit calc-readout" id="calc-display" readonly aria-label="Display" value="0.">
+      <div class="calc-top">
+        <output class="win2k-sunken calc-mem" id="calc-mem" aria-label="Memory"></output>
+        <button type="button" class="win2k-button calc-red" data-calc="Back">Backspace</button>
+        <button type="button" class="win2k-button calc-red" data-calc="CE">CE</button>
+        <button type="button" class="win2k-button calc-red" data-calc="C">C</button>
+      </div>
+      <div class="calc-grid">
+        <button type="button" class="win2k-button calc-red" data-calc="MC">MC</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="7">7</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="8">8</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="9">9</button>
+        <button type="button" class="win2k-button calc-red" data-calc="/">/</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="sqrt">sqrt</button>
+        <button type="button" class="win2k-button calc-red" data-calc="MR">MR</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="4">4</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="5">5</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="6">6</button>
+        <button type="button" class="win2k-button calc-red" data-calc="*">*</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="%">%</button>
+        <button type="button" class="win2k-button calc-red" data-calc="MS">MS</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="1">1</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="2">2</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="3">3</button>
+        <button type="button" class="win2k-button calc-red" data-calc="-">-</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="1/x">1/x</button>
+        <button type="button" class="win2k-button calc-red" data-calc="M+">M+</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="0">0</button>
+        <button type="button" class="win2k-button calc-blue" data-calc="+/-">+/-</button>
+        <button type="button" class="win2k-button calc-blue" data-calc=".">.</button>
+        <button type="button" class="win2k-button calc-red" data-calc="+">+</button>
+        <button type="button" class="win2k-button calc-red" data-calc="=">=</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="win2k-window" id="paint" data-icon="dist/icons/paint.svg" aria-labelledby="paint-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/paint.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="paint-title">untitled - Paint</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <ul class="win2k-menubar" role="menubar" aria-label="Paint">
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>F</u>ile</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="File">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="new"><span><u>N</u>ew</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="save"><span><u>S</u>ave As PNG...</span></button></li>
+          <li class="win2k-separator" role="separator"></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="exit"><span>E<u>x</u>it</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>E</u>dit</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Edit">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="undo"><span><u>U</u>ndo</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>I</u>mage</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Image">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="flip"><span><u>F</u>lip Horizontal</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="invert"><span><u>I</u>nvert Colors</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>H</u>elp</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Help">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="about"><span><u>A</u>bout Paint</span></button></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="paint-main">
+      <div class="paint-tools" role="toolbar" aria-label="Tools">
+        <button type="button" class="win2k-tool" data-paint-tool="pencil" aria-pressed="true" data-tooltip="Pencil" aria-label="Pencil">✎</button>
+        <button type="button" class="win2k-tool" data-paint-tool="brush" aria-pressed="false" data-tooltip="Brush" aria-label="Brush">🖌</button>
+        <button type="button" class="win2k-tool" data-paint-tool="eraser" aria-pressed="false" data-tooltip="Eraser" aria-label="Eraser">⌫</button>
+        <button type="button" class="win2k-tool" data-paint-tool="fill" aria-pressed="false" data-tooltip="Fill With Color" aria-label="Fill">◩</button>
+        <button type="button" class="win2k-tool" data-paint-tool="eyedropper" aria-pressed="false" data-tooltip="Pick Color" aria-label="Pick Color">⌖</button>
+        <button type="button" class="win2k-tool" data-paint-tool="line" aria-pressed="false" data-tooltip="Line" aria-label="Line">╱</button>
+        <button type="button" class="win2k-tool" data-paint-tool="rect" aria-pressed="false" data-tooltip="Rectangle" aria-label="Rectangle">▭</button>
+        <button type="button" class="win2k-tool" data-paint-tool="ellipse" aria-pressed="false" data-tooltip="Ellipse" aria-label="Ellipse">◯</button>
+        <div class="win2k-sunken paint-sizes" role="group" aria-label="Brush size">
+          <button type="button" class="win2k-tool" data-paint-size="2" aria-pressed="false" aria-label="Small">·</button>
+          <button type="button" class="win2k-tool" data-paint-size="4" aria-pressed="true" aria-label="Medium">•</button>
+          <button type="button" class="win2k-tool" data-paint-size="9" aria-pressed="false" aria-label="Large">●</button>
+        </div>
+      </div>
+      <div class="win2k-sunken paint-workspace">
+        <canvas id="paint-canvas" width="380" height="240" aria-label="Drawing canvas"></canvas>
+      </div>
+    </div>
+    <div class="paint-colors">
+      <div class="win2k-sunken paint-current" title="Left-click sets foreground, right-click sets background">
+        <span class="paint-bg" id="paint-bg"></span>
+        <span class="paint-fg" id="paint-fg"></span>
+      </div>
+      <div class="paint-palette" id="paint-palette" role="group" aria-label="Colors"></div>
+    </div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane">Left-click draws foreground; right-click draws background.</span>
+      <span class="win2k-statusbar-pane paint-coords" id="paint-coords"></span>
+      <span class="win2k-statusbar-pane">380 x 240</span>
+      <span class="win2k-grip"></span>
+    </div>
+  </section>
+
+  <section class="win2k-window win2k-dialog" id="charmap" data-icon="dist/icons/fonts.svg" aria-labelledby="charmap-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/fonts.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="charmap-title">Character Map</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-content charmap-body">
+      <div class="charmap-top">
+        <label for="charmap-font">Font:</label>
+        <select class="win2k-select" id="charmap-font">
+          <option value="Tahoma, sans-serif">Tahoma</option>
+          <option value="'Lucida Console', monospace">Lucida Console</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="'Courier New', monospace">Courier New</option>
+          <option value="Georgia, serif">Georgia</option>
+        </select>
+        <span class="win2k-sunken charmap-preview" id="charmap-preview" aria-hidden="true">!</span>
+      </div>
+      <div class="win2k-sunken charmap-grid" id="charmap-grid" role="listbox" aria-label="Characters"></div>
+      <div class="charmap-foot">
+        <label for="charmap-copy">Characters to copy:</label>
+        <input class="win2k-edit" id="charmap-copy">
+        <button type="button" class="win2k-button" id="charmap-select">Select</button>
+        <button type="button" class="win2k-button win2k-default" id="charmap-do-copy">Copy</button>
+      </div>
+    </div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane" id="charmap-status">U+0021</span>
+    </div>
+  </section>
+
+  <section class="win2k-window" id="solitaire" data-icon="dist/icons/program.svg" aria-labelledby="sol-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/program.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="sol-title">Solitaire</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <ul class="win2k-menubar" role="menubar" aria-label="Solitaire">
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>G</u>ame</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Game">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="deal"><span><u>D</u>eal</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="undo"><span><u>U</u>ndo</span></button></li>
+          <li class="win2k-separator" role="separator"></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitemradio" aria-checked="true" data-do="draw1"><span>Draw <u>O</u>ne</span></button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitemradio" aria-checked="false" data-do="draw3"><span>Draw <u>T</u>hree</span></button></li>
+          <li class="win2k-separator" role="separator"></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="exit"><span>E<u>x</u>it</span></button></li>
+        </ul>
+      </li>
+      <li role="none">
+        <button type="button" class="win2k-menubar-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span><u>H</u>elp</span></button>
+        <ul class="win2k-menu" role="menu" aria-label="Help">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-do="about"><span><u>A</u>bout Solitaire</span></button></li>
+        </ul>
+      </li>
+    </ul>
+    <div class="sol-board" id="sol-board" role="region" aria-label="Solitaire table"></div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane" id="sol-score">Score: 0</span>
+      <span class="win2k-statusbar-pane" id="sol-time">Time: 0</span>
+      <span class="win2k-grip"></span>
     </div>
   </section>
 </main>
@@ -411,12 +681,17 @@ Bundlers and themes for existing sites: see Help.
     <li role="none">
       <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/programs.svg" alt=""><span><u>P</u>rograms</span></button>
       <ul class="win2k-menu" role="menu" aria-label="Programs">
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="calc"><img src="dist/icons/calculator.svg" alt=""><span>C<u>a</u>lculator</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="components"><img src="dist/icons/computer.svg" alt=""><span><u>C</u>omponents</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="defrag"><img src="dist/icons/defrag.svg" alt=""><span><u>D</u>isk Defragmenter</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" alt=""><span><u>M</u>ines</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/notepad.svg" alt=""><span><u>N</u>otepad</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="paint"><img src="dist/icons/paint.svg" alt=""><span><u>P</u>aint</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="solitaire"><img src="dist/icons/program.svg" alt=""><span><u>S</u>olitaire</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/monitor-graph.svg" alt=""><span><u>T</u>ask Manager</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="welcome"><img src="dist/icons/logo.svg" alt=""><span><u>W</u>elcome</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="charmap" data-rare><img src="dist/icons/fonts.svg" alt=""><span>Character <u>M</u>ap</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="defrag" data-rare><img src="dist/icons/defrag.svg" alt=""><span><u>D</u>isk Defragmenter</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="welcome" data-rare><img src="dist/icons/logo.svg" alt=""><span><u>W</u>elcome</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item win2k-menu-more" role="menuitem" aria-label="Show more programs"></button></li>
       </ul>
     </li>
     <li role="none">
