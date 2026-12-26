@@ -716,4 +716,6 @@ test("win2k-dark recolors the page and leaves forced colors alone", async ({ pag
   if (browserName !== "chromium") return;
   await page.emulateMedia({ forcedColors: "active" });
   expect((await face()).trim()).toBe("ButtonFace");
+  const hot = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sys-hot"));
+  expect(hot.trim()).toBe("LinkText");
 });

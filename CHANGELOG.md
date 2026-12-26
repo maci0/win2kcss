@@ -21,6 +21,7 @@ Notable changes to this project.
 - Title bars without buttons grew to finger size on touch screens.
 - Spinner buttons stayed 15px wide on touch screens.
 - An inline `<svg>` in a `win2k-tool` had no size and no disabled look.
+- `--sys-hot` kept its navy in forced colors, unreadable on black for anything drawn with it; now `LinkText`.
 
 ## 0.6.0 - 2026-12-26
 

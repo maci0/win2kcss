@@ -295,6 +295,7 @@
     --sys-window: Canvas;
     --sys-window-text: CanvasText;
     --sys-menu-text: CanvasText;
+    --sys-hot: LinkText;
     --sys-sel: Highlight;
     --sys-sel-text: HighlightText;
     --sys-sel-focus: HighlightText;

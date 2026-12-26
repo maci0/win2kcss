@@ -9,7 +9,7 @@ const root = new URL("..", import.meta.url).pathname;
  */
 const limits: Record<string, number> = {
   "css/tokens+css/core+css/shell+css/cursors": 7872,
-  "css/tokens": 1792,
+  "css/tokens": 1856,
   "css/core": 4928,
   "css/shell": 1664,
   "css/controls": 2240,
@@ -19,7 +19,7 @@ const limits: Record<string, number> = {
   "css/extras": 1088,
   "css/cursors": 1024,
   "css/native": 3904,
-  "css/win2k": 12544,
+  "css/win2k": 12608,
   "css/xp": 704,
   "css/dark": 512,
   "js/index": 14336,
