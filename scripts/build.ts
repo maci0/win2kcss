@@ -12,6 +12,9 @@ const dist = `${root}dist`;
 /** Order of the bundle. Each sheet may rely on the ones before it. */
 export const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
 
+/** Themes, loaded after the bundle and not part of it. */
+export const themes = ["xp"];
+
 /** Classic IIFE bundles extending global `win2k` (all-in-one or split shell/controls). */
 const globals: Record<string, string> = {
   global: 'export * from "./index.js";',
@@ -66,10 +69,12 @@ export async function build(): Promise<void> {
   await rm(dist, { recursive: true, force: true });
   await mkdir(`${dist}/css`, { recursive: true });
 
-  const sources = await Promise.all(sheets.map((name) => Bun.file(`${root}src/css/${name}.css`).text()));
+  const source = (name: string) => Bun.file(`${root}src/css/${name}.css`).text();
+  const sources = await Promise.all(sheets.map(source));
   const files = new Map(sheets.map((name, i) => [name, sources[i] as string]));
   files.set("native", nativeSheet(files));
   files.set("win2k", sources.join("\n"));
+  for (const name of themes) files.set(name, await source(name));
 
   const { version } = await Bun.file(`${root}package.json`).json();
   const banner = `/*! win2kcss ${version} | MIT | https://github.com/maci0/win2kcss */\n`;

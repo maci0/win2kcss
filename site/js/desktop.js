@@ -167,6 +167,7 @@ onClick("#components-folders", () => {
 /* ===== Display Properties ===== */
 
 const scheme = find("#scheme", HTMLSelectElement);
+const look = find("#look", HTMLSelectElement);
 const css = find("#scheme-css", HTMLTextAreaElement);
 const pickers = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll("[data-seed]")]);
 const standard = /** @type {import("./schemes.js").Seeds} */ (schemes.Standard);
@@ -182,6 +183,7 @@ function paint() {
   for (const name of [...root.style]) if (/^--sys-|^color-scheme$/.test(name)) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
   root.classList.toggle("win2k-accessible", contrast.checked);
+  root.classList.toggle("win2k-xp", look.value === "xp");
   if (fade.checked) root.style.removeProperty("--win2k-title-fade");
   else root.style.setProperty("--win2k-title-fade", "0%");
   const same = Object.entries(schemes).find(([, other]) => pack(other) === pack(seeds));
@@ -191,7 +193,8 @@ function paint() {
     input.value = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
   const flat = fade.checked ? {} : { "--win2k-title-fade": "0%" };
   const lines = Object.entries({ ...colors, ...flat }).map(([name, value]) => `  ${name}: ${value};\n`);
-  css.value = lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n";
+  const note = look.value === "xp" ? '/* Link xp.css too, and use <html class="win2k win2k-xp">. */\n' : "";
+  css.value = note + (lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n");
   return colors;
 }
 function change() {
@@ -201,6 +204,7 @@ function change() {
     accessible: contrast.checked,
     outline: !drag.checked,
     flat: !fade.checked,
+    xp: look.value === "xp",
     colors: paint(),
   });
 }
@@ -221,10 +225,12 @@ for (const input of pickers) {
 contrast.checked = settings.accessible === true;
 drag.checked = settings.outline !== true;
 fade.checked = settings.flat !== true;
-for (const input of [contrast, drag, fade]) input.addEventListener("change", change);
+look.value = settings.xp === true ? "xp" : "2000";
+for (const input of [contrast, drag, fade, look]) input.addEventListener("change", change);
 onClick("#display-ok", () => shell.close($("#display")));
 onClick("#display-reset", () => {
   seeds = standard;
+  look.value = "2000";
   contrast.checked = false;
   drag.checked = true;
   fade.checked = true;

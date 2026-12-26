@@ -10,7 +10,9 @@ const layout = `<style>
   figure:has(dialog, .win2k-desktop, .win2k-wizard) { max-width: 495px }
   .win2k-filedlg { width: 490px }
 </style>`;
-const sheet = examples.map((name) => `<figure>${example(name).replaceAll('"icons/', '"/icons/')}</figure>`).join("\n");
+const figures = (names: string[]) =>
+  names.map((name) => `<figure>${example(name).replaceAll('"icons/', '"/icons/')}</figure>`).join("\n");
+const sheet = figures(examples.filter((name) => !name.startsWith("xp-")));
 
 for (const [name, mode] of [
   ["default", "win2k"],
@@ -22,6 +24,12 @@ for (const [name, mode] of [
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
   });
 }
+
+test("components, Windows XP", async ({ page }) => {
+  if (page.viewportSize()) await page.setViewportSize({ width: 1520, height: 1500 });
+  await show(page, figures(examples), { mode: "win2k win2k-xp", css: ["win2k", "xp"], head: layout });
+  await expect(page).toHaveScreenshot("xp.png", { fullPage: true });
+});
 
 test("menus open below and beside their titles", async ({ page }) => {
   const open = example("menubar").replaceAll('aria-expanded="false"', 'aria-expanded="true"');

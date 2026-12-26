@@ -9,6 +9,7 @@ Notable changes to this project.
 - `start.svg`, an icon for the Start button: a waving window with a blue title bar over three colored panes. The demo desktop and the examples use it; `logo.svg` is unchanged.
 - 124 icons, 169 in total: file types, folders, drives, network, printing, devices, settings, actions, and four overlays (`overlay-shortcut`, `overlay-shared`, `overlay-offline`, `overlay-locked`) to lay over another icon.
 - `--win2k-title-fade` sets how far title bars fade from `--sys-title` to `--sys-title-grad`, as "Fade title bars" did in Windows: `100%` by default, `0%` for one flat color. The demo's Display Properties has a check box for it and colors for inactive title bars.
+- `xp.css`, an optional sheet for the look Windows XP had with the Windows Classic theme. Load it after `win2k.css` and put `win2k-xp` next to `win2k`. It changes the taskbar, toolbar text, sort arrows, sorted columns, and the places of file dialogs, and adds menu shadows and headed groups in list views. The demo's Display Properties switches it; the documentation lists every difference.
 
 ### Changed
 
@@ -23,8 +24,10 @@ Notable changes to this project.
   - The sort arrow is an etched outline.
   - `win2k-volume-scale` draws a wedge left of the trackbar instead of ticks on both sides.
   - Separators, grippers, and the clock of the taskbar, the text of status panes, and color swatches are spaced like the originals.
+  - The Start button is 55px wide in English (was 58px), text starts closer to the icon in toolbar and taskbar buttons, the window button in use has a white line above its dither, and the Start menu covers 4px of the taskbar (was 2px).
   - Icon labels are 4px wider, so "My Documents" fits on one line.
 - The README, demo, and documentation name `win2k.min.css` and say that its 12.0 KB is minified and gzipped.
+- `sortable()` keeps a `<th scope="rowgroup">` row on top of its table body.
 - `round()` in the progress bar and trackbar needs Chrome 125, Firefox 118, or Safari 15.4.
 
 ### Fixed

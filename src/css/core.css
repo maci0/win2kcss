@@ -607,7 +607,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   min-width: max(23px, var(--win2k-target));
   min-height: max(22px, var(--win2k-target));
   margin: 0;

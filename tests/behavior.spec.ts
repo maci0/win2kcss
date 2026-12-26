@@ -459,7 +459,7 @@ test.describe("desktop", () => {
     const menu = page.getByRole("menu", { name: "Start" });
     await expect(menu).toBeVisible();
     const [bar, box] = [await page.locator(".win2k-taskbar").boundingBox(), await menu.boundingBox()];
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo((bar?.y ?? 0) + 2, 0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeCloseTo((bar?.y ?? 0) + 4, 0);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     await focused(start);
@@ -532,6 +532,18 @@ test("a header button sorts its column, unless the page prevents it", async ({ p
   const before = await names();
   await page.getByRole("columnheader", { name: "Name" }).getByRole("button").click();
   expect(await names()).toEqual(before);
+});
+
+test("each group of a list sorts below its heading", async ({ page }) => {
+  await show(page, bare("xp-groups"), auto);
+  await page.getByRole("button", { name: "Name" }).click();
+  expect((await page.locator("tbody tr").allTextContents()).map((text) => text.trim().slice(0, 7))).toEqual([
+    "Hard Di",
+    "Local D",
+    "Devices",
+    "CD Driv",
+    "3½ Flop",
+  ]);
 });
 
 test("tooltips appear on hover and on focus", async ({ page }) => {

@@ -211,6 +211,48 @@ test("sort arrows are etched outlines", async ({ page }) => {
   ]);
 });
 
+const xp = { mode: "win2k win2k-accurate win2k-xp", css: ["win2k", "xp"], head: accurate.head };
+
+test("Windows XP sorts with a flat triangle and tints the column", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-listview" style="${at(10, 10, "width:100px;height:80px")}"><table class="win2k-table" style="table-layout:fixed">
+<tr><th style="width:50px" aria-sort="ascending"><button></button></th><th aria-sort="none"></th></tr></table></div>`,
+    xp,
+  );
+  const arrow = await pixels(page, { x: 26, y: 15, width: 9, height: 10 }); // its row depends on the font
+  expect(arrow.filter((line) => line !== ".........")).toEqual(["....s....", "...sss...", "..sssss..", ".sssssss."]);
+  const [row = []] = await colors(page, { x: 12, y: 80, width: 90, height: 1 });
+  const tint = Number(row[0]?.split(",")[0]);
+  expect(Math.abs(tint - 0xf7)).toBeLessThanOrEqual(1);
+  expect(row.at(-1)).toBe("255,255,255");
+  expect(await page.locator(".win2k-listview").evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+});
+
+test("taskbar buttons of Windows 2000 and Windows XP", async ({ page }) => {
+  const icon = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>'.replaceAll('"', "'");
+  const bar = `<div class="win2k-taskbar" style="${at(0, 0, "width:300px")}"><button class="win2k-button win2k-start"><img src="${icon}" alt=""><b>S</b></button><hr class="win2k-separator">
+<button class="win2k-button win2k-task" aria-pressed="true"><img src="${icon}" alt=""><span>T</span></button></div>`;
+  const offsets = (button: string) =>
+    page.locator(button).evaluate((el) => {
+      const [image, text] = [...el.children].map((child) => child.getBoundingClientRect()) as [DOMRect, DOMRect];
+      return [image.left - el.getBoundingClientRect().left, text.left - image.right];
+    });
+  const pressed = async () => {
+    const box = await page.locator(".win2k-task").boundingBox();
+    return pixels(page, { x: box?.x ?? 0, y: box?.y ?? 0, width: 4, height: 4 });
+  };
+  await show(page, bar, accurate);
+  expect(await offsets(".win2k-start")).toEqual([4, 1]);
+  expect(await offsets(".win2k-task")).toEqual([5, 1]);
+  expect((await pressed()).slice(0, 3)).toEqual(["DDDD", "Dsss", "DsWW"]);
+  await show(page, bar, xp);
+  expect(await offsets(".win2k-start")).toEqual([2, 1]);
+  expect(await offsets(".win2k-task")).toEqual([5, 3]);
+  expect((await pressed())[2]).toMatch(/^Ds(\.W|W\.)$/);
+  await expect(page.locator(".win2k-separator")).toBeHidden();
+});
+
 test("trackbar thumb points at the ticks", async ({ page }) => {
   await show(
     page,

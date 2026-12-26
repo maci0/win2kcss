@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="dist/css/explorer.min.css?v={{version}}" data-size="{{size:css/explorer}}">
 <link rel="stylesheet" href="dist/css/dialogs.min.css?v={{version}}" data-size="{{size:css/dialogs}}">
 <link rel="stylesheet" href="dist/css/cursors.min.css?v={{version}}" data-size="{{size:css/cursors}}">
+<link rel="stylesheet" href="dist/css/xp.min.css?v={{version}}" data-size="{{size:css/xp}}">
 <link rel="stylesheet" href="css/desktop.css?v={{version}}">
 <script src="js/restore.js?v={{version}}"></script>
 <script type="module" src="js/desktop.js?v={{version}}"></script>
@@ -188,6 +189,8 @@ Bundlers and themes for existing sites: see Help.
       </div>
       <div class="win2k-tab-page" role="tabpanel" id="display-colors" aria-labelledby="display-tab-1">
         <div class="win2k-fields">
+          <label for="look">Look:</label>
+          <select class="win2k-select" id="look"><option value="2000">Windows 2000</option><option value="xp">Windows XP, classic</option></select>
           <label for="scheme">Scheme:</label>
           <select class="win2k-select" id="scheme"></select>
           <label for="color-desktop">Desktop:</label>

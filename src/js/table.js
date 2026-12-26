@@ -3,7 +3,8 @@
 /**
  * Sorts table rows on header `<button>` clicks (toggling `aria-sort`). Compares
  * `data-sort` if present, else cell text (whole numbers numerically; dates and
- * grouped digits like 12,345 need `data-sort`).
+ * grouped digits like 12,345 need `data-sort`). Each `<tbody>` sorts on its own,
+ * below its `<th scope="rowgroup">` row.
  *
  * Fires cancelable `win2k:sort` on the header (`detail.column`, `detail.descending`);
  * prevent it for custom sorting.
@@ -28,7 +29,9 @@ export function sortable(table, { signal } = {}) {
         return cell?.dataset.sort ?? cell?.textContent?.trim() ?? "";
       };
       for (const body of table.tBodies) {
-        const rows = [...body.rows].map((row) => ({ row, key: key(row) }));
+        const rows = [...body.rows]
+          .filter((row) => !row.querySelector('th[scope="rowgroup"]'))
+          .map((row) => ({ row, key: key(row) }));
         rows.sort((a, b) => (descending ? compare(b.key, a.key) : compare(a.key, b.key)));
         body.append(...rows.map(({ row }) => row));
       }

@@ -3,7 +3,7 @@
  * Fails if documented and defined classes, properties, or exports diverge.
  */
 import { cp, readdir, rm } from "node:fs/promises";
-import { build, sheets } from "./build.ts";
+import { build, sheets, themes } from "./build.ts";
 import { escapeHtml, highlight, type Language } from "./highlight.ts";
 import { modules } from "./modules.ts";
 import { sizes } from "./sizes.ts";
@@ -90,6 +90,7 @@ const sheetNotes: Record<string, string> = {
   cursors: "Pointers, resize arrows and the rest",
   native: "The same look for plain elements without classes",
   win2k: "All of the above except native.css",
+  xp: "Windows XP's classic look, after win2k.css",
 };
 
 const readCss = async (sheet: string) => (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -98,7 +99,7 @@ const readCss = async (sheet: string) => (await read(`src/css/${sheet}.css`)).re
 async function defined(...patterns: RegExp[]): Promise<Map<string, string>> {
   const found = new Map<string, string>();
   for (const pattern of patterns) {
-    for (const sheet of sheets) {
+    for (const sheet of [...sheets, ...themes]) {
       for (const [, name = ""] of (await readCss(sheet)).matchAll(pattern))
         if (!found.has(name)) found.set(name, sheet);
     }

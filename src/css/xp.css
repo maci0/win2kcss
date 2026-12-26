@@ -1,0 +1,97 @@
+/*
+ * win2kcss xp: what Windows XP drew differently in its Windows Classic theme.
+ * Load after win2k.css and put `win2k-xp` next to `win2k`.
+ */
+
+/* ===== Taskbar ===== */
+
+.win2k-xp .win2k-start {
+  --_pl: 0px;
+  --_pr: 4px;
+}
+.win2k-xp .win2k-task {
+  gap: 3px;
+}
+.win2k-xp .win2k-task[aria-pressed="true"] {
+  background: var(--win2k-pressed), var(--win2k-dither);
+}
+
+/* Bands have only a gripper, and none while the taskbar is locked. */
+.win2k-xp .win2k-taskbar > .win2k-separator {
+  display: none;
+}
+.win2k-xp .win2k-taskbar > .win2k-gripper {
+  margin-left: 4px;
+}
+
+.win2k-xp .win2k-clock {
+  min-width: 0;
+  margin-top: -1px;
+  padding: 0 6px;
+}
+.win2k-xp .win2k-tray-icon + .win2k-clock {
+  padding-left: 3px;
+}
+
+/* ===== Menus ===== */
+
+.win2k-xp .win2k-menu {
+  box-shadow: 5px 5px 2px -3px rgb(0 0 0 / 0.46);
+}
+
+/* ===== Toolbars and lists ===== */
+
+.win2k-xp .win2k-tool {
+  gap: 4px;
+}
+
+/* A flat triangle, 7x4px. */
+.win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort] > button::after {
+  width: 7px;
+  height: 4px;
+  margin-left: 9px;
+  color: var(--sys-gray-text);
+}
+.win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort="ascending"] {
+  --_sort: var(--win2k-arrow-up);
+}
+.win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort="descending"] {
+  --_sort: var(--win2k-arrow-down);
+}
+
+/* Tints the sorted column down to the end of the list, #f7f7f7 on white. Adds nothing to scroll. */
+.win2k-xp :is(.win2k-header-item, .win2k-table th):is([aria-sort="ascending"], [aria-sort="descending"]) {
+  border-image:
+    linear-gradient(#0000 calc(100% - 100vh), color-mix(in srgb, var(--sys-window-text) 3%, #0000) 0) fill 0 / 0 / 0 0
+    100vh;
+}
+
+/* A group: a table body that starts with a row of one <th scope="rowgroup">. */
+.win2k-xp .win2k-table th[scope="rowgroup"] {
+  position: static;
+  height: 31px;
+  padding: 3px 4px 0 14px;
+  border: 0;
+  background:
+    linear-gradient(90deg, var(--sys-title-grad), #0000) 0 calc(100% - 12px) / 300px var(--win2k-px) no-repeat;
+  font-weight: 700;
+  vertical-align: top;
+  align-content: start;
+}
+.win2k-xp .win2k-table tbody:not(:first-of-type) th[scope="rowgroup"] {
+  height: 43px;
+  padding-top: 15px;
+}
+
+/* ===== File dialog ===== */
+
+/* All places are as high as one with two lines of text. */
+.win2k-xp .win2k-place {
+  min-height: 65px;
+}
+
+@media (forced-colors: active) {
+  .win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort] {
+    border-image: none;
+  }
+}

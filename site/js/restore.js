@@ -1,9 +1,10 @@
-/** Restores saved color scheme before first paint (blocking non-module script). */
+/** Restores the saved look and color scheme before first paint (blocking non-module script). */
 (() => {
   const root = document.documentElement;
   try {
-    const { accessible, colors, flat, welcome } = JSON.parse(localStorage.getItem("win2kcss") ?? "{}");
+    const { accessible, colors, flat, welcome, xp } = JSON.parse(localStorage.getItem("win2kcss") ?? "{}");
     root.classList.toggle("win2k-accessible", accessible === true);
+    root.classList.toggle("win2k-xp", xp === true);
     if (welcome === false) root.classList.add("no-welcome");
     if (flat === true) root.style.setProperty("--win2k-title-fade", "0%");
     for (const [name, value] of Object.entries(colors ?? {})) {

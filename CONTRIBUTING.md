@@ -30,6 +30,7 @@ Nothing may come from Windows (no fonts, bitmaps, icons, cursors, sounds, or tra
 | `listview` | Virtualized list view additions to `win2k-listview`                                |
 | `extras`   | Rubber band, balloon parts, Alt+Tab switcher, volume popup                         |
 | `cursors`  | Pointers                                                                           |
+| `xp`       | Windows XP Classic differences under `win2k-xp`; not in the bundle                 |
 
 - Classes start with `win2k-`; parts repeat the component name (`win2k-listview-label`). Private custom properties start with `--_`.
 - Derive state from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never extra classes—except `win2k-inactive`, `win2k-default`, `win2k-flip`, and `win2k-flash` (no ARIA equivalents).

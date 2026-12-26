@@ -2,7 +2,7 @@
 
 const KEY = "win2kcss";
 
-/** @typedef {{ accessible?: boolean, outline?: boolean, flat?: boolean, seeds?: import("./schemes.js").Seeds, colors?: Record<string, string>, welcome?: boolean }} Settings */
+/** @typedef {{ accessible?: boolean, outline?: boolean, flat?: boolean, seeds?: import("./schemes.js").Seeds, colors?: Record<string, string>, welcome?: boolean, xp?: boolean }} Settings */
 
 /** @returns {Settings} */
 export function load() {
