@@ -8,7 +8,7 @@
 /* Set explicit height, or `height: 100dvh` for full page. */
 .win2k-desktop {
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* focus outside the edge must not scroll it */
   background-color: var(--sys-desktop);
   isolation: isolate;
 }
@@ -74,7 +74,6 @@
   forced-color-adjust: none;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--_lines, 2);
-  line-clamp: var(--_lines, 2);
 }
 
 /* Solid label background preserves contrast over wallpaper. */

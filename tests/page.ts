@@ -63,10 +63,17 @@ const letters: Record<string, string> = {
   "10,36,106": "N",
 };
 
-/** The pixels of a box as letters: W hilight, . face, s shadow, D dark shadow, K black, N navy. */
-export async function pixels(page: Page, clip: { x: number; y: number; width: number; height: number }) {
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The pixels of a box as "red,green,blue". */
+export async function colors(page: Page, clip: Box): Promise<string[][]> {
   const png = (await page.screenshot({ clip })).toString("base64");
-  const rows = await page.evaluate(async (data) => {
+  return page.evaluate(async (data) => {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
     const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
     const canvas = new OffscreenCanvas(image.width, image.height);
@@ -83,5 +90,9 @@ export async function pixels(page: Page, clip: { x: number; y: number; width: nu
       ),
     );
   }, png);
-  return rows.map((row) => row.map((color) => letters[color] ?? "?").join(""));
+}
+
+/** The pixels of a box as letters: W hilight, . face, s shadow, D dark shadow, K black, N navy. */
+export async function pixels(page: Page, clip: Box): Promise<string[]> {
+  return (await colors(page, clip)).map((row) => row.map((color) => letters[color] ?? "?").join(""));
 }

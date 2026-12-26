@@ -160,7 +160,7 @@ article > .win2k-listview td {
   padding-block: 3px;
   white-space: normal;
 }
-article > .win2k-listview td:first-child {
+article > .win2k-listview td:is(:first-child, :has(> .chip)) {
   white-space: nowrap;
 }
 article > .win2k-listview td code {
@@ -173,6 +173,7 @@ article > .win2k-listview td code {
   height: 12px;
   border: 1px solid var(--sys-shadow);
   vertical-align: -2px;
+  forced-color-adjust: none;
 }
 
 /* ===== Examples ===== */
@@ -198,6 +199,9 @@ article > .win2k-listview td code {
 .demo:has(> .win2k-menubar [aria-expanded]) {
   min-height: 190px;
 }
+.example > .demo > * {
+  max-width: 100%;
+}
 .demo > p {
   margin: 0;
 }
@@ -205,9 +209,8 @@ article > .win2k-listview td code {
 .code {
   position: relative;
   border: var(--win2k-edge) solid transparent;
-  background: var(--win2k-sunken), #f7f7f2;
-  color: #000;
-  color-scheme: light;
+  background: var(--win2k-sunken), light-dark(#f7f7f2, #14161a);
+  color: light-dark(#000, #e8e8e8);
 }
 .example > .code {
   margin-top: 2px;
@@ -247,26 +250,27 @@ article > .win2k-listview td code {
   outline: 0;
 }
 .code > pre:focus-visible {
-  outline: 1px dotted var(--sys-window-text);
+  outline: 1px dotted;
   outline-offset: -3px;
 }
 
 .c {
-  color: #006400;
+  color: light-dark(#006400, #7fc77f);
 }
 .s,
 .k {
-  color: #0000c8;
+  color: light-dark(#0000c8, #8fb8ff);
 }
 .t {
-  color: #800000;
+  color: light-dark(#800000, #ff9d9d);
 }
 .a,
-.s {
+.s,
+.t {
   white-space: nowrap;
 }
 .a {
-  color: #b00000;
+  color: light-dark(#b00000, #ffb86b);
 }
 
 /* ===== Edges and icons ===== */
@@ -320,10 +324,22 @@ article .icons {
 }
 .icons > li {
   display: grid;
+  grid-template-columns: 100%;
   align-content: start;
   justify-items: center;
   gap: 4px;
   text-align: center;
+}
+article > .icons > li > code {
+  white-space: normal;
+}
+
+/* Long code wraps where the topic is narrow, short names stay whole. */
+@media (width < 960px) {
+  article :is(p, li, dd, td) > code:not(.name),
+  .s {
+    white-space: inherit;
+  }
 }
 
 /* ===== Phones: the page scrolls and the contents cover it ===== */
@@ -351,7 +367,7 @@ article .icons {
     display: none;
   }
   .panes {
-    display: block;
+    grid-template-columns: minmax(0, 1fr);
   }
   #topic {
     overflow: visible;
@@ -360,11 +376,8 @@ article .icons {
   article code {
     font-size: 13px;
   }
-  article :is(p, li, dd, td) > code,
-  .whole,
-  .a,
-  .s {
-    white-space: inherit;
+  article td code {
+    font-size: var(--win2k-font-size);
   }
   article,
   .pages {
@@ -387,9 +400,6 @@ article .icons {
   .demo {
     padding: 12px;
   }
-  .demo > * {
-    max-width: 100%;
-  }
   #contents {
     position: fixed;
     z-index: 6;
@@ -409,6 +419,9 @@ article .icons {
 }
 
 @media (width < 360px) {
+  article td + td > .name {
+    white-space: inherit;
+  }
   .help > .win2k-toolbar img {
     display: none;
   }

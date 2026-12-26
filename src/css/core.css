@@ -165,13 +165,13 @@
 .win2k-titlebar-text {
   align-content: center;
   align-self: stretch;
-  min-width: 0;
-  margin: 0;
+  margin: 0 -1px 0 0; /* no seam before the filler when scaled */
   padding: 1px 6px 0 2px;
   overflow: hidden;
   background: linear-gradient(90deg, var(--_from), var(--_mid));
   font: inherit;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 :where(.win2k-accurate) .win2k-titlebar::after,
@@ -458,17 +458,12 @@
   padding: 0 17px;
 }
 
-.win2k-menu-item:is(:hover, :focus, [aria-expanded="true"]) {
+/* One highlight: a resting pointer gives way to the keyboard. */
+.win2k-menu-item:is(:focus, :hover:where(:not(.win2k-menu:focus-within > * > *)), [aria-expanded="true"]) {
   outline: 0;
   background-color: var(--sys-sel);
   color: var(--sys-sel-text);
   forced-color-adjust: none;
-}
-
-/* One highlight: a resting pointer gives way to the keyboard. */
-.win2k-menu:focus-within > * > .win2k-menu-item:hover:not(:focus, [aria-expanded="true"]) {
-  background: none;
-  color: inherit;
 }
 
 /* Shortcut text, and the arrow of a submenu, sit at the right. */
@@ -639,7 +634,7 @@
   background: var(--win2k-sunken-thin);
 }
 
-.win2k-tool[aria-pressed="true"]:not(:hover) {
+.win2k-tool[aria-pressed="true"]:is(:not(:hover), :disabled) {
   background: var(--win2k-sunken-thin), var(--win2k-dither);
 }
 
@@ -751,7 +746,7 @@ textarea.win2k-edit {
 
 .win2k-checkbox:indeterminate {
   background: var(--win2k-sunken), var(--win2k-dither);
-  color: var(--sys-shadow);
+  color: var(--sys-gray-text);
 }
 
 /* ===== Disabled ===== */
@@ -765,7 +760,12 @@ textarea.win2k-edit {
   text-shadow: 1px 1px var(--sys-hilight);
 }
 
-.win2k-menu-item[aria-disabled="true"]:is(:hover, :focus) {
+/* On the highlight. */
+.win2k-menu-item:is(:disabled, [aria-disabled="true"]):is(
+  :focus,
+  :hover:where(:not(.win2k-menu:focus-within > * > *))
+) {
+  color: var(--_y, var(--sys-gray-text));
   text-shadow: none;
 }
 
@@ -885,7 +885,7 @@ textarea.win2k-edit {
       var(--_value, linear-gradient(#0000 0 0)) var(--_i) var(--_i) / calc(100% - 16px - 2 * var(--_i))
       calc(100% - 2 * var(--_i)),
       var(--win2k-sunken),
-      var(--sys-window);
+      var(--_fill, var(--sys-window));
     background-origin: border-box;
     background-repeat: no-repeat;
   }
@@ -1096,8 +1096,9 @@ textarea.win2k-edit {
   [class*="win2k-"]:focus-visible {
     outline: 2px solid Highlight;
   }
-  .win2k-menu-item[aria-disabled="true"]:is(:hover, :focus) {
-    background: Canvas;
+  .win2k-menu-item:is(:disabled, [aria-disabled="true"]):is(:focus, :hover) {
+    background: none;
+    color: GrayText;
   }
 }
 
@@ -1105,9 +1106,7 @@ textarea.win2k-edit {
 
 /* Edges and glyphs use backgrounds, which print omits by default. */
 @media print {
-  [class*="win2k-"],
-  [class*="win2k-"]::before,
-  [class*="win2k-"]::after {
+  [class*="win2k-"] {
     print-color-adjust: exact;
   }
   .win2k-content {

@@ -143,6 +143,11 @@
   grid-area: fields;
 }
 
+/* Tool buttons touch, as in a toolbar. */
+.win2k-filedlg-lookin > .win2k-tool + .win2k-tool {
+  margin-left: -8px;
+}
+
 /* The bar of folders on the left. */
 .win2k-places {
   display: flex;
@@ -165,7 +170,7 @@
   padding: 1px 2px;
   border: var(--win2k-px) solid transparent;
   background: none;
-  color: var(--sys-hilight);
+  color: #fff;
   font: inherit;
   cursor: inherit;
 }
@@ -186,6 +191,11 @@
     var(--_w) var(--_r),
     var(--_d) var(--_t),
     var(--_d) var(--_l);
+}
+.win2k-place:disabled {
+  background: none;
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 .win2k-place:focus-visible {
   outline: 1px dotted currentColor;
@@ -285,6 +295,9 @@
   background: var(--win2k-sunken), var(--sys-window);
   vertical-align: middle;
 }
+.win2k-color:disabled {
+  background: var(--win2k-sunken), var(--sys-face);
+}
 .win2k-color:focus-visible {
   outline: 1px dotted var(--sys-text);
   outline-offset: 1px;
@@ -299,6 +312,12 @@
 .win2k-color::-moz-color-swatch {
   border: 0;
   border-radius: 0;
+}
+.win2k-color:disabled::-webkit-color-swatch {
+  visibility: hidden;
+}
+.win2k-color:disabled::-moz-color-swatch {
+  visibility: hidden;
 }
 
 /* ===== Page Setup ===== */

@@ -19,12 +19,12 @@ Notable changes to this project.
 - A maximized window has no size grip.
 - Closer to screenshots of Windows 2000:
   - The first level of the Start menu has 32px rows with 24px icons (were 36px and 32px).
-  - The selected place in a file dialog is dark and sunken instead of dithered, and places are 52px high (were 55px).
+  - The selected place in a file dialog is dark and sunken instead of dithered, and places are 52px high (were 55px). Its tool buttons touch.
   - The sort arrow is an etched outline.
   - `win2k-volume-scale` draws a wedge left of the trackbar instead of ticks on both sides.
   - Separators, grippers, and the clock of the taskbar, the text of status panes, and color swatches are spaced like the originals.
   - Icon labels are 4px wider, so "My Documents" fits on one line.
-- The README, demo, and documentation name `win2k.min.css` and say that its 11.9 KB is minified and gzipped.
+- The README, demo, and documentation name `win2k.min.css` and say that its 12.0 KB is minified and gzipped.
 - `round()` in the progress bar and trackbar needs Chrome 125, Firefox 118, or Safari 15.4.
 
 ### Fixed
@@ -35,7 +35,13 @@ Notable changes to this project.
 - Disabled spinners were white with black arrows. Disabled title bar buttons and scroll arrows were black, and disabled arrows lacked their etched edge.
 - Ladybird: the top line of group boxes was missing, pressed tool buttons were blurred, and fields could be 1px too high.
 - Focus shows on menu titles, spinner buttons, and links that had no dotted line.
-- Documentation and demo: tables, examples, and the toolbar fit phones, and windows fit low screens.
+- Forced colors on a dark theme: submenu arrows were black on black, and the filler of list headers had no edge.
+- A disabled menu item under a resting pointer turned black, and a highlighted one was hard to read with `win2k-accessible` or `prefers-contrast: more`.
+- Disabled combo fields and color fields looked enabled, disabled places had no disabled look, and a disabled latched tool button lost its frame on hover.
+- The mark of an indeterminate check box uses `--sys-gray-text`, and stays visible on dark schemes.
+- A line showed between title text and the rest of the title bar under a pinch zoom or a CSS transform.
+- Focus on a window outside the edge of `win2k-desktop` scrolled the desktop.
+- Documentation and demo: tables, examples, and the toolbar fit phones, and windows fit low screens. Code, Mines digits, and browser-drawn parts are readable on dark schemes, crowded task buttons show only their icon, and windows open inside the desktop.
 
 ## 0.5.1 - 2026-12-26
 

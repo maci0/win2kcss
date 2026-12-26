@@ -18,7 +18,8 @@ body {
 
 /* The windows are clamped to the desktop when they open. */
 .win2k-desktop > .win2k-window {
-  max-height: 100%;
+  max-width: calc(100% - 8px);
+  max-height: calc(100% - 8px);
 }
 #welcome {
   top: max(12px, 50% - 240px);
@@ -136,7 +137,7 @@ body {
   white-space: nowrap;
 }
 #components-list th:first-child {
-  width: 185px;
+  width: 202px;
 }
 /* All pages take the height of the highest. */
 #display .win2k-content {
@@ -233,6 +234,7 @@ body {
   touch-action: manipulation;
 }
 .cell {
+  position: relative;
   width: var(--cell);
   height: var(--cell);
   margin: 0;
@@ -258,6 +260,16 @@ body {
     url("../icons/flag.svg") center / contain no-repeat,
     var(--sys-face);
 }
+/* The pole takes the text color, for dark faces. */
+.cell.flag::before {
+  position: absolute;
+  inset: 0;
+  background: var(--sys-text);
+  -webkit-mask: url("../icons/flagpole.svg") center / contain no-repeat;
+  mask: url("../icons/flagpole.svg") center / contain no-repeat;
+  forced-color-adjust: none;
+  content: "";
+}
 .cell.mine {
   background:
     url("../icons/mine.svg") center / 88% no-repeat,
@@ -266,27 +278,33 @@ body {
 .cell.hit {
   background-color: #ff4040;
 }
+@media (forced-colors: active) {
+  .cell.mine {
+    --sys-face: #d4d0c8; /* behind the black picture */
+    forced-color-adjust: none;
+  }
+}
 .cell:focus-visible {
   outline: 1px dotted var(--sys-text);
   outline-offset: -3px;
 }
 .cell[data-n="1"] {
-  color: #0000e0;
+  color: light-dark(#0000e0, #8fb4ff);
 }
 .cell[data-n="2"] {
-  color: #006400;
+  color: light-dark(#006400, #7fd87f);
 }
 .cell[data-n="3"] {
-  color: #c00000;
+  color: light-dark(#c00000, #ff8a80);
 }
 .cell[data-n="4"] {
-  color: #000070;
+  color: light-dark(#000070, #b8b8ff);
 }
 .cell[data-n="5"] {
-  color: #700000;
+  color: light-dark(#700000, #ffab91);
 }
 .cell[data-n="6"] {
-  color: #005858;
+  color: light-dark(#005858, #6fdada);
 }
 
 /* ===== The rest ===== */
@@ -322,10 +340,20 @@ body {
 
 /* ===== Phones ===== */
 
-@media (width < 600px) {
-  .win2k-desktop > .win2k-window {
-    max-width: calc(100% - 8px);
+/* A sliver of text beside the icon is not worth its space. */
+.win2k-task {
+  container-type: inline-size;
+}
+@container (width < 34px) {
+  .win2k-task > img {
+    margin-inline: auto;
   }
+  .win2k-task > span {
+    display: none;
+  }
+}
+
+@media (width < 600px) {
   #welcome,
   #display {
     inset: 4px auto auto 4px;
@@ -354,9 +382,6 @@ body {
   }
 }
 @media (height < 520px) {
-  .win2k-desktop > .win2k-window {
-    max-height: calc(100% - 8px);
-  }
   #welcome,
   #notepad,
   #components,

@@ -8,7 +8,7 @@ import { el, emit } from "./dom.js";
  * @param {HTMLElement} anchor
  * @param {{ title?: string, text: string, timeout?: number, signal?: AbortSignal }} options
  *   `timeout: 0` keeps it open.
- * @returns {() => void} Closes it.
+ * @returns {() => void} A function that closes it.
  */
 export function balloon(anchor, { title, text, timeout = 10_000, signal }) {
   const gone = new AbortController();

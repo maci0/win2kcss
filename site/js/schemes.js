@@ -108,7 +108,7 @@ function readable(color, text, ...on) {
 }
 
 /**
- * The `--sys-*` values that differ from the defaults of the library.
+ * The properties that differ from the defaults of the library.
  * @param {Seeds} seeds
  * @returns {Record<string, string>}
  */
@@ -159,6 +159,7 @@ export function derive(seeds) {
   if (window !== standard.window) {
     colors["--sys-window"] = window;
     colors["--sys-window-text"] = ink(window);
+    if (ink(window) === "#ffffff") colors["color-scheme"] = "dark";
   }
   if (Object.keys(colors).some((name) => name !== "--sys-desktop")) {
     colors["--sys-hot"] = readable(title, ink(window), window, face);

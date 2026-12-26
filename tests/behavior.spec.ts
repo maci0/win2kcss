@@ -78,6 +78,18 @@ test.describe("menu bar", () => {
     await expect(item("Send To")).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("a disabled item under a resting pointer stays gray", async ({ page }) => {
+    await show(page, bare("menubar"), auto);
+    const item = (name: string) => page.getByRole("menuitem", { name });
+    const color = () => item("Save").evaluate((element) => getComputedStyle(element).color);
+    await item("File").click();
+    const gray = await color();
+    await item("Save").hover({ force: true });
+    await page.keyboard.press("End");
+    await focused(item("Exit"));
+    expect(await color()).toBe(gray);
+  });
+
   test("pointer: opens on press, follows to the next title, skips disabled items, closes outside", async ({ page }) => {
     await show(page, `${bare("menubar")}<p id="outside">Outside</p>`, auto);
     const title = (name: string) => page.locator(".win2k-menubar-item", { hasText: name });
@@ -276,6 +288,15 @@ test.describe("dialogs", () => {
 });
 
 test.describe("desktop", () => {
+  test("does not scroll to a focused element outside its edge", async ({ page }) => {
+    await show(
+      page,
+      `<div class="win2k-desktop" style="height:200px"><button style="position:absolute;top:300px"></button></div>`,
+    );
+    await page.locator("button").focus();
+    expect(await page.locator(".win2k-desktop").evaluate((desktop) => desktop.scrollTop)).toBe(0);
+  });
+
   const second = bare("window").replace("<section", '<section id="second"');
   const place = `<style nonce="t">.win2k-desktop { height: 500px } .win2k-window { width: 240px; height: 140px; left: 100px; top: 20px }</style>`;
   const body = bare("desktop").replace("</section>", `</section>${second}`);

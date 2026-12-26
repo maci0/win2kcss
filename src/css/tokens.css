@@ -248,6 +248,7 @@
   --sys-gray-text: #595959;
   --sys-title-grad: #2f5d8a;
   --sys-ititle-grad: #757575;
+  --_y: color-mix(in srgb, var(--sys-sel) 35%, var(--sys-sel-text)); /* disabled, on the selection */
   --win2k-target: 24px;
 }
 @media (prefers-contrast: more) {
@@ -255,6 +256,7 @@
     --sys-gray-text: #595959;
     --sys-title-grad: #2f5d8a;
     --sys-ititle-grad: #757575;
+    --_y: color-mix(in srgb, var(--sys-sel) 35%, var(--sys-sel-text));
   }
 }
 @media (pointer: coarse) {
@@ -288,6 +290,7 @@
     --sys-gray-text: GrayText;
     --sys-window: Canvas;
     --sys-window-text: CanvasText;
+    --sys-menu-text: CanvasText;
     --sys-sel: Highlight;
     --sys-sel-text: HighlightText;
     --sys-sel-focus: HighlightText;

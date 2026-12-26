@@ -81,7 +81,10 @@ export async function modules(dir: string): Promise<Module[]> {
         .replace(/ = \{\}/g, "");
       const result = returns(comment);
       parts.push(
-        `<dt id="${fn}"><code>${highlight(lineComments(signature).replace(/\n {4}/g, "\n  "), "js")}</code></dt><dd>${prose(comment)}${result ? `<p>Returns ${escapeHtml(result.charAt(0).toLowerCase() + result.slice(1)).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>` : ""}</dd>`,
+        `<dt id="${fn}"><code>${highlight(
+          lineComments(signature).replace(/\n(?: {4})+/g, (indent) => indent.replaceAll("    ", "  ")),
+          "js",
+        )}</code></dt><dd>${prose(comment)}${result ? `<p>Returns ${escapeHtml(result.charAt(0).toLowerCase() + result.slice(1)).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>` : ""}</dd>`,
       );
     }
     out.push({

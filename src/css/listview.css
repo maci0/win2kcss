@@ -18,6 +18,11 @@
   background: var(--win2k-raised), var(--sys-face);
   content: "";
 }
+@media (forced-colors: active) {
+  .win2k-listview > .win2k-header::after {
+    border-width: 1px;
+  }
+}
 
 .win2k-listview > .win2k-header > .win2k-header-item {
   position: relative;
@@ -90,6 +95,7 @@
 .win2k-listview-compact .win2k-listview-cell:nth-child(2) {
   grid-row: 2;
   align-self: start;
+  padding-left: 4px;
 }
 .win2k-listview-compact .win2k-listview-cell:nth-child(3) {
   grid-area: 1 / 2 / 3;

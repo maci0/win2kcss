@@ -1,6 +1,6 @@
 /** Exact pixels, compared with what DrawEdge, DrawFrameControl and comctl32 5.81 paint. */
 import { expect, type Page, test } from "@playwright/test";
-import { pixels, show } from "./page.ts";
+import { colors, pixels, show } from "./page.ts";
 
 const at = (x: number, y: number, size: string) => `position:absolute;left:${x}px;top:${y}px;${size}`;
 const accurate = { mode: "win2k win2k-accurate", head: "<style>body{margin:0;background:var(--sys-face)}</style>" };
@@ -156,9 +156,11 @@ test("disabled controls are etched", async ({ page }) => {
     page,
     `<span class="win2k-spinner" style="${at(10, 10, "width:40px")}"><input class="win2k-edit" disabled><button class="win2k-spin-up" disabled></button><button class="win2k-spin-down" disabled></button></span>
 <select class="win2k-select" disabled style="${at(10, 40, "width:80px")}"><option></option></select>
-<button class="win2k-titlebar-btn win2k-maximize" disabled style="${at(10, 70, "")}"></button>`,
+<button class="win2k-titlebar-btn win2k-maximize" disabled style="${at(10, 70, "")}"></button>
+<input class="win2k-edit" list="none" disabled style="${at(10, 100, "width:40px")}">`,
     accurate,
   );
+  expect(await pixels(page, { x: 10, y: 110, width: 4, height: 1 })).toEqual(["sD.."]);
   expect(await pixels(page, { x: 30, y: 21, width: 18, height: 7 })).toEqual([
     ".................D",
     "....WWWWWWWWWWWWsD",
@@ -294,20 +296,39 @@ test("--win2k-title-fade sets how far a title bar fades", async ({ page }) => {
   expect(await row(45)).toMatch(/^K.*[^K]$/);
 });
 
-test.describe("with forced colors", () => {
-  test.use({ contextOptions: { forcedColors: "active" } });
-  test("separators, tails and sort arrows are still drawn", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
-    await show(
-      page,
-      `<hr class="win2k-separator" style="${at(10, 10, "width:20px;margin:0")}">
-<div class="win2k-balloon" style="${at(10, 20, "width:80px")}">Text</div>
-<div class="win2k-header" style="${at(10, 90, "width:80px")}"><div class="win2k-header-item" aria-sort="ascending"><button></button></div></div>`,
-    );
-    const drawn = async (x: number, y: number, width: number, height: number) =>
-      new Set((await pixels(page, { x, y, width, height })).join("")).size > 1;
-    expect(await drawn(10, 9, 20, 4)).toBe(true);
-    expect(await drawn(12, 27, 20, 10)).toBe(true);
-    expect(await drawn(18, 93, 20, 12)).toBe(true);
-  });
+test("a scaled title bar has no seam after its text", async ({ page }) => {
+  const bar = (text: string, i: number) =>
+    `<div class="win2k-titlebar" style="${at(10, 10 + i * 20, "width:200px")}"><span class="win2k-titlebar-text">${text}</span></div>`;
+  const ends = "<style>.win2k{--sys-title:#000;--sys-title-grad:#fff}</style>";
+  const titles = ["Title", "Titles", "Title x", "My Title"]; /* ends at different fractions of a pixel */
+  const body = `<div style="transform:scale(1.25);transform-origin:0 0">${titles.map(bar).join("")}</div>`;
+  await show(page, body, { mode: "win2k", head: accurate.head + ends });
+  for (const i of titles.keys()) {
+    const [row = []] = await colors(page, { x: 14, y: 16 + i * 25, width: 232, height: 1 });
+    const red = row.map((color) => Number.parseInt(color, 10));
+    const drops = red.filter((value, x) => value < (red[x - 1] ?? 0) - 3); /* 3: dithered gradients */
+    expect(drops).toEqual([]);
+  }
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(`with forced colors, ${colorScheme}`, () => {
+    test.use({ colorScheme, contextOptions: { forcedColors: "active" } });
+    test("separators, tails and arrows are still drawn", async ({ page, browserName }) => {
+      test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
+      await show(
+        page,
+        `<hr class="win2k-separator" style="${at(10, 10, "width:20px;margin:0")}">
+<div class="win2k-balloon" style="${at(10, 20, "width:80px")}">Text</div>
+<div class="win2k-header" style="${at(10, 90, "width:80px")}"><div class="win2k-header-item" aria-sort="ascending"><button></button></div></div>
+<div class="win2k-menu" style="${at(10, 120, "width:80px")}"><button class="win2k-menu-item" aria-haspopup="menu"></button></div>`,
+      );
+      const drawn = async (x: number, y: number, width: number, height: number) =>
+        new Set((await pixels(page, { x, y, width, height })).join("")).size > 1;
+      expect(await drawn(10, 9, 20, 4)).toBe(true);
+      expect(await drawn(12, 27, 20, 10)).toBe(true);
+      expect(await drawn(18, 93, 20, 12)).toBe(true);
+      expect(await drawn(70, 124, 15, 12)).toBe(true);
+    });
+  });
+}

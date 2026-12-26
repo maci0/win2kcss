@@ -228,8 +228,13 @@ export function zoomTitle(from, to) {
   bar.animate(frames, { duration, easing: "steps(10, end)" }).onfinish = () => bar.remove();
 }
 
-/** @param {HTMLElement} win */
-export const isMaximized = (win) => normal.has(win);
+/**
+ * Whether the window fills its area.
+ * @param {HTMLElement} win
+ */
+export function isMaximized(win) {
+  return normal.has(win);
+}
 
 /**
  * Fills the area with the window, or puts it back. The maximize button changes

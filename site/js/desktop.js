@@ -33,7 +33,13 @@ const small = matchMedia("(width < 600px)");
 function open(name) {
   const win = $(`#${name}`);
   const first = win.hidden;
+  const placed = win.style.left !== "";
   shell.open(win);
+  if (!placed) {
+    // The place in the stylesheet is partly outside a small area.
+    win.style.left = `${Math.max(4, Math.min(win.offsetLeft, area.clientWidth - win.offsetWidth - 4))}px`;
+    win.style.top = `${Math.max(4, Math.min(win.offsetTop, area.clientHeight - win.offsetHeight - 4))}px`;
+  }
   if (first && small.matches && win.querySelector(".win2k-maximize") && !isMaximized(win)) toggleMaximize(win, true);
 }
 
@@ -173,7 +179,7 @@ let seeds = { ...standard, ...settings.seeds };
 /** Shows the chosen colors everywhere. */
 function paint() {
   const colors = derive(seeds);
-  for (const name of [...root.style]) if (name.startsWith("--sys-")) root.style.removeProperty(name);
+  for (const name of [...root.style]) if (/^--sys-|^color-scheme$/.test(name)) root.style.removeProperty(name);
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
   root.classList.toggle("win2k-accessible", contrast.checked);
   if (fade.checked) root.style.removeProperty("--win2k-title-fade");

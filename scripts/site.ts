@@ -140,7 +140,8 @@ export async function site(): Promise<void> {
   const properties = await defined(/(--(?:sys|win2k)-[\w-]+)(?=\s*[:,)])/g);
   const defaults = new Map<string, string>();
   for (const sheet of ["cursors", "tokens"]) {
-    for (const [, name = "", value = ""] of (await readCss(sheet)).matchAll(/(--(?:sys|win2k)-[\w-]+):\s*([^;]+);/g)) {
+    const css = (await readCss(sheet)).replace(/@media \(forced-colors[\s\S]*?\n\}/g, "");
+    for (const [, name = "", value = ""] of css.matchAll(/(--(?:sys|win2k)-[\w-]+):\s*([^;]+);/g)) {
       if (!defaults.has(name)) defaults.set(name, value.replace(/\s+/g, " ").trim());
     }
   }
@@ -255,7 +256,8 @@ export async function site(): Promise<void> {
       html = html.replace(pattern, () => done.shift() ?? "");
     }
     return html
-      .replace(/<dt><code>([\w:-]+)<\/code><\/dt>/g, (_, name) => `<dt id="${slugify(name)}"><code>${name}</code></dt>`)
+      .replace(/<code>([\w.:="-]{1,20})<\/code>/g, '<code class="name">$1</code>')
+      .replace(/<dt>(<code[^>]*>([\w:-]+)<\/code>)<\/dt>/g, (_, code, name) => `<dt id="${slugify(name)}">${code}</dt>`)
       .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${slugify(text)}">${text}</h2>`);
   };
 

@@ -72,6 +72,15 @@ test.each([
   expect(contrast(accessible, text, on)).toBeGreaterThanOrEqual(4.5);
 });
 
+test("win2k-accessible brings disabled text on the selection to 4.5:1", () => {
+  const amounts = [...css.matchAll(/--_y: color-mix\(in srgb, var\(--sys-sel\) (\d+)%, var\(--sys-sel-text\)\)/g)];
+  expect(amounts).toHaveLength(2);
+  for (const [, amount] of amounts) {
+    const text = mix(accessible.get("sel-text") ?? "", accessible.get("sel") ?? "", Number(amount) / 100);
+    expect(contrast(new Map([...accessible, ["disabled", text]]), "disabled", "sel")).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test("prefers-contrast applies the colors of win2k-accessible", () => {
   expect(palette(":where(:root)", css.indexOf("prefers-contrast"))).toEqual(changed);
 });
