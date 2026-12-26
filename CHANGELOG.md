@@ -2,12 +2,16 @@
 
 Notable changes to this project.
 
-## Unreleased
+## 0.5.0 - 2026-12-26
 
 ### Changed
 
 - Redrew all 44 icons in `src/icons/` and the 5 Mines icons with more detail, such as window contents, page text and pictures, drive bays, roof tiles, and coastlines. File names and the 32x32 size are unchanged.
 - Moved the icon style closer to Windows 2000: light from the top left, dark right and bottom edges, hard offset shadows, square windows, and muted colors, without gloss, glow, or soft ground shadows.
+
+### Fixed
+
+- The demo desktop no longer flashes the Welcome window before first paint when "Show this at startup" is unchecked, and closes it through the desktop shell.
 
 ## 0.4.2 - 2026-12-26
 
