@@ -1,6 +1,6 @@
 {
   "name": "win2kcss",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "Windows 2000 user interface for the web: CSS components, optional small modules, no dependencies",
   "keywords": [
     "css",
@@ -23,7 +23,10 @@
   "sideEffects": [
     "*.css",
     "./dist/js/auto.js",
-    "./dist/js/auto-core.js"
+    "./dist/js/auto.min.js",
+    "./dist/js/auto-core.js",
+    "./dist/js/auto-core.min.js",
+    "./dist/js/global*.min.js"
   ],
   "style": "./dist/css/win2k.css",
   "types": "./dist/js/index.d.ts",
@@ -40,6 +43,22 @@
     },
     "./css/*": "./dist/css/*",
     "./icons/*": "./dist/icons/*",
+    "./js/index.min.js": {
+      "types": "./dist/js/index.d.ts",
+      "default": "./dist/js/index.min.js"
+    },
+    "./js/core.min.js": {
+      "types": "./dist/js/core.d.ts",
+      "default": "./dist/js/core.min.js"
+    },
+    "./js/auto.min.js": {
+      "types": "./dist/js/auto.d.ts",
+      "default": "./dist/js/auto.min.js"
+    },
+    "./js/auto-core.min.js": {
+      "types": "./dist/js/auto-core.d.ts",
+      "default": "./dist/js/auto-core.min.js"
+    },
     "./js/*.js": {
       "types": "./dist/js/*.d.ts",
       "default": "./dist/js/*.js"
