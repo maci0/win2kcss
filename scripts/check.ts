@@ -30,6 +30,7 @@ await stage(
 );
 await stage(
   step("types", [bun, "check", "--no-script"]),
+  step("css grammar", [bun, "scripts/validate-css.ts"]),
   step("sizes", [bun, "scripts/sizes.ts"]),
   step("unit tests", [bun, "test", "./tests/unit"]),
   step("site", [bun, "scripts/site.ts", "--built"]),

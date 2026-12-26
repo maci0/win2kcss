@@ -54,6 +54,7 @@
     "@biomejs/biome": "2.6.12",
     "@playwright/test": "1.66.1",
     "@types/bun": "1.5.0",
+    "csstree-validator": "^4.0.1",
     "lightningcss": "1.33.0"
   }
 }
