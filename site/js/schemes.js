@@ -69,24 +69,31 @@ export const schemes = {
   },
 };
 
+/** Precomputed sRGB byte to linear luminance channel LUT. */
+const LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
+  const c = i / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+});
+
 /** @param {string} hex */
-const channels = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const rgb = (hex) => Number.parseInt(hex.slice(1), 16);
 
 /** `amount` of `b` in `a`. @param {string} a @param {string} b @param {number} amount */
 export function mix(a, b, amount) {
-  const [from, to] = [channels(a), channels(b)];
-  return `#${from
-    .map((c, i) => Math.round(c + ((to[i] ?? 0) - c) * amount))
-    .map((c) => c.toString(16).padStart(2, "0"))
-    .join("")}`;
+  const ca = rgb(a);
+  const cb = rgb(b);
+  const r = Math.round(((ca >> 16) & 255) + (((cb >> 16) & 255) - ((ca >> 16) & 255)) * amount);
+  const g = Math.round(((ca >> 8) & 255) + (((cb >> 8) & 255) - ((ca >> 8) & 255)) * amount);
+  const bl = Math.round((ca & 255) + ((cb & 255) - (ca & 255)) * amount);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
 }
 
 /** Relative luminance as in WCAG 2. @param {string} hex */
 function luminance(hex) {
-  const [r = 0, g = 0, b = 0] = channels(hex)
-    .map((c) => c / 255)
-    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const c = rgb(hex);
+  return (
+    0.2126 * (LINEAR[(c >> 16) & 255] ?? 0) + 0.7152 * (LINEAR[(c >> 8) & 255] ?? 0) + 0.0722 * (LINEAR[c & 255] ?? 0)
+  );
 }
 
 /** @param {string} a @param {string} b */

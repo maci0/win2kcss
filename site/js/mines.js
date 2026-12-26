@@ -1,9 +1,33 @@
 /** Mines, 9 by 9 with 10 mines. The first dig is always safe. */
 
 const SIZE = 9;
+const TOTAL = SIZE * SIZE;
 const MINES = 10;
 /** How long a finger rests to set a flag. */
 const HOLD = 400;
+
+/** Precomputed neighbor indices for each cell. */
+const NEIGHBORS = Array.from({ length: TOTAL }, (_, i) => {
+  const x = i % SIZE;
+  const y = Math.floor(i / SIZE);
+  /** @type {number[]} */
+  const out = [];
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (dx === 0 && dy === 0) continue;
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && ny >= 0 && nx < SIZE && ny < SIZE) out.push(ny * SIZE + nx);
+    }
+  }
+  return out;
+});
+
+const FACES = {
+  play: new URL("../icons/face-play.svg", import.meta.url).href,
+  won: new URL("../icons/face-won.svg", import.meta.url).href,
+  lost: new URL("../icons/face-lost.svg", import.meta.url).href,
+};
 
 /**
  * @typedef {object} Parts
@@ -18,34 +42,39 @@ const HOLD = 400;
 export function mines({ field, left, time, again, status }) {
   /** @type {HTMLButtonElement[]} */
   const cells = [];
+  /** @type {Map<EventTarget, number>} */
+  const index = new Map();
+  const faceImg = again.querySelector("img");
   /** @type {Set<number>} */
   let mined = new Set();
   let started = 0;
   let timer = 0;
   let over = false;
+  let flagCount = 0;
+  let coveredCount = TOTAL;
+  let focused = 0;
+  /** @type {"play" | "won" | "lost" | ""} */
+  let mood = "";
 
-  const flags = () => cells.filter((cell) => cell.classList.contains("flag")).length;
   const covered = (/** @type {number} */ i) => cells[i]?.classList.contains("covered") ?? false;
   const digits = (/** @type {number} */ n) => (n < 0 ? `-${String(-n).padStart(2, "0")}` : String(n).padStart(3, "0"));
 
   /** @param {number} i */
-  const around = (i) => {
-    const [x, y] = [i % SIZE, Math.floor(i / SIZE)];
-    return [-1, 0, 1]
-      .flatMap((dy) => [-1, 0, 1].map((dx) => [x + dx, y + dy]))
-      .filter(([a = 0, b = 0]) => a >= 0 && b >= 0 && a < SIZE && b < SIZE && (a !== x || b !== y))
-      .map(([a = 0, b = 0]) => b * SIZE + a);
+  const count = (i) => {
+    let n = 0;
+    for (const neighbor of NEIGHBORS[i] ?? []) if (mined.has(neighbor)) n++;
+    return n;
   };
-  const count = (/** @type {number} */ i) => around(i).filter((n) => mined.has(n)).length;
 
   /** @param {number} i @param {string} what */
   const label = (i, what) =>
     cells[i]?.setAttribute("aria-label", `Row ${Math.floor(i / SIZE) + 1}, column ${(i % SIZE) + 1}, ${what}`);
 
-  /** @param {"play" | "won" | "lost"} mood */
-  const face = (mood) => {
-    const image = again.querySelector("img");
-    if (image) image.src = new URL(`../icons/face-${mood}.svg`, import.meta.url).href;
+  /** @param {"play" | "won" | "lost"} next */
+  const face = (next) => {
+    if (mood === next) return;
+    mood = next;
+    if (faceImg) faceImg.src = FACES[next];
   };
 
   const tick = () => {
@@ -57,22 +86,29 @@ export function mines({ field, left, time, again, status }) {
     mined = new Set();
     started = 0;
     over = false;
+    flagCount = 0;
+    coveredCount = TOTAL;
+    focused = 0;
     time.textContent = "000";
     left.textContent = digits(MINES);
     status.textContent = "";
     face("play");
-    cells.forEach((cell, i) => {
+    for (let i = 0; i < TOTAL; i++) {
+      const cell = /** @type {HTMLButtonElement} */ (cells[i]);
       cell.className = "cell covered";
       cell.textContent = "";
       delete cell.dataset.n;
       cell.tabIndex = i === 0 ? 0 : -1;
       label(i, "covered");
-    });
+    }
   }
 
   /** @param {number} safe */
   function begin(safe) {
-    const spots = cells.map((_, i) => i).filter((i) => i !== safe && !around(safe).includes(i));
+    const near = NEIGHBORS[safe] ?? [];
+    /** @type {number[]} */
+    const spots = [];
+    for (let i = 0; i < TOTAL; i++) if (i !== safe && !near.includes(i)) spots.push(i);
     while (mined.size < MINES) {
       const [spot = 0] = spots.splice(Math.floor(Math.random() * spots.length), 1);
       mined.add(spot);
@@ -112,50 +148,64 @@ export function mines({ field, left, time, again, status }) {
       return;
     }
     const queue = [i];
-    for (const at of queue) {
+    for (let q = 0; q < queue.length; q++) {
+      const at = /** @type {number} */ (queue[q]);
       const cell = cells[at];
-      if (!cell || !covered(at) || cell.classList.contains("flag")) continue;
+      if (!cell?.classList.contains("covered") || cell.classList.contains("flag")) continue;
       const n = count(at);
       cell.classList.remove("covered");
+      coveredCount--;
       cell.textContent = n ? String(n) : "";
       if (n) cell.dataset.n = String(n);
       label(at, n ? String(n) : "empty");
-      if (!n) queue.push(...around(at));
+      if (!n) {
+        for (const neighbor of NEIGHBORS[at] ?? []) queue.push(neighbor);
+      }
     }
-    if (cells.filter((cell) => cell.classList.contains("covered")).length === MINES) finish(true);
+    if (coveredCount === MINES) finish(true);
   }
 
   /** Digs around a number whose mines are all flagged. @param {number} i */
   function chord(i) {
-    const near = around(i);
-    const flagged = near.filter((n) => cells[n]?.classList.contains("flag")).length;
-    if (!covered(i) && flagged === count(i)) for (const n of near) dig(n);
+    if (covered(i)) return;
+    const near = NEIGHBORS[i] ?? [];
+    let flagged = 0;
+    for (const n of near) if (cells[n]?.classList.contains("flag")) flagged++;
+    if (flagged === count(i)) for (const n of near) dig(n);
   }
 
   /** @param {number} i */
   function flag(i) {
     if (over || !covered(i)) return;
     const on = cells[i]?.classList.toggle("flag") ?? false;
+    flagCount += on ? 1 : -1;
     label(i, on ? "flag" : "covered");
-    left.textContent = digits(MINES - flags());
+    left.textContent = digits(MINES - flagCount);
   }
 
   /** @param {Event} event */
-  const at = (event) => cells.indexOf(/** @type {HTMLButtonElement} */ (event.target));
+  const at = (event) => (event.target ? (index.get(event.target) ?? -1) : -1);
   /** @param {number} i */
   const go = (i) => {
-    cells.forEach((cell, n) => {
-      cell.tabIndex = n === i ? 0 : -1;
-    });
+    if (focused !== i) {
+      const prev = cells[focused];
+      if (prev) prev.tabIndex = -1;
+      const next = cells[i];
+      if (next) next.tabIndex = 0;
+      focused = i;
+    }
     cells[i]?.focus();
   };
 
-  for (let i = 0; i < SIZE * SIZE; i++) {
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < TOTAL; i++) {
     const cell = document.createElement("button");
     cell.type = "button";
     cells.push(cell);
+    index.set(cell, i);
+    frag.append(cell);
   }
-  field.replaceChildren(...cells);
+  field.replaceChildren(frag);
   reset();
 
   let hold = 0;
@@ -191,7 +241,8 @@ export function mines({ field, left, time, again, status }) {
   field.addEventListener("keydown", (event) => {
     const i = at(event);
     if (i < 0) return;
-    const [x, y] = [i % SIZE, Math.floor(i / SIZE)];
+    const x = i % SIZE;
+    const y = Math.floor(i / SIZE);
     const { key } = event;
     if (key === "ArrowLeft" && x > 0) go(i - 1);
     else if (key === "ArrowRight" && x < SIZE - 1) go(i + 1);

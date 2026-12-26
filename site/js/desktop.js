@@ -18,6 +18,8 @@ const onClick = (selector, run) => $(selector).addEventListener("click", run);
 const root = document.documentElement;
 const settings = load();
 const area = $("#desktop");
+const taskbar = $(".win2k-taskbar");
+const startBtn = $("#start");
 
 /* ===== Windows ===== */
 
@@ -28,24 +30,43 @@ enhance();
 area.classList.add("win2k-desktop");
 
 const small = matchMedia("(width < 600px)");
+/** @type {Map<string, HTMLElement>} */
+const windowsById = new Map();
+/** @type {WeakSet<HTMLElement>} */
+const maximizable = new WeakSet();
+/** @type {WeakSet<HTMLElement>} */
+const placed = new WeakSet();
+for (const win of shell.windows()) {
+  if (win.id) windowsById.set(win.id, win);
+  if (win.querySelector(".win2k-maximize")) maximizable.add(win);
+}
+
+let areaW = area.clientWidth;
+let areaH = area.clientHeight;
+new ResizeObserver(() => {
+  areaW = area.clientWidth;
+  areaH = area.clientHeight;
+}).observe(area);
 
 /** @param {string} name */
 function open(name) {
-  const win = $(`#${name}`);
+  const win = windowsById.get(name) ?? $(`#${name}`);
   const first = win.hidden;
-  const placed = win.style.left !== "";
   shell.open(win);
-  if (!placed) {
-    // The place in the stylesheet is partly outside a small area.
-    win.style.left = `${Math.max(4, Math.min(win.offsetLeft, area.clientWidth - win.offsetWidth - 4))}px`;
-    win.style.top = `${Math.max(4, Math.min(win.offsetTop, area.clientHeight - win.offsetHeight - 4))}px`;
+  if (!placed.has(win)) {
+    placed.add(win);
+    if (win.style.left === "") {
+      // The place in the stylesheet is partly outside a small area.
+      win.style.left = `${Math.max(4, Math.min(win.offsetLeft, areaW - win.offsetWidth - 4))}px`;
+      win.style.top = `${Math.max(4, Math.min(win.offsetTop, areaH - win.offsetHeight - 4))}px`;
+    }
   }
-  if (first && small.matches && win.querySelector(".win2k-maximize") && !isMaximized(win)) toggleMaximize(win, true);
+  if (first && small.matches && maximizable.has(win) && !isMaximized(win)) toggleMaximize(win, true);
 }
 
 document.addEventListener("click", (event) => {
   const opener = event.target instanceof Element ? event.target.closest("[data-open]") : null;
-  if (!(opener instanceof HTMLElement) || opener.matches(".win2k-icon")) return;
+  if (!(opener instanceof HTMLElement) || opener.classList.contains("win2k-icon")) return;
   event.preventDefault();
   open(opener.dataset.open ?? "");
 });
@@ -66,19 +87,22 @@ async function copy(text, what) {
 
 /* ===== Welcome ===== */
 
+const welcomeWin = $("#welcome");
 const show = find("#show-welcome", HTMLInputElement);
 show.checked = settings.welcome !== false;
 show.addEventListener("change", () => save({ ...load(), welcome: show.checked }));
-onClick("#welcome-close", () => shell.close($("#welcome")));
-if (show.checked) shell.open($("#welcome"));
-else shell.close($("#welcome"));
+onClick("#welcome-close", () => shell.close(welcomeWin));
+if (show.checked) shell.open(welcomeWin);
+else shell.close(welcomeWin);
 root.classList.remove("no-welcome");
 
 /* ===== Notepad ===== */
 
+const notepadWin = $("#notepad");
 const text = find("#notepad-text", HTMLTextAreaElement);
 const file = text.value;
 const notepadTitle = $("#notepad-title");
+const notepadIconUrl = new URL("../dist/icons/notepad.svg", import.meta.url).href;
 
 /** @param {string} name @param {string} content */
 function edit(name, content) {
@@ -101,7 +125,7 @@ const notepad = {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   },
-  exit: () => shell.close($("#notepad")),
+  exit: () => shell.close(notepadWin),
   copy: () => copy(text.value, "The text"),
   select: () => {
     text.focus();
@@ -113,10 +137,10 @@ const notepad = {
     messageBox({
       title: "About Notepad",
       text: "Notepad for win2kcss\nA textarea with a menu bar.",
-      icon: new URL("../dist/icons/notepad.svg", import.meta.url).href,
+      icon: notepadIconUrl,
     }),
 };
-$("#notepad").addEventListener("win2k:select", (event) => {
+notepadWin.addEventListener("win2k:select", (event) => {
   if (event.target instanceof HTMLElement) notepad[event.target.dataset.do ?? ""]?.();
 });
 text.addEventListener("keydown", (event) => {
@@ -124,26 +148,36 @@ text.addEventListener("keydown", (event) => {
   event.preventDefault();
   insertDate();
 });
-$("#notepad").addEventListener("win2k:open", () => text.focus());
+notepadWin.addEventListener("win2k:open", () => text.focus());
 
 /* ===== Components ===== */
 
 const list = $("#components-list");
 const status = $("#components-status");
+const componentsTree = $("#components-tree");
+const explorer = $(".explorer");
+const foldersBtn = $("#components-folders");
+const bodies = [...list.querySelectorAll("tbody")];
+let currentSection = "\0";
 
 /** @param {string} section */
 function showSection(section) {
-  for (const body of list.querySelectorAll("tbody")) {
+  if (section === currentSection) return;
+  currentSection = section;
+  let total = 0;
+  for (const body of bodies) {
     const shown = section === "" || body.dataset.section === section;
-    body.hidden = !shown;
-    // The list looks at rows, so hide those as well.
-    for (const row of body.rows) row.hidden = !shown;
+    if (body.hidden === shown) {
+      body.hidden = !shown;
+      // The list looks at rows, so hide those as well.
+      for (const row of body.rows) row.hidden = !shown;
+    }
+    if (shown) total += body.rows.length;
   }
-  const count = list.querySelectorAll("tbody:not([hidden]) > tr").length;
-  status.textContent = `${count} object(s)`;
+  status.textContent = `${total} object(s)`;
 }
-$("#components-tree").addEventListener("win2k:change", (event) => {
-  const item = $("#components-tree").querySelector('[aria-selected="true"]');
+componentsTree.addEventListener("win2k:change", (event) => {
+  const item = componentsTree.querySelector('[aria-selected="true"]');
   if (event.target instanceof Element && item instanceof HTMLElement) showSection(item.dataset.section ?? "");
 });
 showSection("Components");
@@ -159,43 +193,73 @@ list.addEventListener("win2k:change", () => {
   if (link) status.textContent = `1 object(s) selected: ${link.textContent}`;
 });
 onClick("#components-open", () => follow(openTopic() ?? list.querySelector("tr:not([hidden]) a")));
-onClick("#components-folders", () => {
-  const wide = $(".explorer").classList.toggle("wide");
-  $("#components-folders").setAttribute("aria-pressed", String(!wide));
+foldersBtn.addEventListener("click", () => {
+  const wide = explorer.classList.toggle("wide");
+  foldersBtn.setAttribute("aria-pressed", String(!wide));
 });
 
 /* ===== Display Properties ===== */
 
+const displayWin = $("#display");
 const scheme = find("#scheme", HTMLSelectElement);
 const look = find("#look", HTMLSelectElement);
 const css = find("#scheme-css", HTMLTextAreaElement);
+const cssPage = $("#display-css");
 const pickers = /** @type {HTMLInputElement[]} */ ([...document.querySelectorAll("[data-seed]")]);
 const standard = /** @type {import("./schemes.js").Seeds} */ (schemes.Standard);
 const contrast = find("#effect-contrast", HTMLInputElement);
 const drag = find("#effect-drag", HTMLInputElement);
 const fade = find("#effect-fade", HTMLInputElement);
+const packedSchemes = new Map(Object.entries(schemes).map(([name, s]) => [pack(s), name]));
 
 let seeds = { ...standard, ...settings.seeds };
+/** @type {Map<string, string>} */
+const applied = new Map();
+for (const name of [...root.style]) {
+  if (/^--sys-|^--win2k-disabled$|^color-scheme$/.test(name)) applied.set(name, root.style.getPropertyValue(name));
+}
+/** @type {Record<string, string>} */
+let lastColors = {};
+let cssDirty = true;
+
+function syncCssText() {
+  if (!cssDirty) return;
+  cssDirty = false;
+  const flat = fade.checked ? {} : { "--win2k-title-fade": "0%" };
+  const lines = Object.entries({ ...lastColors, ...flat }).map(([name, value]) => `  ${name}: ${value};\n`);
+  const note = look.value === "xp" ? '/* Link xp.css too, and use <html class="win2k win2k-xp">. */\n' : "";
+  css.value = note + (lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n");
+}
 
 /** Shows the chosen colors everywhere. */
 function paint() {
   const colors = derive(seeds);
-  for (const name of [...root.style])
-    if (/^--sys-|^--win2k-disabled$|^color-scheme$/.test(name)) root.style.removeProperty(name);
-  for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
+  for (const [name] of applied) {
+    if (!(name in colors)) {
+      root.style.removeProperty(name);
+      applied.delete(name);
+    }
+  }
+  for (const [name, value] of Object.entries(colors)) {
+    if (applied.get(name) !== value) {
+      root.style.setProperty(name, value);
+      applied.set(name, value);
+    }
+  }
   root.classList.toggle("win2k-accessible", contrast.checked);
   root.classList.toggle("win2k-xp", look.value === "xp");
   if (fade.checked) root.style.removeProperty("--win2k-title-fade");
   else root.style.setProperty("--win2k-title-fade", "0%");
-  const same = Object.entries(schemes).find(([, other]) => pack(other) === pack(seeds));
-  custom.hidden = Boolean(same);
-  scheme.value = same?.[0] ?? "Custom";
-  for (const input of pickers)
-    input.value = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
-  const flat = fade.checked ? {} : { "--win2k-title-fade": "0%" };
-  const lines = Object.entries({ ...colors, ...flat }).map(([name, value]) => `  ${name}: ${value};\n`);
-  const note = look.value === "xp" ? '/* Link xp.css too, and use <html class="win2k win2k-xp">. */\n' : "";
-  css.value = note + (lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n");
+  const same = packedSchemes.get(pack(seeds));
+  custom.hidden = same !== undefined;
+  scheme.value = same ?? "Custom";
+  for (const input of pickers) {
+    const val = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
+    if (input.value !== val) input.value = val;
+  }
+  lastColors = colors;
+  cssDirty = true;
+  if (!cssPage.hidden) syncCssText();
   return colors;
 }
 function change() {
@@ -223,12 +287,15 @@ for (const input of pickers) {
     change();
   });
 }
+displayWin.addEventListener("win2k:change", () => {
+  if (!cssPage.hidden) syncCssText();
+});
 contrast.checked = settings.accessible === true;
 drag.checked = settings.outline !== true;
 fade.checked = settings.flat !== true;
 look.value = settings.xp === true ? "xp" : "2000";
 for (const input of [contrast, drag, fade, look]) input.addEventListener("change", change);
-onClick("#display-ok", () => shell.close($("#display")));
+onClick("#display-ok", () => shell.close(displayWin));
 onClick("#display-reset", () => {
   seeds = standard;
   look.value = "2000";
@@ -237,7 +304,10 @@ onClick("#display-reset", () => {
   fade.checked = true;
   change();
 });
-onClick("#copy-css", () => copy(css.value, "The CSS"));
+onClick("#copy-css", () => {
+  syncCssText();
+  return copy(css.value, "The CSS");
+});
 onClick("#copy-link", () => {
   const url = new URL(location.href);
   url.hash = `scheme=${pack(seeds)}`;
@@ -252,6 +322,8 @@ if (shared) open("display");
 /* ===== Task Manager ===== */
 
 const taskList = $("#tasks-list");
+const tasksBody = find("#tasks-list tbody", HTMLTableSectionElement);
+const tasksStatus = $("#tasks-status");
 const end = find("#end-task", HTMLButtonElement);
 const links = /** @type {HTMLLinkElement[]} */ ([...document.querySelectorAll("link[data-size]")]);
 /** Seconds a stylesheet stays away. */
@@ -260,7 +332,7 @@ const PAUSE = 4;
 /** @type {Map<HTMLTableRowElement, HTMLLinkElement>} */
 const tasks = new Map();
 for (const link of links) {
-  const row = find("#tasks-list tbody", HTMLTableSectionElement).insertRow();
+  const row = tasksBody.insertRow();
   row.insertCell().textContent = new URL(link.href).pathname.split("/").at(-1) ?? "";
   row.insertCell().textContent = link.dataset.size ?? "";
   row.insertCell().textContent = "Running";
@@ -268,7 +340,7 @@ for (const link of links) {
 }
 const running = () => links.filter((link) => !link.disabled).length;
 const count = () => {
-  $("#tasks-status").textContent = `Stylesheets: ${running()}`;
+  tasksStatus.textContent = `Stylesheets: ${running()}`;
 };
 count();
 taskList.addEventListener("win2k:change", () => {
@@ -310,8 +382,13 @@ mines({
   status: $("#mines-status"),
 });
 
-onClick("#empty-trash", async () => {
-  const rows = [...$("#trash-list").querySelectorAll("tbody > tr")];
+const trashList = $("#trash-list");
+const trashStatus = $("#trash-status");
+const emptyTrashBtn = find("#empty-trash", HTMLButtonElement);
+const trashIcon = find("#trash-icon", HTMLImageElement);
+
+emptyTrashBtn.addEventListener("click", async () => {
+  const rows = [...trashList.querySelectorAll("tbody > tr")];
   if (!rows.length) return;
   const answer = await messageBox({
     title: "Confirm Multiple File Delete",
@@ -321,9 +398,9 @@ onClick("#empty-trash", async () => {
   });
   if (answer !== "Yes") return;
   for (const row of rows) row.remove();
-  $("#trash-status").textContent = "0 object(s)";
-  find("#empty-trash", HTMLButtonElement).disabled = true;
-  find("#trash-icon", HTMLImageElement).src = "dist/icons/trash.svg";
+  trashStatus.textContent = "0 object(s)";
+  emptyTrashBtn.disabled = true;
+  trashIcon.src = "dist/icons/trash.svg";
 });
 
 /* ===== Run ===== */
@@ -333,18 +410,19 @@ const aliases = { explorer: "components", taskmgr: "tasks", winmine: "mines", co
 const topics = new Map(
   [...list.querySelectorAll("a")].map((link) => [new URL(link.href).pathname.split("/").at(-2) ?? "", link.href]),
 );
-const programs = shell.windows().map((win) => win.id);
+const programs = [...windowsById.keys()];
+const runInput = find("#run-name", HTMLInputElement);
+const runDialog = find("#run", HTMLDialogElement);
 $("#run-names").append(...[...programs, ...topics.keys()].map((name) => new Option(name)));
 
 async function run() {
-  const input = find("#run-name", HTMLInputElement);
-  input.select();
-  if (!(await openDialog(find("#run", HTMLDialogElement)))) return;
-  const typed = input.value.trim();
+  runInput.select();
+  if (!(await openDialog(runDialog))) return;
+  const typed = runInput.value.trim();
   const name = typed.toLowerCase().replace(/\.(exe|cpl|msc)$/, "");
   const program = aliases[name] ?? name;
   const topic = topics.get(name);
-  if (programs.includes(program)) open(program);
+  if (windowsById.has(program)) open(program);
   else if (topic) location.href = topic;
   else if (typed) {
     await messageBox({
@@ -360,16 +438,18 @@ onClick("#start-run", run);
 /* ===== Shut Down ===== */
 
 const off = $("#off");
+const shutdownDialog = find("#shutdown", HTMLDialogElement);
+const shutdownWhat = find("#shutdown-what", HTMLSelectElement);
 /** @param {boolean} down */
 function setPowerOff(down) {
   area.inert = down;
-  $(".win2k-taskbar").inert = down;
+  taskbar.inert = down;
   off.hidden = !down;
-  (down ? off : $("#start")).focus();
+  (down ? off : startBtn).focus();
 }
 onClick("#start-shutdown", async () => {
-  if (!(await openDialog(find("#shutdown", HTMLDialogElement)))) return;
-  const what = find("#shutdown-what", HTMLSelectElement).value;
+  if (!(await openDialog(shutdownDialog))) return;
+  const what = shutdownWhat.value;
   if (what === "reset") {
     try {
       localStorage.removeItem("win2kcss");

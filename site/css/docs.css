@@ -4,6 +4,7 @@ html,
 body {
   margin: 0;
   background: var(--sys-face);
+  touch-action: manipulation;
 }
 
 .help {
@@ -181,6 +182,7 @@ article > .win2k-listview td code {
 .example,
 :where(article) > .code {
   margin: 0 0 16px;
+  contain: style;
 }
 
 .demo {

@@ -2,8 +2,8 @@
  * Builds _site/: desktop, topic pages (expanding `x-*` tags), and `dist/`.
  * Fails if documented and defined classes, properties, or exports diverge.
  */
-import { cp, readdir, rm } from "node:fs/promises";
-import { build, sheets, themes } from "./build.ts";
+import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { build, minify, sheets, themes } from "./build.ts";
 import { escapeHtml, highlight, type Language } from "./highlight.ts";
 import { modules } from "./modules.ts";
 import { sizes } from "./sizes.ts";
@@ -244,7 +244,7 @@ export async function site(): Promise<void> {
           .split(/\s+/)
           .map(
             (name) =>
-              `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" alt=""><code>${name}</code></li>`,
+              `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" decoding="async" alt=""><code>${name}</code></li>`,
           )
           .join("")}</ul>`,
     ],
@@ -281,7 +281,13 @@ ${items
 
   await rm(out, { recursive: true, force: true });
   await cp(`${root}dist`, `${out}/dist`, { recursive: true });
-  for (const dir of ["css", "icons"]) await cp(`${root}site/${dir}`, `${out}/${dir}`, { recursive: true });
+  await cp(`${root}site/icons`, `${out}/icons`, { recursive: true });
+  await mkdir(`${out}/css`, { recursive: true });
+  for (const file of await readdir(`${root}site/css`)) {
+    if (!file.endsWith(".css")) continue;
+    const css = await read(`site/css/${file}`);
+    await Bun.write(`${out}/css/${file}`, minify(file.replace(/\.css$/, ""), css));
+  }
 
   const toolLink = (topic: Topic | undefined, label: string, icon: string, rel: string) =>
     topic
@@ -331,13 +337,30 @@ ${items
     await Bun.write(`${out}/${page}`, fill(await read(`site/${page}`), values));
   }
 
-  /** The published files have no package names to resolve, so point to the copy of dist/. */
-  for (const dir of ["js", "examples"]) {
-    for (const file of await readdir(`${root}site/${dir}`)) {
-      if (!file.endsWith(".js")) continue;
-      const js = await read(`site/${dir}/${file}`);
-      await Bun.write(`${out}/${dir}/${file}`, js.replaceAll('from "win2kcss"', 'from "../dist/js/index.min.js"'));
-    }
+  /** Bundle & minify site scripts to eliminate module waterfalls; keep example scripts standalone. */
+  const bundleResult = await Bun.build({
+    entrypoints: [`${root}site/js/desktop.js`, `${root}site/js/docs.js`, `${root}site/js/restore.js`],
+    outdir: `${out}/js`,
+    target: "browser",
+    minify: true,
+    plugins: [
+      {
+        name: "win2kcss-local",
+        setup(b) {
+          b.onResolve({ filter: /^win2kcss$/ }, () => ({ path: `${root}dist/js/index.js` }));
+          b.onLoad({ filter: /\/dist\/js\/dialog\.js$/ }, async ({ path }) => ({
+            contents: (await Bun.file(path).text()).replaceAll("../icons/", "../dist/icons/"),
+            loader: "js",
+          }));
+        },
+      },
+    ],
+  });
+  if (!bundleResult.success) throw new AggregateError(bundleResult.logs, "site js bundle failed");
+  for (const file of await readdir(`${root}site/examples`)) {
+    if (!file.endsWith(".js")) continue;
+    const js = await read(`site/examples/${file}`);
+    await Bun.write(`${out}/examples/${file}`, js.replaceAll('from "win2kcss"', 'from "../dist/js/index.min.js"'));
   }
   if (await Bun.file(`${root}site/social.png`).exists()) await cp(`${root}site/social.png`, `${out}/social.png`);
   const urls = [base, ...all.map((topic) => `${base}docs/${topic.slug}/`)];
