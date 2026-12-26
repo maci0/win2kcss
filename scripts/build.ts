@@ -10,7 +10,10 @@ const root = new URL("..", import.meta.url).pathname;
 const dist = `${root}dist`;
 
 /** Order of the bundle. Each sheet may rely on the ones before it. */
-export const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
+export const sheets = [
+  ...["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs"],
+  ...["displays", "extras", "cursors"],
+];
 
 /** Themes, loaded after the bundle and not part of it. */
 export const themes = ["xp", "dark"];
@@ -27,6 +30,7 @@ export { tooltips } from "./tooltip.js";`,
   "global-controls": `export { listbox } from "./list.js";
 export * from "./arrange.js";
 export * from "./balloon.js";
+export * from "./graph.js";
 export * from "./listview.js";
 export * from "./spinner.js";
 export * from "./splitter.js";

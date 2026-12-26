@@ -54,7 +54,7 @@ body {
   top: 80px;
   left: 180px;
   width: 400px;
-  height: 330px;
+  height: 388px;
 }
 #mines {
   top: 60px;
@@ -191,7 +191,42 @@ body {
 #tasks .win2k-content {
   display: flex;
   flex-direction: column;
+}
+#tasks .win2k-tab-page {
+  flex: 1;
+  min-height: 0;
+}
+#tasks-processes:not([hidden]) {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+}
+#tasks-performance:not([hidden]) {
+  display: grid;
+  grid-template: 1fr 1fr auto / auto 1fr;
+  gap: 8px 12px;
+  overflow: auto;
+}
+#tasks-performance .win2k-graph {
+  height: 100%;
+  min-height: 62px;
+}
+#tasks-performance > .two {
+  grid-column: span 2;
+  gap: 12px;
+}
+#tasks-performance > .two > * {
+  flex: 1;
+}
+#tasks dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  margin: 0;
+}
+#tasks dd {
+  margin: 0;
+  text-align: right;
 }
 #tasks-list,
 #trash-list {

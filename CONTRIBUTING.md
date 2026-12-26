@@ -28,6 +28,7 @@ Nothing may come from Windows (no fonts, bitmaps, icons, cursors, sounds, or tra
 | `explorer` | Toolbars, panes, trees, list views, status bars                                    |
 | `dialogs`  | Common dialog layouts                                                              |
 | `listview` | Virtualized list view additions to `win2k-listview`                                |
+| `displays` | Gauge and history graph; same colors in every scheme                               |
 | `extras`   | Rubber band, balloon parts, Alt+Tab switcher, volume popup                         |
 | `cursors`  | Pointers                                                                           |
 | `xp`       | Windows XP Classic differences under `win2k-xp`; not in the bundle                 |

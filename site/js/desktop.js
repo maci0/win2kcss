@@ -1,6 +1,7 @@
 /** The programs of the demo desktop. Windows, menus and lists come from the library. */
 import { clamp, desktop, enhance, isMaximized, messageBox, openDialog, toggleMaximize } from "win2kcss";
 import { mines } from "./mines.js";
+import { performancePage } from "./performance.js";
 import { derive, pack, schemes, unpack } from "./schemes.js";
 import { load, save } from "./settings.js";
 
@@ -376,6 +377,11 @@ async function endTask() {
 }
 onClick("#end-task", endTask);
 taskList.addEventListener("win2k:activate", endTask);
+performancePage($("#tasks-performance"), {
+  totals: $("#tasks-totals"),
+  loaded: $("#tasks-loaded"),
+  windows: () => shell.windows().filter((win) => !win.hidden).length,
+});
 
 /* ===== Mines, Trash ===== */
 

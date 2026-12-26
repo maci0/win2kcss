@@ -20,6 +20,7 @@ const order: Record<string, string> = {
   balloon: "Balloons",
   switcher: "Alt+Tab",
   volume: "Volume control",
+  graph: "History graphs",
 };
 
 /** A doc comment as HTML, without its tags. An indented block is an example. */

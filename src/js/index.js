@@ -4,6 +4,7 @@ export { balloon } from "./balloon.js";
 export { clock, desktop } from "./desktop.js";
 export { messageBox, openDialog } from "./dialog.js";
 export { enhance } from "./enhance.js";
+export { graph } from "./graph.js";
 export { icons, listbox } from "./list.js";
 export { listview } from "./listview.js";
 export { contextMenu, createMenu, menuButton, menubar, menuLabel } from "./menu.js";

@@ -1,6 +1,6 @@
-/** Rubber band, icon drags, balloon, Alt+Tab window and volume control. */
+/** Rubber band, icon drags, balloon, Alt+Tab window, volume control, gauge and graph. */
 import { expect, type Page, test } from "@playwright/test";
-import { example, show, strict } from "./page.ts";
+import { colors, example, show, strict } from "./page.ts";
 
 const plain = (html: string) => html.replace(/ style="[^"]*"/g, "").replaceAll('"icons/', '"/icons/');
 const read = <T>(page: Page, name: string) =>
@@ -292,4 +292,63 @@ test("the volume control opens, tells its state and closes", async ({ page }) =>
     (window as unknown as { control: { set(next: object): void } }).control.set({ volume: 0.2, muted: false }),
   );
   await expect(track).toHaveAttribute("aria-valuetext", "20%");
+});
+
+test("a gauge lights whole segments, and at least one above zero", async ({ page }) => {
+  const levels = [0, 3, 32, 55, 100];
+  const gauge = (value: number) => `<div class="win2k-gauge"><meter value="${value}" max="100"></meter>${value}%</div>`;
+  await show(page, `<div style="display: flex; gap: 8px">${levels.map(gauge).join("")}</div>`);
+  const lit: number[] = [];
+  for (const meter of await page.locator("meter").all()) {
+    const box = await meter.boundingBox();
+    if (!box) throw new Error("no meter");
+    // The left column, and the right one.
+    const columns = [4, 28].map(async (x) => {
+      const rows = await colors(page, { x: Math.round(box.x) + x, y: Math.round(box.y), width: 1, height: 30 });
+      return rows.filter(([color], i) => color === "0,255,0" && rows[i - 1]?.[0] !== color).length;
+    });
+    const [left = -1, right] = await Promise.all(columns);
+    expect(left).toBe(right);
+    lit.push(left);
+  }
+  expect(lit).toEqual([0, 1, 3, 5, 10]);
+});
+
+test("a graph pushes its values and its grid to the left", async ({ page }) => {
+  await show(page, plain(example("performance")), { csp: strict });
+  const box = page.locator(".win2k-graph");
+  const lines = () => page.locator("polyline").evaluateAll((all) => all.map((line) => line.getAttribute("points")));
+  const push = (...values: number[][]) =>
+    page.evaluate((all) => {
+      const { graph } = window as unknown as { graph: { push(...next: number[]): void } };
+      for (const next of all) graph.push(...next);
+    }, values);
+  const drawn = await lines();
+  await page.evaluate(async () => {
+    const { graph } = await import(`${location.origin}/js/graph.js`);
+    const [root, stop] = [document.querySelector(".win2k-graph") as HTMLElement, new AbortController()];
+    root.style.width = "24px";
+    Object.assign(window, { stop, graph: graph(root, { max: 50, signal: stop.signal }) });
+  });
+  expect(await lines()).toEqual(drawn);
+
+  await push([10, 50], [Number.NaN, 90], [20, -1]);
+  expect(await lines()).toEqual(["-4,40 -2,50 0,30", "-4,0 -2,0 0,50"]);
+  await expect(page.locator("svg")).toHaveAttribute("viewBox", "-19.5 0 20 50");
+  expect(await box.evaluate((el) => el.style.getPropertyValue("--_shift"))).toBe("6px");
+
+  // Only what fits, and more of it once there is room.
+  await push(...Array.from({ length: 30 }, () => [25, 25]));
+  const points = async () => (await lines())[0]?.split(" ").length;
+  expect(await points()).toBe(11);
+  await box.evaluate((el) => {
+    el.style.width = "44px";
+  });
+  await expect.poll(points).toBe(21);
+  await page.evaluate(() => (window as unknown as { stop: AbortController }).stop.abort());
+  await box.evaluate(async (el) => {
+    el.style.width = "64px";
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  expect(await points()).toBe(21);
 });

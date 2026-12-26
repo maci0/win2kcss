@@ -16,16 +16,17 @@ const limits: Record<string, number> = {
   "css/explorer": 2176,
   "css/dialogs": 2048,
   "css/listview": 800,
+  "css/displays": 832,
   "css/extras": 1088,
   "css/cursors": 1024,
   "css/native": 4032,
-  "css/win2k": 13568,
+  "css/win2k": 14016,
   "css/xp": 704,
   "css/dark": 512,
-  "js/index": 14528,
-  "js/global": 14848,
+  "js/index": 14784,
+  "js/global": 14912,
   "js/global-shell": 8192,
-  "js/global-controls": 8192,
+  "js/global-controls": 8448,
 };
 
 const text = async (name: string) => {

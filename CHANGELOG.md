@@ -6,8 +6,10 @@ Notable changes to this project.
 
 ### Added
 
+- `win2k-gauge` and `win2k-graph` in the new `displays.css`: the displays of Task Manager's Performance page, a `<meter>` of ten segments and a history graph on a grid. `graph()` adds values and scrolls the graph; it is in `global-controls.min.js` too.
 - `--win2k-menu-slide`: how long a submenu slides out from its parent, as in Windows 2000. The default is `0s`, and `prefers-reduced-motion` turns it off.
 - `--win2k-menu-delay`: how long a pointer rests before a submenu opens. The default stays `0.4s`.
+- Demo: Task Manager has a Performance page that measures the page itself.
 
 ### Changed
 

@@ -1,0 +1,98 @@
+/*
+ * win2kcss displays: gauge and history graph.
+ * Needs core.css.
+ */
+
+/* ===== Gauge and history graph ===== */
+
+/* Lit displays: the same colors in every scheme. */
+.win2k-gauge,
+.win2k-graph {
+  box-sizing: border-box;
+  height: 62px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), #000;
+  color: #0f0;
+  forced-color-adjust: none;
+}
+
+.win2k-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  padding-top: 5px;
+  font: var(--win2k-font-size) / 22px var(--win2k-font);
+  white-space: nowrap;
+}
+
+/* Ten segments of 2px with 1px between, in two columns; unlit ones are dithered. Any value above zero lights one. */
+.win2k-gauge > meter {
+  --_split: linear-gradient(90deg, #0000 16px, #000 0 17px, #0000 0);
+  --_lit:
+    var(--_split),
+    repeating-linear-gradient(0deg, #0f0 0 2px, #0000 0 3px) 0 100% / 100% round(down, 100%, 3px) no-repeat;
+  flex: none;
+  width: 33px;
+  height: 30px;
+  border: 0;
+  appearance: none;
+  background:
+    var(--_split),
+    linear-gradient(var(--_least, #0f0) 0 0) 0 100% / 100% 2px no-repeat,
+    repeating-linear-gradient(0deg, #0000 0 2px, #000 0 3px),
+    conic-gradient(#008000 25%, #000 0 50%, #008000 0 75%, #000 0) 0 0 / 2px 2px;
+  direction: rtl;
+  writing-mode: vertical-lr;
+  -moz-orient: vertical;
+}
+.win2k-gauge > meter[value="0"] {
+  --_least: #0000;
+}
+.win2k-gauge > meter::-webkit-meter-inner-element {
+  display: block;
+}
+.win2k-gauge > meter::-webkit-meter-bar {
+  position: static; /* Chromium moves it by half its width. */
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.win2k-gauge > meter::-webkit-meter-optimum-value,
+.win2k-gauge > meter::-webkit-meter-suboptimum-value,
+.win2k-gauge > meter::-webkit-meter-even-less-good-value {
+  background: var(--_lit);
+}
+.win2k-gauge > meter::-moz-meter-bar {
+  background: var(--_lit);
+}
+
+/* graph.js moves the grid along with the lines. Tiles would blur at 110%. */
+.win2k-graph {
+  --_from: round(-1 * var(--_shift, 0px), var(--win2k-px));
+  position: relative;
+  overflow: hidden;
+  background:
+    var(--win2k-sunken), repeating-linear-gradient(#0000 0 calc(12px - var(--win2k-px)), #008040 0 12px),
+    repeating-linear-gradient(
+      90deg,
+      #0000 var(--_from) calc(var(--_from) + 12px - var(--win2k-px)),
+      #008040 0 calc(var(--_from) + 12px)
+    ),
+    #000;
+}
+/* Half a pixel down, so that zero and the maximum are whole rows. */
+.win2k-graph > svg {
+  position: absolute;
+  width: 100%;
+  height: calc(100% - 1px);
+  translate: 0 0.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--win2k-px);
+  shape-rendering: crispEdges;
+}
+.win2k-graph > svg > * {
+  vector-effect: non-scaling-stroke;
+}

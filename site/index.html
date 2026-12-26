@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="dist/css/controls.min.css?v={{version}}" data-size="{{size:css/controls}}">
 <link rel="stylesheet" href="dist/css/explorer.min.css?v={{version}}" data-size="{{size:css/explorer}}">
 <link rel="stylesheet" href="dist/css/dialogs.min.css?v={{version}}" data-size="{{size:css/dialogs}}">
+<link rel="stylesheet" href="dist/css/displays.min.css?v={{version}}" data-size="{{size:css/displays}}">
 <link rel="stylesheet" href="dist/css/cursors.min.css?v={{version}}" data-size="{{size:css/cursors}}">
 <link rel="stylesheet" href="dist/css/xp.min.css?v={{version}}" data-size="{{size:css/xp}}">
 <link rel="stylesheet" href="css/desktop.css?v={{version}}">
@@ -241,13 +242,47 @@ Bundlers and themes for existing sites: see Help.
       </div>
     </div>
     <div class="win2k-content">
-      <div class="win2k-listview" id="tasks-list" tabindex="0" role="region" aria-label="Stylesheets">
-        <table class="win2k-table">
-          <thead><tr><th scope="col">Stylesheet</th><th scope="col">Size</th><th scope="col">Status</th></tr></thead>
-          <tbody></tbody>
-        </table>
+      <div class="win2k-tabs" role="tablist" aria-label="Task Manager">
+        <button type="button" class="win2k-tab" role="tab" aria-selected="true" aria-controls="tasks-processes" id="tasks-tab-1">Processes</button>
+        <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="tasks-performance" id="tasks-tab-2">Performance</button>
       </div>
-      <div class="win2k-buttons"><button type="button" class="win2k-button" id="end-task" disabled><span><u>E</u>nd Task</span></button></div>
+      <div class="win2k-tab-page" role="tabpanel" id="tasks-processes" aria-labelledby="tasks-tab-1">
+        <div class="win2k-listview" id="tasks-list" tabindex="0" role="region" aria-label="Stylesheets">
+          <table class="win2k-table">
+            <thead><tr><th scope="col">Stylesheet</th><th scope="col">Size</th><th scope="col">Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="win2k-buttons"><button type="button" class="win2k-button" id="end-task" disabled><span><u>E</u>nd Task</span></button></div>
+      </div>
+      <div class="win2k-tab-page" role="tabpanel" id="tasks-performance" aria-labelledby="tasks-tab-2" hidden>
+        <fieldset class="win2k-groupbox">
+          <legend>CPU Usage</legend>
+          <div class="win2k-gauge"><meter id="cpu" value="0" max="100" aria-label="CPU Usage"></meter><span id="cpu-text">0%</span></div>
+        </fieldset>
+        <fieldset class="win2k-groupbox">
+          <legend>CPU Usage History</legend>
+          <div class="win2k-graph" id="cpu-history"><svg role="img" aria-label="CPU usage history"><polyline /></svg></div>
+        </fieldset>
+        <fieldset class="win2k-groupbox">
+          <legend>Frame Rate</legend>
+          <div class="win2k-gauge"><meter id="fps" value="0" max="60" aria-label="Frame Rate"></meter><span id="fps-text">0 fps</span></div>
+        </fieldset>
+        <fieldset class="win2k-groupbox">
+          <legend>Frame Rate History</legend>
+          <div class="win2k-graph" id="fps-history"><svg role="img" aria-label="Frame rate history"><polyline stroke="#ff0" /></svg></div>
+        </fieldset>
+        <div class="two">
+          <fieldset class="win2k-groupbox">
+            <legend>Totals</legend>
+            <dl id="tasks-totals"></dl>
+          </fieldset>
+          <fieldset class="win2k-groupbox">
+            <legend>Loaded (K)</legend>
+            <dl id="tasks-loaded"></dl>
+          </fieldset>
+        </div>
+      </div>
     </div>
     <div class="win2k-statusbar">
       <span class="win2k-statusbar-pane" role="status" id="tasks-status"></span>

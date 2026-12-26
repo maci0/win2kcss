@@ -85,6 +85,7 @@ const sheetNotes: Record<string, string> = {
   controls:
     "Tabs, list boxes, progress bars, trackbars, spinners, switches, segmented strips, split buttons, badges, balloons, console text",
   listview: "Columns for any number of rows",
+  displays: "Gauge and history graph",
   extras: "Rubber band, balloon over the tray, Alt+Tab window, volume control",
   explorer: "Toolbars, panes, trees, list views, headers and status bars",
   dialogs: "Message box, wizard, and the file, font, color and page setup dialogs",

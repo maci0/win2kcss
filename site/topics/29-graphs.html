@@ -1,0 +1,14 @@
+<!-- title: Gauges and graphs | section: Components | description: The displays of Task Manager: a level now, and its history. -->
+<x-example name="performance"></x-example>
+<dl class="reference">
+<dt><code>win2k-gauge</code></dt><dd>A black display around a <code>&lt;meter&gt;</code> and a text. The meter lights ten segments: only whole ones, and at least one above zero.</dd>
+<dt><code>win2k-graph</code></dt><dd>A black display with a grid around an <code>&lt;svg&gt;</code>. Lines are green unless they have a <code>stroke</code>, and 1px wide at any size. Name the drawing with <code>role="img"</code> and <code>aria-label</code>.</dd>
+</dl>
+<p>Both are 62px high, as in Task Manager, and their colors stay the same in every color scheme. Styles are in <code>displays.css</code>.</p>
+<h2>Live</h2>
+<p><code>graph()</code> adds values at the right edge and moves the rest and the grid to the left, 2px at a time. It draws in the <code>&lt;polyline&gt;</code>s, which can start without points:</p>
+<x-code lang="js">import { graph } from "win2kcss/js/graph.js";
+
+const history = graph(document.querySelector(".win2k-graph"), { max: 100 });
+setInterval(() =&gt; history.push(cpu(), memory()), 1000); // one value per polyline</x-code>
+<p>The Task Manager of the <a href="../../">demo desktop</a> runs two of them.</p>

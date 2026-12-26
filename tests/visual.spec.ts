@@ -2,11 +2,13 @@
 import { expect, test } from "@playwright/test";
 import { example, examples, show } from "./page.ts";
 
+/* Without `contain`, the height of tabs in columns depends on how often Firefox lays them out. */
 const layout = `<style>
   html { width: 1520px }
   html::-webkit-scrollbar { display: none }
   body { margin: 8px; width: 1500px; columns: 3; background: var(--sys-face) }
   figure { margin: 0 0 12px; break-inside: avoid }
+  figure:has(.win2k-tabs) { contain: layout }
   figure:has(dialog, .win2k-desktop, .win2k-wizard) { max-width: 495px }
   .win2k-filedlg { width: 490px }
 </style>`;
