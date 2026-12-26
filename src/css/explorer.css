@@ -21,7 +21,7 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 4px 2px 2px;
-  background: var(--_h);
+  background: var(--win2k-etched-h);
 }
 
 /* Address bar: toolbar with a label and expanding input. */

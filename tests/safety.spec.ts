@@ -77,7 +77,7 @@ test("native list-box select gives checked options readable selection contrast",
 test("native sheet styles role=switch without changing checkboxes or buttons", async ({ page }) => {
   await show(
     page,
-    '<input id="cb" type="checkbox"><input id="sw" type="checkbox" role="switch" aria-checked="true" checked><button id="bsw" type="button" role="switch" aria-checked="false"></button><button id="btn" type="button">OK</button>',
+    '<input id="cb" type="checkbox"><label id="lsw"><input id="sw" type="checkbox" role="switch" aria-checked="true" checked> On</label><label id="lbsw"><button id="bsw" type="button" role="switch" aria-checked="false"></button> Off</label><button id="btn" type="button">OK</button>',
     { css: ["win2k", "native"] },
   );
   const box = (id: string) => page.locator(id).boundingBox();
@@ -87,6 +87,39 @@ test("native sheet styles role=switch without changing checkboxes or buttons", a
   expect((await box("#bsw"))?.width).toBe(32);
   expect((await box("#bsw"))?.height).toBe(17);
   expect((await box("#btn"))?.width).toBe(75);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  expect(await page.locator("#lsw").evaluate((el) => getComputedStyle(el, "::after").left)).toBe("35px");
+});
+
+test("native sheet leaves no win2k-* class selector inside native.css and highlights latched buttons in forced colors", async ({
+  page,
+  browserName,
+}) => {
+  await show(
+    page,
+    '<button id="cur" type="button" aria-current="page">Now</button><button id="prs" type="button" aria-pressed="true">On</button>',
+    { css: ["win2k", "native"] },
+  );
+  const leaks = await page.evaluate(() => {
+    const sheet = [...document.styleSheets].find((s) => s.href?.includes("native."));
+    if (!sheet) return ["missing native.css"];
+    const walk = (rules: CSSRuleList): string[] =>
+      [...rules].flatMap((r) => {
+        if ("selectorText" in r) {
+          const text = String(r.selectorText);
+          return /\.win2k-/.test(text) ? [text] : [];
+        }
+        return "cssRules" in r ? walk((r as CSSGroupingRule).cssRules) : [];
+      });
+    return walk(sheet.cssRules);
+  });
+  expect(leaks).toEqual([]);
+  if (browserName !== "chromium") return;
+  await page.emulateMedia({ forcedColors: "active" });
+  for (const id of ["#cur", "#prs"]) {
+    expect(await page.locator(id).evaluate((el) => getComputedStyle(el).forcedColorAdjust), id).toBe("none");
+  }
 });
 
 test("no component needs unsafe-inline", async ({ page }) => {

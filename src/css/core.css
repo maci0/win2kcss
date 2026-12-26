@@ -513,7 +513,7 @@
   height: var(--win2k-edge);
   margin: 4px 1px 3px;
   border: 0;
-  background: var(--_h);
+  background: var(--win2k-etched-h);
   forced-color-adjust: none;
 }
 .win2k-separator[aria-orientation="vertical"],
@@ -524,7 +524,7 @@
   width: var(--win2k-edge);
   height: auto;
   margin: 1px 3px;
-  background: var(--_v);
+  background: var(--win2k-etched-v);
 }
 
 /* Toolbar or taskbar band gripper. */
@@ -578,30 +578,30 @@
   text-decoration: none;
 }
 
+.win2k-button[aria-pressed="true"] {
+  padding: 2px 9px 0 11px;
+  background: var(--win2k-pressed), var(--win2k-dither);
+}
+
+.win2k-button:focus {
+  outline: 1px dotted currentColor;
+  outline-offset: -4px;
+}
+
 /* Default/focused buttons add a 1px black outer ring, shifting the bevel inward. */
-.win2k-button:is(.win2k-default, :focus, :active) {
+.win2k-button:is(.win2k-default, :focus, :active):not(:disabled, [aria-disabled="true"]) {
   border: var(--win2k-px) solid var(--sys-frame);
   padding: 0 11px;
   background-clip: padding-box;
   background-origin: padding-box;
 }
 
-.win2k-button[aria-pressed="true"] {
-  padding: 2px 9px 0 11px;
-  background: var(--win2k-pressed), var(--win2k-dither);
-}
-
-.win2k-button:active {
+.win2k-button:active:not(:disabled, [aria-disabled="true"]) {
   padding: 2px 10px 0 12px;
   background:
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - var(--win2k-edge)) calc(100% - var(--win2k-edge))
     no-repeat padding-box,
     var(--sys-shadow);
-}
-
-.win2k-button:focus {
-  outline: 1px dotted currentColor;
-  outline-offset: -4px;
 }
 
 /* ===== Tool button ===== */
@@ -1095,12 +1095,13 @@ textarea.win2k-edit {
   .win2k-wizard > .win2k-buttons {
     border-top: 1px solid;
   }
-  .win2k-button.win2k-default {
+  .win2k-button.win2k-default:not(:disabled, [aria-disabled="true"]) {
     border: 3px solid;
   }
   /* Repeated [class] outweighs pressed states in other sheets. */
   [class][class][class*="win2k-"]:is(
     [aria-pressed="true"]:not(.win2k-icon),
+    :is(.win2k-tool, .win2k-task, .win2k-place)[aria-current],
     .win2k-menubar-item[aria-expanded="true"]
   ) {
     background: Highlight;

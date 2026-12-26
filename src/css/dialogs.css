@@ -101,7 +101,7 @@
 /* The etched line above Back, Next and Cancel. */
 .win2k-wizard > .win2k-buttons {
   padding: 13px 11px 11px;
-  background: var(--_h);
+  background: var(--win2k-etched-h);
 }
 
 /* No room for the picture on a phone. */

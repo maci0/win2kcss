@@ -14,7 +14,7 @@ export const elements: Record<string, string> = {
   "win2k-checkbox": 'input[type="checkbox"]:not([role="switch"])',
   "win2k-switch": 'input[type="checkbox"][role="switch"], button[role="switch"]',
   "win2k-radio": 'input[type="radio"]',
-  "win2k-label": 'label:has(> input:is([type="checkbox"], [type="radio"]))',
+  "win2k-label": 'label:has(> :is(input:is([type="checkbox"], [type="radio"]), button[role="switch"]))',
   "win2k-groupbox": "fieldset",
   "win2k-disclosure": "details",
   "win2k-kbd": "kbd",
@@ -50,22 +50,31 @@ const targets = new Map(
   ]),
 );
 
+const innerTargets = new Map(
+  Object.entries(elements).map(([name, list]) => [
+    name,
+    parse(`:where(:is(${list}):not([class*="win2k-"]))`)[0] as SelectorComponent,
+  ]),
+);
+
 type Result = { selector: Selector; mapped: boolean } | undefined;
 
 /** The retargeted selector, or undefined when it needs a class nothing stands in for. */
-function retarget(selector: Selector): Result {
+function retarget(selector: Selector, nested = false): Result {
   let mapped = false;
   const out: Selector = [];
   for (const part of selector) {
     if (part.type === "class" && part.name.startsWith("win2k-")) {
-      const target = targets.get(part.name);
+      const target = (nested ? innerTargets : targets).get(part.name);
       if (!target) return;
       mapped = true;
       out.push(target);
     } else if (part.type === "attribute" && part.name === "class") {
       return;
-    } else if (part.type === "pseudo-class" && (part.kind === "is" || part.kind === "where")) {
-      const inner = part.selectors.map(retarget).filter((r) => r !== undefined);
+    } else if (part.type === "pseudo-class" && (part.kind === "is" || part.kind === "where" || part.kind === "has")) {
+      const inner = part.selectors
+        .map((s) => retarget(s, nested || part.kind === "has"))
+        .filter((r) => r !== undefined);
       if (inner.length === 0) return;
       mapped ||= inner.some((r) => r.mapped);
       out.push({ ...part, selectors: inner.map((r) => r.selector) });
@@ -80,7 +89,7 @@ function retarget(selector: Selector): Result {
 function retargetList(selectors: string): string | undefined {
   let kept = 0;
   const { code } = transformSelector(selectors, (rule) => {
-    const results = rule.value.selectors.map(retarget).filter((r) => r?.mapped);
+    const results = rule.value.selectors.map((s) => retarget(s)).filter((r) => r?.mapped);
     kept = results.length;
     return kept
       ? { ...rule, value: { ...rule.value, selectors: results.map((r) => (r as { selector: Selector }).selector) } }
@@ -141,6 +150,14 @@ ${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(:where(.win2k, [data-t
 :where(:where(.win2k, [data-theme="win2k"]) select:is([multiple], [size]):not([class*="win2k-"])) option:checked {
   background: var(--sys-sel) linear-gradient(var(--sys-sel) 0 0);
   color: var(--sys-sel-text);
+}
+@media (forced-colors: active) {
+  :where(:where(.win2k, [data-theme="win2k"]) button:not([class*="win2k-"]):is([aria-pressed="true"], [aria-current])) {
+    background: Highlight;
+    color: HighlightText;
+    text-shadow: none;
+    forced-color-adjust: none;
+  }
 }
 :where(:where(.win2k, [data-theme="win2k"]) :is([hidden], dialog:not([open]), [popover]:not(:popover-open))) {
   display: none;

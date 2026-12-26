@@ -719,3 +719,52 @@ test("win2k-dark recolors the page and leaves forced colors alone", async ({ pag
   const hot = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sys-hot"));
   expect(hot.trim()).toBe("LinkText");
 });
+
+test("radio-backed segments latch, show focus, respect disabled, and stay highlighted in forced colors", async ({
+  page,
+  browserName,
+}) => {
+  await show(
+    page,
+    `<div class="win2k-segmented">
+  <label id="a" class="win2k-segment"><input type="radio" name="g" checked> Full</label>
+  <label id="b" class="win2k-segment"><input type="radio" name="g"> Plain</label>
+  <label id="c" class="win2k-segment"><input type="radio" name="g" disabled> Off</label>
+</div>`,
+  );
+  const bg = (id: string) => page.locator(id).evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(await bg("#a")).not.toBe(await bg("#b"));
+  expect(await page.locator("#c").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(128, 128, 128)");
+  await page.keyboard.press("Tab");
+  expect(await page.locator("#a").evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("dotted");
+  await page.locator("#b").click();
+  expect(await page.locator("#b input").isChecked()).toBe(true);
+  if (browserName !== "chromium") return;
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await page.locator("#b").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");
+});
+
+test("disabled default button drops its ring, current tools highlight in forced colors, and public titlebar/etched tokens resolve", async ({
+  page,
+  browserName,
+}) => {
+  await show(
+    page,
+    `<button id="d" class="win2k-button win2k-default" disabled>OK</button>
+<a id="t" class="win2k-tool" href="#" aria-current="page">Now</a>
+<div id="bar" style="background:var(--win2k-titlebar)"></div>
+<div id="flat" style="--win2k-title-fade:0%;background:var(--win2k-titlebar)"></div>
+<div id="eh" style="background:var(--win2k-etched-h)"></div>`,
+  );
+  expect(await page.locator("#d").evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgba(0, 0, 0, 0)");
+  expect(await page.locator("#bar").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
+    "linear-gradient",
+  );
+  expect(await page.locator("#flat").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain(
+    "linear-gradient",
+  );
+  expect(await page.locator("#eh").evaluate((el) => getComputedStyle(el).backgroundImage)).toContain("linear-gradient");
+  if (browserName !== "chromium") return;
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await page.locator("#t").evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe("none");
+});

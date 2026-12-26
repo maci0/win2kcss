@@ -352,9 +352,22 @@
   --win2k-raised-thin: var(--_s) var(--_b), var(--_s) var(--_r), var(--_w) var(--_t), var(--_w) var(--_l);
   --win2k-sunken-thin: var(--_w) var(--_b), var(--_w) var(--_r), var(--_s) var(--_t), var(--_s) var(--_l);
 
-  /* An etched line: --_h across, --_v down. */
-  --_h: var(--_s) var(--_t), var(--_w) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat border-box;
-  --_v: var(--_s) var(--_l), var(--_w) var(--win2k-px) 0 / var(--win2k-px) 100% no-repeat border-box;
+  /* An etched divider line: horizontal or vertical, snapped to device pixels. */
+  --win2k-etched-h: var(--_s) var(--_t), var(--_w) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat border-box;
+  --win2k-etched-v: var(--_s) var(--_l), var(--_w) var(--win2k-px) 0 / var(--win2k-px) 100% no-repeat border-box;
+
+  /* Single-element active title-bar gradient, honoring --win2k-title-fade and optional --sys-title-mid. */
+  --win2k-titlebar: linear-gradient(
+    90deg,
+    var(--sys-title),
+    color-mix(
+        in srgb,
+        var(--sys-title-mid, color-mix(in srgb, var(--sys-title) 79%, var(--sys-title-grad))) var(--win2k-title-fade),
+        var(--sys-title)
+      )
+      65%,
+    color-mix(in srgb, var(--sys-title-grad) var(--win2k-title-fade), var(--sys-title))
+  );
 
   /* The lit edge of disabled arrows. */
   --_lit-up: conic-gradient(from 135deg at 50% 0, var(--sys-hilight) 90deg, #0000 0);
