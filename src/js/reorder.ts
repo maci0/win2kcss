@@ -12,7 +12,13 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
   if (!head || signal?.aborted) return;
   let suppressClick = false;
   let clearTimer = 0;
-  signal?.addEventListener("abort", () => clearTimeout(clearTimer));
+
+  const clearSuppressLater = () => {
+    clearTimeout(clearTimer);
+    clearTimer = window.setTimeout(() => {
+      suppressClick = false;
+    }, 0);
+  };
 
   head.addEventListener(
     "click",
@@ -30,6 +36,8 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
     "pointerdown",
     (down) => {
       if (down.button !== 0) return;
+      suppressClick = false;
+      clearTimeout(clearTimer);
       const th = closest(down, "th");
       if (!(th instanceof HTMLTableCellElement) || th.closest("table") !== table) return;
       const row = th.parentElement;
@@ -40,16 +48,20 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
       const rect = boxes[from];
       if (!rect) return;
 
+      // Capture on the sort button when pressed so a plain click is not retargeted away from it.
+      const button = closest(down, "th > button");
+      const capture = button instanceof HTMLElement && button.parentElement === th ? button : th;
+
       let ghost: HTMLElement | null = null;
       let mark: HTMLElement | null = null;
       let target = from;
-      const captureTarget = (closest(down, "th > button") as HTMLElement | null) ?? th;
 
       track(
-        captureTarget,
+        capture,
         down,
         (dx) => {
           if (!ghost) {
+            suppressClick = true;
             ghost = el("div", {
               class: "win2k-header-item win2k-drag-ghost",
               text: th.textContent?.trim() ?? "",
@@ -82,11 +94,11 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
           ghost?.remove();
           mark?.remove();
           if (!dragged) return;
-          suppressClick = true;
-          clearTimeout(clearTimer);
-          clearTimer = window.setTimeout(() => {
-            suppressClick = false;
-          }, 0);
+          if (capture.hasPointerCapture(down.pointerId)) {
+            capture.addEventListener("lostpointercapture", clearSuppressLater, { once: true, signal });
+          } else {
+            clearSuppressLater();
+          }
           if (!keep || target === from) return;
           const moveCell = (r: HTMLTableRowElement) => {
             if (r.cells.length !== boxes.length) return;
@@ -106,6 +118,8 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
     },
     { signal },
   );
+
+  signal?.addEventListener("abort", () => clearTimeout(clearTimer));
 }
 
 /**
