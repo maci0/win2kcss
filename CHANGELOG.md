@@ -2,6 +2,13 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Fixed
+
+- `reorder.js`: `reorderColumns()` now captures the pointer on the pressed `th > button` rather than its parent `th` and suppresses post-drag clicks until the next macrotask after pointer release, so sortable tables with `data-reorder` still sort on click and do not trigger stray sorts after dragging or cancelling with Escape.
+- `explorer.css`: `.win2k-mmc-head` icons keep a fixed 16px size (`flex: none`) and wrapped text children truncate with `text-overflow: ellipsis`.
+
 ## 0.12.1 - 2026-12-27
 
 ### Added

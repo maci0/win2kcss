@@ -115,6 +115,82 @@ test("movable columns and toolbar bands reorder cleanly", async ({ page }) => {
   await expect(page.locator("tbody td").nth(2)).toHaveText("a.txt");
 });
 
+test("sortable table with data-reorder sorts on click and reorders without sorting on drag", async ({ page }) => {
+  const html = `<table class="win2k-table" data-reorder style="width: 360px">
+    <thead>
+      <tr>
+        <th scope="col" aria-sort="ascending"><button type="button">Stage</button></th>
+        <th scope="col"><button type="button">Name</button></th>
+        <th scope="col"><button type="button">Size</button></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">1</th><td>Alpha</td><td>10</td></tr>
+      <tr><th scope="row">2</th><td>Beta</td><td>2</td></tr>
+      <tr><th scope="row">3</th><td>Gamma</td><td>30</td></tr>
+    </tbody>
+  </table>`;
+  await show(page, html, { auto: true });
+
+  // Plain click on a header button sorts rows instead of being swallowed by pointer capture.
+  const firstBtn = page.locator("thead th").nth(0).locator("button");
+  await firstBtn.click();
+  await expect(page.locator("thead th").nth(0)).toHaveAttribute("aria-sort", "descending");
+  await expect(page.locator("tbody tr").first().locator("th")).toHaveText("3");
+
+  // Dragging a sortable header reorders columns without firing a sort click on release.
+  const b0 = await firstBtn.boundingBox();
+  const b2 = await page.locator("thead th").nth(2).boundingBox();
+  if (!b0 || !b2) throw new Error("missing headers");
+  await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b2.x + b2.width - 2, b2.y + b2.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator("thead th").nth(2)).toHaveText("Stage");
+  await expect(page.locator("thead th").nth(2)).toHaveAttribute("aria-sort", "descending");
+  await expect(page.locator("tbody tr").first().locator("th")).toHaveText("3");
+
+  // Cancelling a drag with Escape keeps order and suppresses the eventual release click.
+  const movedBtn = page.locator("thead th").nth(2).locator("button");
+  const bm = await movedBtn.boundingBox();
+  const bLeft = await page.locator("thead th").nth(0).boundingBox();
+  if (!bm || !bLeft) throw new Error("missing headers after reorder");
+  await page.mouse.move(bm.x + bm.width / 2, bm.y + bm.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bLeft.x + 4, bLeft.y + bLeft.height / 2, { steps: 6 });
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.locator("thead th").nth(2)).toHaveText("Stage");
+  await expect(page.locator("thead th").nth(2)).toHaveAttribute("aria-sort", "descending");
+
+  // Clicking the moved header button afterwards sorts by its new column position.
+  await movedBtn.click();
+  await expect(page.locator("thead th").nth(2)).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.locator("tbody tr").first().locator("th")).toHaveText("1");
+});
+
+test("mmc pane header truncates wrapped titles with ellipsis without shrinking its icon", async ({ page }) => {
+  const html = `<div class="win2k-mmc-pane" style="width: 140px">
+    <div class="win2k-mmc-head">
+      <img src="/icons/admin-tools.svg" width="16" height="16" alt="">
+      <span>Very long management console pane title that overflows</span>
+    </div>
+  </div>`;
+  await show(page, html);
+  const head = page.locator(".win2k-mmc-head");
+  const img = head.locator("img");
+  const label = head.locator("span");
+  expect((await img.boundingBox())?.width).toBe(16);
+  const metrics = await label.evaluate((el) => ({
+    overflow: getComputedStyle(el).overflow,
+    textOverflow: getComputedStyle(el).textOverflow,
+    fits:
+      el.clientWidth < el.scrollWidth &&
+      el.getBoundingClientRect().right <= (el.parentElement?.getBoundingClientRect().right ?? 0),
+  }));
+  expect(metrics).toEqual({ overflow: "hidden", textOverflow: "ellipsis", fits: true });
+});
+
 test("expanding list rows switch selection on click and arrow keys", async ({ page }) => {
   await show(page, example("expandlist").replaceAll('"icons/', '"/icons/'), { auto: true });
   const items = page.locator(".win2k-expandlist-item");

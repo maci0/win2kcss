@@ -693,8 +693,14 @@
   text-overflow: ellipsis;
 }
 .win2k-mmc-head > :is(img, svg) {
+  flex: none;
   width: 16px;
   height: 16px;
+}
+.win2k-mmc-head > :not(img, svg) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .win2k-mmc-pane > :is(.win2k-tree, .win2k-listview) {
   flex: 1;
