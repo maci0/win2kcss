@@ -130,7 +130,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  height: max(18px, var(--win2k-target) - 4px);
+  height: 18px;
   margin-bottom: 1px;
   padding: 0 2px;
   overflow: clip;
@@ -139,7 +139,6 @@
   color: var(--sys-title-text);
   font-weight: 700;
   white-space: nowrap;
-  touch-action: none; /* a finger on the title bar drags the window */
 }
 
 :where(.win2k-accurate) .win2k-titlebar {
@@ -159,6 +158,11 @@
   align-self: stretch;
   background: linear-gradient(90deg, var(--_mid), var(--_to));
   content: "";
+}
+
+/* Room for buttons a finger can hit. */
+.win2k-titlebar:has(.win2k-titlebar-btn) {
+  height: max(18px, var(--win2k-target) - 4px);
 }
 
 /* Also resets a heading used as the title. */
@@ -621,12 +625,12 @@
 }
 
 /* The icon takes back 5px, so only text after it gets more room on the right. */
-.win2k-tool:has(> img) {
+.win2k-tool:has(> :is(img, svg)) {
   --_pl: 2px;
   --_pr: 8px;
   gap: 7px;
 }
-.win2k-tool > img {
+.win2k-tool > :is(img, svg) {
   width: 16px;
   height: 16px;
   margin: -1px -5px 0 0;
@@ -637,12 +641,13 @@
   background: var(--win2k-raised-thin);
 }
 
-.win2k-tool:is(:active, [aria-pressed="true"], [aria-expanded="true"]) {
+.win2k-tool:is(:active, [aria-pressed="true"], [aria-expanded="true"], [aria-current]) {
   padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
   background: var(--win2k-sunken-thin);
 }
 
-.win2k-tool[aria-pressed="true"]:is(:not(:hover), :disabled) {
+.win2k-tool[aria-pressed="true"]:is(:not(:hover), :disabled),
+.win2k-tool[aria-current]:not(:hover) {
   background: var(--win2k-sunken-thin), var(--win2k-dither);
 }
 
@@ -657,7 +662,7 @@
   text-shadow: 1px 1px var(--sys-hilight);
 }
 
-:is(.win2k-tool, .win2k-button, .win2k-menu-item):is(:disabled, [aria-disabled="true"]) > img {
+:is(.win2k-tool, .win2k-button, .win2k-menu-item):is(:disabled, [aria-disabled="true"]) > :is(img, svg) {
   filter: var(--win2k-disabled);
 }
 

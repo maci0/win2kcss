@@ -10,10 +10,23 @@ Notable changes to this project.
 - `.win2k-segmented` and `.win2k-segment`: mutually exclusive toggle button strip with sunken channel and latched dithered selection (`aria-pressed`, `aria-selected`, `aria-checked`).
 - `.win2k-split` and `.win2k-split-arrow`: split action and drop-down trigger buttons for both `.win2k-button` and `.win2k-tool`, with linked hover on toolbar split buttons.
 - `.win2k-badge` (`.win2k-badge-info`, `.win2k-badge-accent`, `.win2k-badge-error`): compact inline status tags using existing `--sys-*` colors.
+- `dark.css`: optional dark color scheme (load after `win2k.css`, add `win2k-dark` next to `win2k`). All text has at least 4.5:1 contrast, including title bars and disabled controls.
+- `aria-current` latches a link with `win2k-tool` or `win2k-task`, matching `aria-pressed` on buttons.
+- Icons `zoom-in`, `zoom-out`, `zoom-fit`, `microphone`, and `piano` (174 total).
+
+### Changed
+
+- `.win2k-tabs` wraps onto multiple rows when narrow (`flex-wrap: wrap-reverse`); `tabs()` justifies wrapped rows and keeps the selected row beside `.win2k-tab-page`.
 
 ### Fixed
 
 - Reset `border` and `border-radius` on `::-webkit-scrollbar-thumb` in `core.css` so host stylesheets setting rounded or bordered global thumbs do not distort Win2K scroll bars.
+- Fixed `<th scope="row">` and `<th scope="rowgroup">` in `.win2k-table` styling like sticky column headers; now bold row cells.
+- Restored touch scrolling on non-draggable window title bars; only `draggable()` disables touch scrolling.
+- Prevented title bars without buttons from expanding to touch target height.
+- Kept spinner buttons from staying 15px wide on touch screens.
+- Added sizing and disabled styling for inline `<svg>` inside `.win2k-tool`.
+- Mapped `--sys-hot` to `LinkText` in forced colors instead of navy.
 
 ## 0.6.0 - 2026-12-26
 

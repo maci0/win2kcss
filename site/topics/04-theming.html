@@ -8,6 +8,14 @@
 }</x-code>
 <p>Display Properties on <a href="../../">the desktop</a> changes them live and gives you the CSS to copy.</p>
 <p>For dark schemes, also set <code>color-scheme: dark</code> so browser-drawn parts (like date-field calendar buttons) stay visible, and <code>--win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7)</code> so embossed icons do not glare.</p>
+<h2>Dark</h2>
+<p><code>dark.css</code> is a finished dark scheme. Load it after the bundle and add one class. It sets colors only, so it combines with the other modes:</p>
+<x-code lang="html"><html lang="en" class="win2k win2k-dark">
+<link rel="stylesheet" href="dist/css/win2k.min.css">
+<link rel="stylesheet" href="dist/css/dark.min.css"></x-code>
+<dl class="reference">
+<dt><code>win2k-dark</code></dt><dd>Next to <code>win2k</code>, on the page or on a part of it. All text has a contrast of at least 4.5:1, also on title bars and in disabled controls. Forced colors keep the palette of the system.</dd>
+</dl>
 <h2>Title bars</h2>
 <p>Title bars fade from <code>--sys-title</code> to <code>--sys-title-grad</code> (inactive: <code>--sys-ititle</code> to <code>--sys-ititle-grad</code>). Turn the fade off for a flat color:</p>
 <x-code lang="css">:root {

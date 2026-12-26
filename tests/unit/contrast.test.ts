@@ -81,6 +81,27 @@ test("win2k-accessible brings disabled text on the selection to 4.5:1", () => {
   }
 });
 
+test("win2k-dark has 4.5:1 text everywhere", async () => {
+  const sheet = await Bun.file(new URL("../../src/css/dark.css", import.meta.url)).text();
+  const names = [...sheet.matchAll(/--sys-([\w-]+):\s*(#[0-9a-f]{6})/g)];
+  const dark = withMiddle(new Map([...standard, ...names.map((m) => [m[1], m[2]] as const)]));
+  dark.set("disabled", /--_y: (#[0-9a-f]{6})/.exec(sheet)?.[1]);
+  const more = [
+    ["gray-text", "face"],
+    ["gray-text", "window"],
+    ["title-text", "title-grad"],
+    ["ititle-text", "ititle-grad"],
+    ["hot", "window"],
+    ["error", "window"],
+    ["disabled", "sel"],
+    ["menu-text", "menu"],
+  ] as const;
+  // The lit edge is no text color here: white text lies on the desktop and the workspace.
+  for (const [text, on] of [...pairs.filter(([name]) => name !== "hilight"), ...more]) {
+    expect(`${text} on ${on}: ${contrast(dark, text, on) >= 4.5}`).toBe(`${text} on ${on}: true`);
+  }
+});
+
 test("prefers-contrast applies the colors of win2k-accessible", () => {
   expect(palette(":where(:root)", css.indexOf("prefers-contrast"))).toEqual(changed);
 });
