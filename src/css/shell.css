@@ -250,6 +250,17 @@
   background: var(--win2k-sunken-thin);
 }
 
+/* Fit inside the tray's 1px edge without growing the taskbar; ::before keeps the full target height. */
+.win2k-tray > .win2k-tool {
+  position: relative;
+  min-height: calc(max(22px, var(--win2k-target)) - var(--win2k-edge));
+}
+.win2k-tray > .win2k-tool::before {
+  position: absolute;
+  inset: calc(-1 * var(--win2k-edge)) 0;
+  content: "";
+}
+
 /* A 16px tray icon with a 24px hit area. */
 .win2k-tray-icon {
   position: relative;

@@ -177,6 +177,31 @@ test("win2k-accessible makes everything clickable at least 24 pixels", async ({ 
   expect(small).toEqual([]);
 });
 
+test("checkbox and radio hit areas fit inside accessible listview rows", async ({ page, browserName }) => {
+  const html = `<div class="win2k-listview"><table class="win2k-table"><tbody>
+    <tr><td><label class="win2k-label"><input type="checkbox" class="win2k-checkbox">One</label></td></tr>
+    <tr><td><label class="win2k-label"><input type="radio" class="win2k-radio" name="r" checked>Two</label></td></tr>
+  </tbody></table></div>`;
+  await show(page, html, { mode: "win2k win2k-accessible" });
+  const check = () =>
+    page.evaluate(() => {
+      const lv = document.querySelector(".win2k-listview") as HTMLElement;
+      const hits = [...document.querySelectorAll("input")].map((el) =>
+        Number.parseFloat(getComputedStyle(el, "::before").height),
+      );
+      return { overflow: lv.scrollHeight - lv.clientHeight, hits };
+    });
+  for (const forced of browserName === "chromium" ? (["none", "active"] as const) : (["none"] as const)) {
+    if (browserName === "chromium") await page.emulateMedia({ forcedColors: forced });
+    const { overflow, hits } = await check();
+    expect(overflow, forced).toBe(0);
+    for (const hit of hits) {
+      expect(hit, forced).toBeGreaterThanOrEqual(23.99);
+      expect(hit, forced).toBeLessThanOrEqual(24.01);
+    }
+  }
+});
+
 for (const mode of ["win2k", "win2k win2k-accessible"]) {
   test(`${mode}: a click on the edge of a control reaches it, not its neighbor`, async ({ page }) => {
     await show(page, examples.map((name) => example(name)).join("<br>"), { mode });

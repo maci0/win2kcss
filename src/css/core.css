@@ -733,11 +733,8 @@ textarea.win2k-edit {
 /* Keep box 13px; expand hit area only to --win2k-target so list rows do not overlap. */
 :is(.win2k-checkbox, .win2k-radio)::before {
   position: absolute;
-  inset: min(0px, (12px - var(--win2k-target)) / 2);
+  inset: min(0px, (13px - var(--win2k-target)) / 2);
   content: "";
-}
-.win2k-checkbox::before {
-  margin: calc(-1 * var(--win2k-edge)); /* `inset` counts from inside the border */
 }
 
 :is(.win2k-checkbox, .win2k-radio):focus-visible {
@@ -901,6 +898,10 @@ textarea.win2k-edit {
     appearance: none;
   }
 
+  .win2k-checkbox::before {
+    margin: calc(-1 * var(--win2k-edge)); /* `inset` counts from inside the border */
+  }
+
   .win2k-checkbox:is(:checked, :indeterminate)::after {
     --_glyph: var(--win2k-tick);
     inset: 0;
@@ -1000,6 +1001,9 @@ textarea.win2k-edit {
         var(--sys-shadow) calc(4.85px + var(--_aa)) calc(5.9px - var(--_aa)),
         #0000 calc(5.9px + var(--_aa))
       );
+  }
+  .win2k-radio::before {
+    inset: min(0px, (12px - var(--win2k-target)) / 2);
   }
   .win2k-radio::after {
     position: absolute;

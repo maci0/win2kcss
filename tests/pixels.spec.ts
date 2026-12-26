@@ -276,6 +276,29 @@ test("focus and pressing keep the size of taskbar buttons", async ({ page }) => 
   }
 });
 
+test("tool buttons in a tray keep taskbar height and target size", async ({ page }) => {
+  const bar = `<div class="win2k-taskbar" style="${at(0, 0, "width:300px")}"><button class="win2k-button win2k-start">Start</button><div class="win2k-tray"><span>OK</span><button class="win2k-tool">Stop</button></div></div>`;
+  for (const [mode, expected] of [
+    ["win2k win2k-accurate", 22],
+    ["win2k win2k-accessible", 24],
+  ] as const) {
+    await show(page, bar, { ...accurate, mode });
+    const heights = await page.evaluate(() => {
+      const start = document.querySelector(".win2k-start") as HTMLElement;
+      const tray = document.querySelector(".win2k-tray") as HTMLElement;
+      const tool = document.querySelector(".win2k-tray > .win2k-tool") as HTMLElement;
+      return {
+        start: start.getBoundingClientRect().height,
+        tray: tray.getBoundingClientRect().height,
+        hit: Number.parseFloat(getComputedStyle(tool, "::before").height),
+      };
+    });
+    expect(heights.start).toBe(expected);
+    expect(heights.tray).toBe(expected);
+    expect(heights.hit).toBeGreaterThanOrEqual(expected - 0.01);
+  }
+});
+
 test("tool buttons of Windows 2000 and Windows XP", async ({ page }) => {
   const icon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
   const bar = `<div class="win2k-toolbar"><button class="win2k-tool"><img src="${icon}" alt="Up"></button><button class="win2k-tool"><img src="${icon}" alt=""><span>Back</span></button></div>`;
