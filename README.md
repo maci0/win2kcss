@@ -26,7 +26,7 @@ Windows 2000 UI for the web: CSS components, optional small modules, and origina
 
 - **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css` (~10.9 KB gzip).
 - **Optional modules**: zero-dependency ES modules (with `.d.ts`) for windows, desktop, menus, dialogs, tabs, trees, list boxes, virtualized list views, icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher, and volume control. Classic scripts share `window.win2k`: `global.min.js`, or `global-shell.min.js` + `global-controls.min.js` (<8 KB gzip each).
-- **Icons**: 44 original 32x32 SVG icons.
+- **Icons**: 45 original 32x32 SVG icons.
 - **Modes**: period colors/heights by default; `.win2k-accessible` (4.5:1 contrast, 24/44 px targets); `.win2k-accurate` (1999 values). Honors `prefers-contrast`, `forced-colors`, `prefers-reduced-motion`, coarse pointers, and CSP `default-src 'self'; img-src 'self' data:` (no `unsafe-inline`).
 
 ## Install

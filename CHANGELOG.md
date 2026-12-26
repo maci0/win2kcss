@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- `start.svg`, an icon for the Start button: a waving window with a blue title bar over three colored panes. The demo desktop and the examples use it; `logo.svg` is unchanged.
+
 ## 0.5.1 - 2026-12-26
 
 ### Fixed
