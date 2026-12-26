@@ -41,8 +41,11 @@
 
 /* ===== Toolbars and lists ===== */
 
-.win2k-xp .win2k-tool {
-  gap: 4px;
+.win2k-xp {
+  --win2k-disabled: grayscale(1) opacity(0.5);
+}
+.win2k-xp .win2k-tool:has(> img) {
+  gap: 9px;
 }
 
 /* A flat triangle, 7x4px. */
@@ -91,6 +94,9 @@
 }
 
 @media (forced-colors: active) {
+  .win2k-xp {
+    --win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7);
+  }
   .win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort] {
     border-image: none;
   }

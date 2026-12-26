@@ -10,7 +10,8 @@
     for (const [name, value] of Object.entries(colors ?? {})) {
       if (
         (/^--sys-[a-z-]+$/.test(name) && /^#[0-9a-f]{6}$/i.test(String(value))) ||
-        (name === "color-scheme" && value === "dark")
+        (name === "color-scheme" && value === "dark") ||
+        (name === "--win2k-disabled" && value === "grayscale(1) contrast(0.5) opacity(0.7)")
       ) {
         root.style.setProperty(name, String(value));
       }

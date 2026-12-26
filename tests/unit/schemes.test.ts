@@ -30,6 +30,11 @@ for (const [name, seeds] of Object.entries(schemes)) {
   });
 }
 
+test("schemes with light text fade disabled icons, the others keep them embossed", () => {
+  expect(derive(schemes.Night as never)["--win2k-disabled"]).toContain("opacity");
+  expect(derive(schemes.Pine as never)["--win2k-disabled"]).toBeUndefined();
+});
+
 test("the standard scheme overrides nothing", () => {
   expect(derive(schemes.Standard as never)).toEqual({});
 });
