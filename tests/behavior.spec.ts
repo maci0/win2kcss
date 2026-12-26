@@ -678,12 +678,12 @@ test("row headers are bold cells that scroll with the list", async ({ page }) =>
       .locator(`th[scope="${scope}"]`)
       .first()
       .evaluate((el) => {
-        const { position, borderTopWidth, backgroundImage, fontWeight } = getComputedStyle(el);
-        return [position, borderTopWidth, backgroundImage === "none", fontWeight];
+        const { position, borderTopWidth, backgroundImage, fontWeight, alignContent } = getComputedStyle(el);
+        return [position, borderTopWidth, backgroundImage === "none", fontWeight, alignContent];
       });
-  expect(await look("col")).toEqual(["sticky", "2px", false, "400"]);
-  expect(await look("row")).toEqual(["static", "0px", true, "700"]);
-  expect(await look("rowgroup")).toEqual(["static", "0px", true, "700"]);
+  expect(await look("col")).toEqual(["sticky", "2px", false, "400", "center"]);
+  expect(await look("row")).toEqual(["static", "0px", true, "700", "normal"]);
+  expect(await look("rowgroup")).toEqual(["static", "0px", true, "700", "normal"]);
 });
 
 test("the link of the current page is latched, and an inline picture has the size of a file", async ({ page }) => {

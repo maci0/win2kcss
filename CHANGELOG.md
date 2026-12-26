@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Fixed
+
+- Reset `align-content` to `normal` on `<th scope="row">` and `<th scope="rowgroup">` in `.win2k-table` so `vertical-align` works like `<td>`.
+
 ## 0.7.0 - 2026-12-26
 
 ### Added
