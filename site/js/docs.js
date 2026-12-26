@@ -34,6 +34,12 @@ function initArticle(container) {
   pageAbort = new AbortController();
   enhance(container, { signal: pageAbort.signal });
   addCopyBars(container);
+  // The volume example starts open: a lone button shows nothing of it.
+  const flyout = container.querySelector(".demo .win2k-flyout");
+  if (flyout instanceof HTMLElement) {
+    flyout.hidden = false;
+    container.querySelector(`[aria-controls="${flyout.id}"]`)?.setAttribute("aria-expanded", "true");
+  }
 }
 
 // Single delegated listener for all Copy buttons.

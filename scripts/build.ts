@@ -2,7 +2,7 @@
  * Builds dist/: readable/minified CSS, bundle, generated native.css, icons,
  * ES modules, `.d.ts` declarations, and classic `win2k` scripts.
  */
-import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { transform } from "lightningcss";
 import { nativeSheet } from "./native.ts";
 
@@ -65,6 +65,12 @@ export function minify(name: string, code: string): string {
   return result.code.toString();
 }
 
+/** At 16px and low density, icons trade their soft shadow for an outline of a whole pixel. */
+export function crisp(icon: string): string {
+  const style = `<style>@media (max-width:20px) and (max-resolution:1.4dppx){[fill="#141414"]{stroke-width:2.4}[transform="translate(.35 .35)"]{transform:none}[fill="#000"][opacity=".28"]{display:none}}</style>`;
+  return icon.replace(/^<svg[^>]*>/, (tag) => tag + style);
+}
+
 export async function build(): Promise<void> {
   await rm(dist, { recursive: true, force: true });
   await mkdir(`${dist}/css`, { recursive: true });
@@ -83,7 +89,9 @@ export async function build(): Promise<void> {
     await Bun.write(`${dist}/css/${name}.min.css`, banner + minify(name, css));
   }
 
-  await cp(`${root}src/icons`, `${dist}/icons`, { recursive: true });
+  for (const file of await readdir(`${root}src/icons`)) {
+    await Bun.write(`${dist}/icons/${file}`, crisp(await Bun.file(`${root}src/icons/${file}`).text()));
+  }
   const modules = (await readdir(`${root}src/js`)).filter((file) => file.endsWith(".js"));
   for (const file of modules) {
     await Bun.write(`${dist}/js/${file}`, Bun.file(`${root}src/js/${file}`));

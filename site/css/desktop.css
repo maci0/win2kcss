@@ -40,7 +40,7 @@ body {
 #components {
   top: 24px;
   left: 100px;
-  width: 640px;
+  width: 760px;
   height: 438px;
 }
 #display {
@@ -144,7 +144,7 @@ body {
   white-space: nowrap;
 }
 #components-list th:first-child {
-  width: 224px;
+  width: 244px;
 }
 #components-list .win2k-listview-label {
   max-width: calc(100% - 20px);
@@ -228,10 +228,48 @@ body {
   background: var(--win2k-sunken), var(--sys-face);
 }
 .counter {
-  padding: 0 2px;
-  background: #000;
-  color: #ff3b30;
-  font: 700 20px / 23px var(--win2k-font-mono);
+  display: flex;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin), #000;
+}
+/* Seven segments; the digit itself is for screen readers. */
+.digit {
+  width: 13px;
+  height: 22px;
+  overflow: hidden;
+  background: #000 url("../icons/digits.svg") calc(var(--n, 0) * -13px) 0;
+  font-size: 0;
+  forced-color-adjust: none;
+}
+.digit[data-n="1"] {
+  --n: 1;
+}
+.digit[data-n="2"] {
+  --n: 2;
+}
+.digit[data-n="3"] {
+  --n: 3;
+}
+.digit[data-n="4"] {
+  --n: 4;
+}
+.digit[data-n="5"] {
+  --n: 5;
+}
+.digit[data-n="6"] {
+  --n: 6;
+}
+.digit[data-n="7"] {
+  --n: 7;
+}
+.digit[data-n="8"] {
+  --n: 8;
+}
+.digit[data-n="9"] {
+  --n: 9;
+}
+.digit[data-n="-"] {
+  --n: 10;
 }
 #mines-new {
   min-width: 26px;
@@ -285,9 +323,17 @@ body {
   content: "";
 }
 .cell.mine {
-  background:
-    url("../icons/mine.svg") center / 88% no-repeat,
-    var(--sys-face);
+  background-image:
+    url("../icons/mine.svg"), linear-gradient(var(--sys-shadow) 0 0), linear-gradient(var(--sys-shadow) 0 0);
+  background-position:
+    calc(50% + 0.5px) calc(50% + 0.5px),
+    0 0,
+    0 0;
+  background-size:
+    calc(100% - 3px) calc(100% - 3px),
+    100% 1px,
+    1px 100%;
+  background-repeat: no-repeat;
 }
 .cell.hit {
   background-color: #ff4040;

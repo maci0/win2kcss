@@ -36,7 +36,7 @@ const windowsById = new Map();
 const maximizable = new WeakSet();
 /** @type {WeakSet<HTMLElement>} */
 const placed = new WeakSet();
-for (const win of shell.windows()) {
+for (const win of /** @type {NodeListOf<HTMLElement>} */ (area.querySelectorAll(":scope > .win2k-window"))) {
   if (win.id) windowsById.set(win.id, win);
   if (win.querySelector(".win2k-maximize")) maximizable.add(win);
 }
@@ -52,14 +52,13 @@ new ResizeObserver(() => {
 function open(name) {
   const win = windowsById.get(name) ?? $(`#${name}`);
   const first = win.hidden;
+  const fresh = !placed.has(win) && win.style.left === "";
+  placed.add(win);
   shell.open(win);
-  if (!placed.has(win)) {
-    placed.add(win);
-    if (win.style.left === "") {
-      // The place in the stylesheet is partly outside a small area.
-      win.style.left = `${Math.max(4, Math.min(win.offsetLeft, areaW - win.offsetWidth - 4))}px`;
-      win.style.top = `${Math.max(4, Math.min(win.offsetTop, areaH - win.offsetHeight - 4))}px`;
-    }
+  if (fresh) {
+    // The place in the stylesheet is partly outside a small area.
+    win.style.left = `${Math.max(4, Math.min(win.offsetLeft, areaW - win.offsetWidth - 4))}px`;
+    win.style.top = `${Math.max(4, Math.min(win.offsetTop, areaH - win.offsetHeight - 4))}px`;
   }
   if (first && small.matches && maximizable.has(win) && !isMaximized(win)) toggleMaximize(win, true);
 }

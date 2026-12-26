@@ -20,8 +20,21 @@ export function highlight(text: string, language: Language): string {
   let at = 0;
   for (const match of text.matchAll(grammar[language])) {
     const [kind, token = ""] = Object.entries(match.groups ?? {}).find(([, value]) => value !== undefined) ?? [];
-    html += `${escapeHtml(text.slice(at, match.index))}<span class="${kind}">${escapeHtml(token)}</span>`;
+    // A token of several lines gets a span on each: lines are elements too.
+    const spans = token.split("\n").map((line) => `<span class="${kind}">${escapeHtml(line)}</span>`);
+    html += escapeHtml(text.slice(at, match.index)) + spans.join("\n");
     at = match.index + token.length;
   }
   return html + escapeHtml(text.slice(at));
+}
+
+/** Wraps each line in an element classed by its indent, so that long lines wrap below their own start. */
+export function lines(html: string): string {
+  return html
+    .split("\n")
+    .map((line, i, all) => {
+      const indent = Math.min(12, line.match(/^ */)?.[0].length ?? 0);
+      return `<span class="line${indent ? ` in${indent}` : ""}">${line}${i < all.length - 1 ? "\n" : ""}</span>`;
+    })
+    .join("");
 }

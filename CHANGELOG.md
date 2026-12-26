@@ -2,6 +2,19 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Changed
+
+- Icons drawn at up to 20px on screens below 1.4 device pixels per pixel have an outline of a whole pixel and no soft shadow, which makes them sharper. The files in `dist/icons/` carry the rule; other sizes and denser screens look as before.
+- Redrew the icons `restart`, `zoom-fit`, `zoom-in`, and `zoom-out`, and removed a stray cable end from `network`.
+- Demo: Mines has seven-segment counters, redrawn faces, and centered mines on grid lines, also in forced colors. The Components window is wider and shows every description in full.
+- Documentation: long lines of code wrap below their own indent, labels have more contrast, the volume control is shown open, and menus open over the markup below them.
+
+### Fixed
+
+- Demo: windows opened partly outside a small screen.
+
 ## 0.11.0 - 2026-12-26
 
 ### Fixed

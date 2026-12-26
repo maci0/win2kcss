@@ -57,7 +57,24 @@ export function mines({ field, left, time, again, status }) {
   let mood = "";
 
   const covered = (/** @type {number} */ i) => cells[i]?.classList.contains("covered") ?? false;
-  const digits = (/** @type {number} */ n) => (n < 0 ? `-${String(-n).padStart(2, "0")}` : String(n).padStart(3, "0"));
+
+  /** @type {Map<HTMLElement, number>} */
+  const shown = new Map();
+  /** Three digits, or a minus and two. @param {HTMLElement} counter @param {number} n */
+  const show = (counter, n) => {
+    if (shown.get(counter) === n) return;
+    shown.set(counter, n);
+    const digits = n < 0 ? `-${String(-n).padStart(2, "0")}` : String(n).padStart(3, "0");
+    counter.replaceChildren(
+      ...[...digits].map((digit) => {
+        const el = document.createElement("span");
+        el.className = "digit";
+        el.dataset.n = digit;
+        el.textContent = digit;
+        return el;
+      }),
+    );
+  };
 
   /** @param {number} i */
   const count = (i) => {
@@ -78,7 +95,7 @@ export function mines({ field, left, time, again, status }) {
   };
 
   const tick = () => {
-    time.textContent = digits(Math.min(999, Math.floor((performance.now() - started) / 1000)));
+    show(time, Math.min(999, Math.floor((performance.now() - started) / 1000)));
   };
 
   function reset() {
@@ -89,8 +106,8 @@ export function mines({ field, left, time, again, status }) {
     flagCount = 0;
     coveredCount = TOTAL;
     focused = 0;
-    time.textContent = "000";
-    left.textContent = digits(MINES);
+    show(time, 0);
+    show(left, MINES);
     status.textContent = "";
     face("play");
     for (let i = 0; i < TOTAL; i++) {
@@ -135,8 +152,8 @@ export function mines({ field, left, time, again, status }) {
         label(i, "mine");
       }
     }
-    if (won) left.textContent = "000";
-    status.textContent = won ? `Cleared in ${Number(time.textContent)} seconds.` : "That was a mine. The game is over.";
+    if (won) show(left, 0);
+    status.textContent = won ? `Cleared in ${shown.get(time)} seconds.` : "That was a mine. The game is over.";
   }
 
   /** @param {number} i */
@@ -180,7 +197,7 @@ export function mines({ field, left, time, again, status }) {
     const on = cells[i]?.classList.toggle("flag") ?? false;
     flagCount += on ? 1 : -1;
     label(i, on ? "flag" : "covered");
-    left.textContent = digits(MINES - flagCount);
+    show(left, MINES - flagCount);
   }
 
   /** @param {Event} event */

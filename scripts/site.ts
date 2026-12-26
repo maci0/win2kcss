@@ -4,7 +4,7 @@
  */
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { build, minify, sheets, themes } from "./build.ts";
-import { escapeHtml, highlight, type Language } from "./highlight.ts";
+import { escapeHtml, highlight, type Language, lines } from "./highlight.ts";
 import { modules } from "./modules.ts";
 import { sizes } from "./sizes.ts";
 
@@ -65,7 +65,7 @@ class Styles {
 }
 
 const code = (text: string, language: Language) =>
-  `<div class="code" data-language="${language}"><pre tabindex="0" role="group" aria-label="${language} code"><code>${highlight(text.trim(), language)}</code></pre></div>`;
+  `<div class="code" data-language="${language}"><pre tabindex="0" role="group" aria-label="${language} code"><code>${lines(highlight(text.trim(), language))}</code></pre></div>`;
 
 const listTable = (label: string, head: string[], body: string) =>
   `<div class="win2k-listview" tabindex="0" role="region" aria-label="${label}"><table class="win2k-table">
@@ -327,7 +327,7 @@ ${items
           `<tbody data-section="${section}">${items
             .map(
               (topic) =>
-                `<tr><td><img src="dist/icons/text.svg" alt=""><a class="win2k-listview-label" href="docs/${topic.slug}/">${topic.title}</a></td><td>${topic.description}</td></tr>`,
+                `<tr><td><img src="dist/icons/text.svg" alt=""><a class="win2k-listview-label" href="docs/${topic.slug}/">${topic.title}</a></td><td title="${escapeHtml(topic.description)}">${topic.description}</td></tr>`,
             )
             .join("\n")}</tbody>`,
       )
