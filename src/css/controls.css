@@ -287,7 +287,7 @@
 /* Input with two half-height pointer buttons inside its edge; arrow keys step from the field. */
 .win2k-spinner {
   display: inline-grid;
-  grid-template: 1fr 1fr / minmax(0, 1fr) 15px;
+  grid-template: 1fr 1fr / minmax(0, 1fr) max(15px, var(--win2k-target) - 8px);
   row-gap: 1px;
   min-height: max(21px, var(--win2k-target) + 1px); /* odd, for two equal halves */
   border: var(--win2k-edge) solid transparent;

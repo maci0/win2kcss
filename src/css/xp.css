@@ -12,7 +12,7 @@
 .win2k-xp .win2k-task {
   gap: 3px;
 }
-.win2k-xp .win2k-task[aria-pressed="true"] {
+.win2k-xp .win2k-task:is([aria-pressed="true"], [aria-current]) {
   background: var(--win2k-pressed), var(--win2k-dither);
 }
 

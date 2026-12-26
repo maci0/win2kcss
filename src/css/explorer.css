@@ -194,6 +194,19 @@
   padding-top: 0;
 }
 
+/* A header of rows is a cell in bold, not a button on top of the list. */
+.win2k-table th:is([scope="row"], [scope="rowgroup"]) {
+  position: static;
+  height: max(13px, var(--win2k-target));
+  padding: 1px 6px 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  white-space: normal;
+}
+
 /* ===== Tree ===== */
 
 /* 19px per level: dotted stem, branch, and 9px box aligned to row center. */

@@ -1,0 +1,47 @@
+/*
+ * win2kcss dark: a dark color scheme with 4.5:1 text, also in disabled controls.
+ * Load after win2k.css and put `win2k-dark` next to `win2k`. Colors only.
+ */
+
+/* Forced colors keep the palette of the system. */
+@media (forced-colors: none) {
+  :where(.win2k-dark) {
+    --sys-desktop: #101418;
+    --sys-app-workspace: #24282d;
+    --sys-face: #33383e;
+    --sys-hilight: #707478;
+    --sys-light: #33383e;
+    --sys-shadow: #1f2225;
+    --sys-dk-shadow: #0f1113;
+    --sys-text: #ffffff;
+    --sys-gray-text: #a4a6a8;
+    --sys-window: #1b1e22;
+    --sys-window-text: #ffffff;
+    --sys-frame: #ffffff;
+    --sys-title: #1c4f7c;
+    --sys-title-grad: #3c729a;
+    --sys-title-text: #ffffff;
+    --sys-ititle: #50585f;
+    --sys-ititle-grad: #6b747c;
+    --sys-ititle-text: #ffffff;
+    --sys-sel: #1c4f7c;
+    --sys-sel-text: #ffffff;
+    --sys-sel-focus: #d2dce5;
+    --sys-hot: #8ea7be;
+    --sys-menu: #33383e;
+    --sys-menu-text: #ffffff;
+    --sys-info: #3b3a24;
+    --sys-info-text: #ffffff;
+    --sys-scrollbar: #33383e;
+    --sys-error: #e08888;
+    --win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7);
+    --_y: #b9c8d6; /* disabled, on the selection */
+  }
+  .win2k-dark {
+    color-scheme: dark;
+  }
+  /* The lit edge below disabled text smears it when the face is dark. */
+  .win2k-dark [class*="win2k-"]:is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
+    text-shadow: none;
+  }
+}

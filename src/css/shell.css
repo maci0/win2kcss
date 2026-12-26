@@ -189,7 +189,7 @@
   background: var(--win2k-raised), var(--sys-face);
 }
 
-:is(.win2k-start, .win2k-task):is([aria-expanded="true"], [aria-pressed="true"], :active) {
+:is(.win2k-start, .win2k-task):is([aria-expanded="true"], [aria-pressed="true"], [aria-current], :active) {
   padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
   background: var(--win2k-pressed), var(--sys-face);
 }
@@ -214,7 +214,7 @@
   text-overflow: ellipsis;
 }
 
-.win2k-task[aria-pressed="true"] {
+.win2k-task:is([aria-pressed="true"], [aria-current]) {
   background:
     var(--win2k-pressed),
     var(--_w) 0 0 / 100% var(--win2k-px) no-repeat padding-box,

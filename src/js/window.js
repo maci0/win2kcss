@@ -147,6 +147,9 @@ function change(win, name, outline) {
 export function draggable(win, { signal, outline } = {}) {
   const bar = titlebar(win);
   if (!bar) return;
+  // A finger on the title bar drags the window; elsewhere it scrolls the page.
+  bar.style.touchAction = "none";
+  signal?.addEventListener("abort", () => bar.style.removeProperty("touch-action"));
   bar.addEventListener(
     "pointerdown",
     (event) => {

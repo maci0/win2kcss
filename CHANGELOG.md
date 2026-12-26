@@ -4,9 +4,23 @@ Notable changes to this project.
 
 ## Unreleased
 
+### Added
+
+- `dark.css`: optional dark color scheme (load after `win2k.css`, add `win2k-dark` next to `win2k`). All text has at least 4.5:1, also on title bars and in disabled controls.
+- `aria-current` latches a link with `win2k-tool` or `win2k-task`, as `aria-pressed` does a button.
+- Icons `zoom-in`, `zoom-out`, `zoom-fit`, `microphone`, and `piano` (174 total).
+
 ### Changed
 
 - `.win2k-tabs` wraps onto multiple rows when narrow (`flex-wrap: wrap-reverse`); `tabs()` justifies wrapped rows and keeps the selected row beside `.win2k-tab-page`.
+
+### Fixed
+
+- A `<th>` with `scope="row"` or `scope="rowgroup"` in a `win2k-table` looked like a column header and stuck to the top of the list; now a cell in bold.
+- A finger on the title bar of a window that cannot be dragged did not scroll the page; only `draggable()` turns scrolling off there.
+- Title bars without buttons grew to finger size on touch screens.
+- Spinner buttons stayed 15px wide on touch screens.
+- An inline `<svg>` in a `win2k-tool` had no size and no disabled look.
 
 ## 0.6.0 - 2026-12-26
 

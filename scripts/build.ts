@@ -13,7 +13,7 @@ const dist = `${root}dist`;
 export const sheets = ["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs", "extras", "cursors"];
 
 /** Themes, loaded after the bundle and not part of it. */
-export const themes = ["xp"];
+export const themes = ["xp", "dark"];
 
 /** Classic IIFE bundles extending global `win2k` (all-in-one or split shell/controls). */
 const globals: Record<string, string> = {

@@ -91,6 +91,7 @@ const sheetNotes: Record<string, string> = {
   native: "The same look for plain elements without classes",
   win2k: "All of the above except native.css",
   xp: "Windows XP's classic look, after win2k.css",
+  dark: "A dark color scheme, after win2k.css",
 };
 
 const readCss = async (sheet: string) => (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
