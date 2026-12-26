@@ -65,7 +65,8 @@ show.checked = settings.welcome !== false;
 show.addEventListener("change", () => save({ ...load(), welcome: show.checked }));
 onClick("#welcome-close", () => shell.close($("#welcome")));
 if (show.checked) shell.open($("#welcome"));
-else $("#welcome").hidden = true;
+else shell.close($("#welcome"));
+root.classList.remove("no-welcome");
 
 /* ===== Notepad ===== */
 

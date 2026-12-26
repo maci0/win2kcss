@@ -348,3 +348,7 @@ body {
     top: 4px;
   }
 }
+
+.no-welcome #welcome {
+  display: none;
+}
