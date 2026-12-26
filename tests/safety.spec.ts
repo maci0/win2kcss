@@ -66,6 +66,14 @@ test("native sheet keeps hidden elements and closed dialogs hidden", async ({ pa
   }
 });
 
+test("native list-box select gives checked options readable selection contrast", async ({ page }) => {
+  await show(page, '<select id="lb" size="4"><option selected>One</option><option>Two</option></select>', {
+    css: ["win2k", "native"],
+  });
+  const checked = page.locator("#lb option:checked");
+  expect(await checked.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(255, 255, 255)");
+});
+
 test("no component needs unsafe-inline", async ({ page }) => {
   const violations: string[] = [];
   page.on("console", (message) => {

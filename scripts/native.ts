@@ -132,7 +132,16 @@ export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
  * the selectors weigh nothing, so any class of yours wins.
  */
 
-${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(:where(.win2k, [data-theme="win2k"]) :is([hidden], dialog:not([open]), [popover]:not(:popover-open))) {
+${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(:where(.win2k, [data-theme="win2k"]) select:is([multiple], [size]):not([class*="win2k-"])) option {
+  padding: 1px 3px;
+  background-color: var(--sys-window);
+  color: var(--sys-window-text);
+}
+:where(:where(.win2k, [data-theme="win2k"]) select:is([multiple], [size]):not([class*="win2k-"])) option:checked {
+  background: var(--sys-sel) linear-gradient(var(--sys-sel) 0 0);
+  color: var(--sys-sel-text);
+}
+:where(:where(.win2k, [data-theme="win2k"]) :is([hidden], dialog:not([open]), [popover]:not(:popover-open))) {
   display: none;
 }
 `;

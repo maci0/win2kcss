@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## 0.4.2 - 2026-12-26
+
+### Fixed
+
+- `native.css` now styles `<option>` and `<option>:checked` inside list-box selects (`select[multiple]`, `select[size]`) with `--sys-window`/`--sys-window-text` and `--sys-sel`/`--sys-sel-text`, preventing dark text on navy selection backgrounds.
+
 ## 0.4.1 - 2026-12-26
 
 ### Fixed
