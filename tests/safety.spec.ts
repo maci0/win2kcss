@@ -7,7 +7,7 @@ const foreign = `
   <button>Button</button> <input value="Text"> <input type="checkbox" checked> <input type="range">
   <select><option>One</option></select> <textarea>Notes</textarea>
   <fieldset><legend>Legend</legend>Field</fieldset> <progress value="1" max="2"></progress>
-  <table><tr><th>Head</th><td>Cell</td></tr></table> <ul><li>Item</li></ul>
+  <table><tr><th>Head</th><th aria-sort="ascending"><button>Sort</button></th><td>Cell</td></tr></table> <ul><li>Item</li></ul>
   <details><summary>Summary</summary>More</details> <dialog open>Dialog</dialog> <canvas></canvas><hr>`;
 
 /** Every computed style of every element, without custom properties. */

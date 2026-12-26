@@ -2,10 +2,11 @@
 
 Notable changes to this project.
 
-## Unreleased
+## 0.5.1 - 2026-12-26
 
 ### Fixed
 
+- Scoped `[aria-sort]` sort-arrow selectors in `explorer.css` to `:is(.win2k-header-item, .win2k-table th)` so loading `win2k.css` never leaks sort arrows onto unrelated `[aria-sort]` tables outside `.win2k` / `[data-theme="win2k"]`.
 - The contents tree of the documentation site no longer shows a horizontal scroll bar.
 
 ## 0.5.0 - 2026-12-26
