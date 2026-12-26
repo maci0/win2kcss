@@ -41,7 +41,7 @@ body {
   top: 24px;
   left: 100px;
   width: 640px;
-  height: 420px;
+  height: 438px;
 }
 #display {
   top: 32px;
@@ -144,7 +144,13 @@ body {
   white-space: nowrap;
 }
 #components-list th:first-child {
-  width: 202px;
+  width: 224px;
+}
+#components-list .win2k-listview-label {
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
 }
 /* All pages take the height of the highest. */
 #display .win2k-content {
