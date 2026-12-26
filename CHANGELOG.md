@@ -2,6 +2,19 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- `.win2k-switch`: toggle switch on `<input type="checkbox">` or `<button role="switch" aria-checked>`, with sunken track, raised 3D thumb, active/disabled dither, forced-colors support, and `native.css` mapping for `[role="switch"]`.
+- `.win2k-segmented` and `.win2k-segment`: mutually exclusive toggle button strip with sunken channel and latched dithered selection (`aria-pressed`, `aria-selected`, `aria-checked`).
+- `.win2k-split` and `.win2k-split-arrow`: split action and drop-down trigger buttons for both `.win2k-button` and `.win2k-tool`, with linked hover on toolbar split buttons.
+- `.win2k-badge` (`.win2k-badge-info`, `.win2k-badge-accent`, `.win2k-badge-error`): compact inline status tags using existing `--sys-*` colors.
+
+### Fixed
+
+- Reset `border` and `border-radius` on `::-webkit-scrollbar-thumb` in `core.css` so host stylesheets setting rounded or bordered global thumbs do not distort Win2K scroll bars.
+
 ## 0.6.0 - 2026-12-26
 
 ### Added

@@ -82,7 +82,8 @@ const sheetNotes: Record<string, string> = {
   tokens: "Colors, edges, glyphs and metrics as custom properties",
   core: "Windows, menus, dialogs, buttons, fields, check boxes, scroll bars",
   shell: "Desktop, icons, taskbar and Start menu",
-  controls: "Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text",
+  controls:
+    "Tabs, list boxes, progress bars, trackbars, spinners, switches, segmented strips, split buttons, badges, balloons, console text",
   listview: "Columns for any number of rows",
   extras: "Rubber band, balloon over the tray, Alt+Tab window, volume control",
   explorer: "Toolbars, panes, trees, list views, headers and status bars",

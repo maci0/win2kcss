@@ -7,11 +7,12 @@ const inputs = (...types: string[]) => `input:is(${types.map((t) => `[type="${t}
 /** Class name to the elements that stand in for it. */
 export const elements: Record<string, string> = {
   "win2k-window": "dialog[open]",
-  "win2k-button": `button, ${inputs("button", "submit", "reset")}`,
+  "win2k-button": `button:not([role="switch"]), ${inputs("button", "submit", "reset")}`,
   "win2k-edit": `input:not([type]), textarea, ${inputs("text", "search", "email", "url", "tel", "password", "number", "date", "time")}`,
   "win2k-select": "select:not([multiple], [size])",
   "win2k-listbox": "select:is([multiple], [size])",
-  "win2k-checkbox": 'input[type="checkbox"]',
+  "win2k-checkbox": 'input[type="checkbox"]:not([role="switch"])',
+  "win2k-switch": 'input[type="checkbox"][role="switch"], button[role="switch"]',
   "win2k-radio": 'input[type="radio"]',
   "win2k-label": 'label:has(> input:is([type="checkbox"], [type="radio"]))',
   "win2k-groupbox": "fieldset",

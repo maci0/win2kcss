@@ -40,7 +40,7 @@ test("menus open below and beside their titles", async ({ page }) => {
 test.describe("with forced colors", () => {
   /* Set on context at final size: emulateMedia() or resizing (including full-page screenshots)
      leaves only the media query active. */
-  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 1920 } });
+  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 2000 } });
   test("forced colors", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
     await show(page, sheet, { head: layout });

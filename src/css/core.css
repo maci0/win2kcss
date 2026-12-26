@@ -1016,6 +1016,8 @@ textarea.win2k-edit {
       background: var(--sys-face);
     }
     &::-webkit-scrollbar-thumb {
+      border: 0;
+      border-radius: 0;
       background: var(--win2k-frame), var(--sys-face);
     }
     /* Prevents the second button pair taking space in flex/grid scrollers. */

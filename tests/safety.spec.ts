@@ -74,6 +74,21 @@ test("native list-box select gives checked options readable selection contrast",
   expect(await checked.evaluate((el) => getComputedStyle(el).color)).toBe("rgb(255, 255, 255)");
 });
 
+test("native sheet styles role=switch without changing checkboxes or buttons", async ({ page }) => {
+  await show(
+    page,
+    '<input id="cb" type="checkbox"><input id="sw" type="checkbox" role="switch" aria-checked="true" checked><button id="bsw" type="button" role="switch" aria-checked="false"></button><button id="btn" type="button">OK</button>',
+    { css: ["win2k", "native"] },
+  );
+  const box = (id: string) => page.locator(id).boundingBox();
+  expect((await box("#cb"))?.width).toBe(13);
+  expect((await box("#sw"))?.width).toBe(32);
+  expect((await box("#sw"))?.height).toBe(17);
+  expect((await box("#bsw"))?.width).toBe(32);
+  expect((await box("#bsw"))?.height).toBe(17);
+  expect((await box("#btn"))?.width).toBe(75);
+});
+
 test("no component needs unsafe-inline", async ({ page }) => {
   const violations: string[] = [];
   page.on("console", (message) => {
@@ -176,7 +191,21 @@ test("text spacing does not cut anything off", async ({ page }) => {
 test("focus is visible on every control", async ({ page }) => {
   await show(
     page,
-    ["button", "fields", "checkbox", "radio", "listbox", "tabs", "trackbar", "spinner", "tree-details", "toolbar"]
+    [
+      "button",
+      "split",
+      "segmented",
+      "fields",
+      "checkbox",
+      "switch",
+      "radio",
+      "listbox",
+      "tabs",
+      "trackbar",
+      "spinner",
+      "tree-details",
+      "toolbar",
+    ]
       .map(example)
       .join(""),
   );

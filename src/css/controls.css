@@ -1,10 +1,13 @@
 /*
  * win2kcss controls: tabs, list boxes, progress bars, trackbars, spinners,
- * balloons and console text. Needs core.css.
+ * switches, segmented controls, split buttons, badges, balloons and console text.
+ * Needs core.css.
  */
 
 .win2k-tab,
 .win2k-listbox,
+.win2k-segment,
+.win2k-badge,
 .win2k-balloon {
   color: var(--sys-text);
   font: var(--win2k-font-size) / 1.182 var(--win2k-font);
@@ -407,4 +410,232 @@
   font: 12px / 1.25 var(--win2k-font-mono);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+/* ===== Switch ===== */
+
+/* Toggle switch: sunken track with a raised thumb on checkbox or button with role="switch". */
+.win2k-switch {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  border: var(--win2k-edge) solid transparent;
+  border-radius: 0;
+  appearance: none;
+  background: var(--win2k-sunken), var(--_track, var(--sys-face));
+  vertical-align: top;
+  cursor: var(--win2k-cursor-arrow, default);
+  forced-color-adjust: none;
+}
+
+/* Keep switch 32x17; expand hit area only to --win2k-target so rows do not overlap. */
+.win2k-switch::before {
+  position: absolute;
+  inset: min(0px, (16px - var(--win2k-target)) / 2) 0;
+  margin: calc(-1 * var(--win2k-edge));
+  content: "";
+}
+
+.win2k-switch::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 13px;
+  height: 100%;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised), var(--_thumb, var(--sys-face));
+  content: "";
+}
+
+.win2k-switch:is(:checked, [aria-checked="true"]) {
+  --_track: var(--sys-sel);
+}
+.win2k-switch:is(:checked, [aria-checked="true"])::after {
+  left: calc(100% - 13px);
+}
+
+.win2k-switch:active::after {
+  --_thumb: var(--win2k-dither);
+}
+
+.win2k-switch:is(:disabled, [aria-disabled="true"]) {
+  --_track: var(--sys-face);
+  --_thumb: var(--win2k-dither);
+  opacity: 1;
+}
+
+.win2k-switch:focus-visible {
+  outline: 1px dotted var(--sys-text);
+  outline-offset: 1px;
+}
+
+.win2k-label > .win2k-switch:focus-visible {
+  outline: 0;
+}
+.win2k-label:has(> .win2k-switch:focus-visible)::after {
+  left: 35px;
+}
+
+/* ===== Segmented control ===== */
+
+/* Mutually exclusive toggle strip; active segment latches down on the dither. */
+.win2k-segmented {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 1px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin), var(--sys-face);
+}
+
+.win2k-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: max(21px, var(--win2k-target));
+  margin: 0;
+  padding: 0 8px;
+  border: var(--win2k-edge) solid transparent;
+  border-radius: 0;
+  background: var(--win2k-raised), var(--sys-face);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: var(--win2k-cursor-arrow, default);
+  -webkit-user-select: none; /* Safari */
+  user-select: none;
+}
+
+.win2k-segment:active {
+  padding: 2px 7px 0 9px;
+  background: var(--win2k-pressed), var(--sys-face);
+}
+
+.win2k-segment:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+  padding: 2px 7px 0 9px;
+  background: var(--win2k-pressed), var(--win2k-dither);
+}
+
+.win2k-segment:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -4px;
+}
+
+.win2k-segment:is(:disabled, [aria-disabled="true"]) {
+  padding: 0 8px;
+  background: var(--win2k-raised), var(--sys-face);
+  color: var(--sys-gray-text);
+  text-shadow: 1px 1px var(--sys-hilight);
+}
+
+/* ===== Split button ===== */
+
+/* Action button joined to a narrow drop-down trigger. */
+.win2k-split {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.win2k-split-arrow {
+  min-width: max(15px, var(--win2k-target));
+  padding-inline: 0;
+}
+
+.win2k-split-arrow::after {
+  width: 5px;
+  height: 3px;
+  background: var(--win2k-arrow-down);
+  forced-color-adjust: none;
+  content: "";
+}
+
+.win2k-button.win2k-split-arrow,
+.win2k-button.win2k-split-arrow:is(.win2k-default, :focus, :active, [aria-expanded="true"]) {
+  padding: 0;
+}
+.win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"]) {
+  background: var(--win2k-pressed), var(--sys-face);
+}
+.win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"])::after {
+  translate: 1px 1px;
+}
+
+.win2k-split-arrow:is(:disabled, [aria-disabled="true"])::after {
+  filter: drop-shadow(var(--win2k-px) var(--win2k-px) 0 var(--sys-hilight));
+}
+
+/* Hovering either half of a toolbar split button raises both halves together. */
+.win2k-split:has(> .win2k-tool:hover:not(:disabled, [aria-disabled="true"]))
+  > .win2k-tool:not(:active, [aria-pressed="true"], [aria-expanded="true"], :disabled, [aria-disabled="true"]) {
+  background: var(--win2k-raised-thin);
+}
+
+/* ===== Badge ===== */
+
+/* Compact inline status tag. */
+.win2k-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px;
+  border: var(--win2k-px) solid transparent;
+  background: var(--win2k-sunken-thin), var(--sys-face);
+  white-space: nowrap;
+}
+
+.win2k-badge-info {
+  border-color: var(--sys-frame);
+  background: var(--sys-info);
+  color: var(--sys-info-text);
+}
+
+.win2k-badge-accent {
+  background: var(--win2k-sunken-thin), var(--sys-sel);
+  color: var(--sys-sel-text);
+  forced-color-adjust: none;
+}
+
+.win2k-badge-error {
+  color: var(--sys-error);
+  font-weight: 700;
+}
+
+@media (forced-colors: active) {
+  .win2k-switch {
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+  }
+  .win2k-switch:is(:checked, [aria-checked="true"]) {
+    background: Highlight;
+  }
+  .win2k-switch::after {
+    border: 1px solid ButtonBorder;
+    background: ButtonFace;
+  }
+  .win2k-switch:is(:disabled, [aria-disabled="true"]) {
+    border-color: GrayText;
+    background: ButtonFace;
+  }
+  .win2k-switch:is(:disabled, [aria-disabled="true"])::after {
+    border-color: GrayText;
+  }
+  .win2k-segmented,
+  .win2k-badge {
+    border-color: ButtonBorder;
+  }
+  .win2k-segment {
+    border: 1px solid ButtonBorder;
+  }
+  .win2k-segment:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]),
+  .win2k-button.win2k-split-arrow[aria-expanded="true"] {
+    background: Highlight;
+    color: HighlightText;
+    text-shadow: none;
+    forced-color-adjust: none;
+  }
 }

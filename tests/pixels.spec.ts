@@ -51,6 +51,7 @@ test("frames and lines have no blended pixels at any zoom", async ({ page }) => 
     `<span class="win2k-gripper" style="${at(121, 43, "height:19px")}"></span>`,
     `<input type="range" class="win2k-trackbar" style="${at(9, 73, "width:99px")}">`,
     `<progress class="win2k-progress" value="1" style="${at(9, 107, "width:97px")}"></progress>`,
+    `<input type="checkbox" class="win2k-switch" checked style="${at(112, 73, "")}">`,
   ];
   await show(page, parts.join(""), accurate);
   const map = await pixels(page, { x: 0, y: 0, width: 144, height: 128 });
@@ -341,10 +342,11 @@ test("tree", async ({ page }) => {
 
 test("scroll bar", async ({ page, browserName }) => {
   test.skip(browserName === "firefox", "Firefox draws its own scroll bars and takes only two colors");
+  const hostThumb = "<style>*::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:999px}</style>";
   await show(
     page,
     `<div class="win2k-sunken" style="${at(10, 10, "width:60px;height:100px;overflow-y:scroll")}"><div style="height:300px"></div></div>`,
-    accurate,
+    { ...accurate, head: accurate.head + hostThumb },
   );
   const map = await pixels(page, { x: 52, y: 12, width: 16, height: 16 });
   expect(map).toEqual([
@@ -361,6 +363,47 @@ test("scroll bar", async ({ page, browserName }) => {
     ".ssssssssssssssD",
     "DDDDDDDDDDDDDDDD",
   ]);
+  const thumb = await pixels(page, { x: 52, y: 28, width: 16, height: 3 });
+  expect(thumb).toEqual(["...............D", ".WWWWWWWWWWWWWsD", ".W............sD"]);
+});
+
+test("toggle switch", async ({ page }) => {
+  await show(
+    page,
+    `<input type="checkbox" class="win2k-switch" style="${at(10, 10, "")}">
+<button type="button" role="switch" aria-checked="true" class="win2k-switch" style="${at(10, 40, "")}"></button>`,
+    accurate,
+  );
+  const off = await pixels(page, { x: 10, y: 10, width: 32, height: 17 });
+  expect(off[0]).toBe("sssssssssssssssssssssssssssssssW");
+  expect(off[2]).toBe("sDWWWWWWWWWWWWD...............sW".replace("sW", ".W"));
+  expect(off[16]).toBe("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
+  const on = await pixels(page, { x: 10, y: 40, width: 32, height: 17 });
+  expect(on[2]).toBe("sDNNNNNNNNNNNNNNNWWWWWWWWWWWWD.W");
+  expect(on[8]).toBe("sDNNNNNNNNNNNNNNNW.........sD..W".replace("sD..W", ".sD.W"));
+});
+
+test("segmented strip and split button", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-segmented" style="${at(10, 10, "")}">
+  <button type="button" class="win2k-segment" aria-selected="true">A</button>
+  <button type="button" class="win2k-segment" aria-selected="false">B</button>
+</div>
+<span class="win2k-split" style="${at(10, 50, "")}">
+  <button type="button" class="win2k-button">Go</button>
+  <button type="button" class="win2k-button win2k-split-arrow" aria-label="More"></button>
+</span>`,
+    accurate,
+  );
+  const seg = await page.locator(".win2k-segment").first().boundingBox();
+  const latched = await pixels(page, { x: seg?.x ?? 0, y: seg?.y ?? 0, width: 6, height: 4 });
+  expect(latched.slice(0, 3)).toEqual(["DDDDDD", "Dsssss", "Ds.W.W"]);
+  const arrow = await page.locator(".win2k-split-arrow").boundingBox();
+  expect(arrow?.width).toBe(15);
+  expect(arrow?.height).toBe(23);
+  const glyph = await pixels(page, { x: (arrow?.x ?? 0) + 4, y: (arrow?.y ?? 0) + 9, width: 7, height: 5 });
+  expect(glyph.filter((line) => line.includes("K"))).toEqual([".KKKKK.", "..KKK..", "...K..."]);
 });
 
 /* Chromium lays out flex/grid scroller buttons as boxes; a second pair would take space. */
