@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- `displays.css`: public `--win2k-graph-grid` layer token (12px whole-device-pixel Task Manager history grid) and `--win2k-graph-grid-color` override (default `#008040`), shared with `.win2k-graph`.
+
 ## 0.12.0 - 2026-12-27
 
 ### Added

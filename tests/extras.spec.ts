@@ -352,3 +352,20 @@ test("a graph pushes its values and its grid to the left", async ({ page }) => {
   });
   expect(await points()).toBe(21);
 });
+
+test("--win2k-graph-grid exposes the 12px grid token and honors --win2k-graph-grid-color", async ({ page }) => {
+  await show(
+    page,
+    `<div id="default" style="width:24px;height:24px;background:var(--win2k-graph-grid),#000"></div>
+     <div id="custom" class="win2k" style="--win2k-graph-grid-color:#004400;width:24px;height:24px;background:var(--win2k-graph-grid),#000"></div>`,
+  );
+  const sample = async (id: string) => {
+    const box = await page.locator(id).boundingBox();
+    if (!box) throw new Error(`no ${id}`);
+    return colors(page, { x: Math.round(box.x), y: Math.round(box.y) + 11, width: 12, height: 1 });
+  };
+  const def = await sample("#default");
+  expect(def.every(([c]) => c === "0,128,64")).toBe(true);
+  const custom = await sample("#custom");
+  expect(custom.every(([c]) => c === "0,68,0")).toBe(true);
+});

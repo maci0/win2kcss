@@ -68,17 +68,29 @@
   background: var(--_lit);
 }
 
+/* Public layer token for the 12px Task Manager history grid (whole device pixels). */
+:where(:root, .win2k, [data-theme="win2k"]) {
+  --win2k-graph-grid:
+    repeating-linear-gradient(#0000 0 calc(12px - var(--win2k-px)), var(--win2k-graph-grid-color, #008040) 0 12px),
+    repeating-linear-gradient(
+      90deg,
+      #0000 0 calc(12px - var(--win2k-px)),
+      var(--win2k-graph-grid-color, #008040) 0 12px
+    );
+}
+
 /* graph.js scrolls grid with lines; tiled backgrounds blur at 110%. */
 .win2k-graph {
   --_from: round(-1 * var(--_shift, 0px), var(--win2k-px));
   position: relative;
   overflow: hidden;
   background:
-    var(--win2k-sunken), repeating-linear-gradient(#0000 0 calc(12px - var(--win2k-px)), #008040 0 12px),
+    var(--win2k-sunken),
+    repeating-linear-gradient(#0000 0 calc(12px - var(--win2k-px)), var(--win2k-graph-grid-color, #008040) 0 12px),
     repeating-linear-gradient(
       90deg,
       #0000 var(--_from) calc(var(--_from) + 12px - var(--win2k-px)),
-      #008040 0 calc(var(--_from) + 12px)
+      var(--win2k-graph-grid-color, #008040) 0 calc(var(--_from) + 12px)
     ),
     #000;
 }
