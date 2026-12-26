@@ -2,7 +2,11 @@
 
 Notable changes to this project.
 
-## Unreleased
+## 0.11.0 - 2026-12-26
+
+### Fixed
+
+- Fixed empty release notes extraction in `.github/workflows/release.yml`.
 
 ## 0.10.1 - 2026-12-26
 
