@@ -160,9 +160,9 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 55px;
+  min-height: 52px;
   margin: 0;
-  padding: 2px;
+  padding: 1px 2px;
   border: var(--win2k-px) solid transparent;
   background: none;
   color: var(--sys-hilight);
@@ -174,11 +174,18 @@
   height: 32px;
 }
 .win2k-place:hover {
-  background: var(--win2k-raised-thin);
+  background:
+    var(--_d) var(--_b),
+    var(--_d) var(--_r),
+    var(--_w) var(--_t),
+    var(--_w) var(--_l);
 }
 .win2k-place:is(:active, [aria-pressed="true"], [aria-current]) {
-  background: var(--win2k-sunken-thin), var(--win2k-dither);
-  color: var(--sys-text);
+  background:
+    var(--_w) var(--_b),
+    var(--_w) var(--_r),
+    var(--_d) var(--_t),
+    var(--_d) var(--_l);
 }
 .win2k-place:focus-visible {
   outline: 1px dotted currentColor;
@@ -239,7 +246,7 @@
 .win2k-swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, max(20px, var(--win2k-target)));
-  gap: 4px;
+  gap: 5px;
 }
 
 .win2k-swatch {
@@ -253,16 +260,16 @@
   /* Box-shadow instead of --win2k-sunken so background-color shows through. */
   box-shadow:
     inset var(--win2k-px) var(--win2k-px) var(--sys-dk-shadow),
-    inset calc(-1 * var(--win2k-px)) calc(-1 * var(--win2k-px)) var(--sys-light);
+    inset calc(-1 * var(--win2k-px)) calc(-1 * var(--win2k-px)) var(--sys-light),
+    0 0 0 var(--_ring, 0px) var(--sys-text);
   forced-color-adjust: none;
 }
 .win2k-swatch:checked {
-  outline: 1px solid var(--sys-text);
-  outline-offset: 0;
+  --_ring: var(--win2k-px);
 }
 .win2k-swatch:focus-visible {
   outline: 1px dotted var(--sys-text);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 /* The browser's own color input, as a field. */

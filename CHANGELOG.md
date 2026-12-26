@@ -17,7 +17,14 @@ Notable changes to this project.
 - The trackbar thumb is hatched while held or disabled.
 - Tree lines, toggle boxes, and sort arrows use `--sys-gray-text` instead of `--sys-shadow`, and stay visible on dark schemes. The standard colors are the same.
 - A maximized window has no size grip.
-- The README, demo, and documentation name `win2k.min.css` and say that its 11.5 KB is minified and gzipped.
+- Closer to screenshots of Windows 2000:
+  - The first level of the Start menu has 32px rows with 24px icons (were 36px and 32px).
+  - The selected place in a file dialog is dark and sunken instead of dithered, and places are 52px high (were 55px).
+  - The sort arrow is an etched outline.
+  - `win2k-volume-scale` draws a wedge left of the trackbar instead of ticks on both sides.
+  - Separators, grippers, and the clock of the taskbar, the text of status panes, and color swatches are spaced like the originals.
+  - Icon labels are 4px wider, so "My Documents" fits on one line.
+- The README, demo, and documentation name `win2k.min.css` and say that its 11.9 KB is minified and gzipped.
 - `round()` in the progress bar and trackbar needs Chrome 125, Firefox 118, or Safari 15.4.
 
 ### Fixed
@@ -25,6 +32,8 @@ Notable changes to this project.
 - Arrow keys in a menu close the submenu a resting pointer opened, so only one item is highlighted.
 - Scroll bars of flex and grid boxes had a gap beside each arrow button in Chromium.
 - In forced colors mode separators, balloon tails and close buttons, sort arrows, drag frames, volume marks, and the text of a flashing task button were missing, a highlighted disabled menu item was unreadable, and an unfocused selection had no mark.
+- Disabled spinners were white with black arrows. Disabled title bar buttons and scroll arrows were black, and disabled arrows lacked their etched edge.
+- Ladybird: the top line of group boxes was missing, pressed tool buttons were blurred, and fields could be 1px too high.
 - Focus shows on menu titles, spinner buttons, and links that had no dotted line.
 - Documentation and demo: tables, examples, and the toolbar fit phones, and windows fit low screens.
 

@@ -219,6 +219,13 @@
   translate: 1px 1px;
 }
 
+.win2k-titlebar-btn:disabled {
+  color: var(--sys-gray-text);
+}
+.win2k-titlebar-btn:disabled::after {
+  filter: drop-shadow(var(--win2k-px) var(--win2k-px) 0 var(--sys-hilight));
+}
+
 /* Plain boxes, which stay sharp at every scale. */
 .win2k-minimize,
 .win2k-maximize {
@@ -664,6 +671,10 @@
 .win2k-edit {
   cursor: var(--win2k-cursor-text, text);
 }
+/* The text is centered. Less padding leaves room for fonts with tall lines. */
+input.win2k-edit {
+  padding-block: 1px;
+}
 
 textarea.win2k-edit {
   resize: none;
@@ -761,6 +772,7 @@ textarea.win2k-edit {
 :is(.win2k-edit, .win2k-select, .win2k-checkbox, .win2k-radio):disabled {
   --_fill: var(--sys-face);
   --_arrow: var(--sys-gray-text);
+  --_lit: var(--_lit-down);
   color: var(--sys-gray-text);
   opacity: 1;
 }
@@ -784,6 +796,33 @@ textarea.win2k-edit {
   margin-left: -4px;
   padding: 0 2px 0 1px;
   background-color: var(--win2k-surface, var(--sys-face));
+}
+
+/* Ladybird starts the background of a fieldset above its frame, which cuts off the top line. */
+@supports not (selector(::-webkit-scrollbar) or selector(::-moz-range-thumb)) {
+  .win2k-groupbox {
+    position: relative;
+    isolation: isolate;
+  }
+  .win2k-groupbox > legend::before {
+    position: absolute;
+    z-index: -1;
+    right: calc(-1 * var(--win2k-edge));
+    left: calc(-1 * var(--win2k-edge));
+    height: var(--win2k-edge);
+    margin-top: 5px;
+    background:
+      var(--_w) var(--_r),
+      var(--_s) var(--_t),
+      var(--_s) var(--_l),
+      var(--_s) var(--_rr),
+      var(--_w) var(--_tt);
+    content: "";
+  }
+  /* It also blurs a dither that starts between two pixels. */
+  :is(.win2k-button, .win2k-tool)[aria-pressed="true"] {
+    image-rendering: pixelated;
+  }
 }
 
 /* ===== Tooltip ===== */
@@ -835,6 +874,7 @@ textarea.win2k-edit {
     background:
       conic-gradient(from -45deg at 50% 100%, var(--_arrow, var(--sys-text)) 90deg, #0000 0) right calc(var(--_e) + 5px)
       top calc(50% - 0.5px) / 7px 4px,
+      var(--_lit, linear-gradient(#0000 0 0)) right calc(var(--_e) + 4px) top calc(50% + 0.5px) / 7px 4px,
       var(--_d) right var(--_e) top var(--_e) / var(--_p) calc(100% - 2 * var(--_e)),
       var(--_d) right var(--_e) bottom var(--_e) / 16px var(--_p),
       var(--_s) right var(--_i) top var(--_i) / var(--_p) calc(100% - 2 * var(--_i)),
@@ -985,6 +1025,9 @@ textarea.win2k-edit {
         var(--sys-face);
       color: var(--sys-text);
     }
+    &::-webkit-scrollbar-button:disabled {
+      color: var(--sys-gray-text);
+    }
     &::-webkit-scrollbar-button:active {
       background:
         var(--_a) no-repeat,
@@ -1003,6 +1046,18 @@ textarea.win2k-edit {
   }
   ::-webkit-scrollbar-button:horizontal:increment {
     --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px;
+  }
+  ::-webkit-scrollbar-button:vertical:decrement:disabled {
+    --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px no-repeat, var(--_lit-up) 5px 6px / 7px 4px;
+  }
+  ::-webkit-scrollbar-button:vertical:increment:disabled {
+    --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px no-repeat, var(--_lit-down) 5px 7px / 7px 4px;
+  }
+  ::-webkit-scrollbar-button:horizontal:decrement:disabled {
+    --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px no-repeat, var(--_lit-left) 6px 5px / 4px 7px;
+  }
+  ::-webkit-scrollbar-button:horizontal:increment:disabled {
+    --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px no-repeat, var(--_lit-right) 7px 5px / 4px 7px;
   }
 }
 

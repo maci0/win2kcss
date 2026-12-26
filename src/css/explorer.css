@@ -152,22 +152,32 @@
   outline: 1px dotted currentColor;
   outline-offset: -1px;
 }
+/* An etched outline, lit from the left. */
 :is(.win2k-header-item, .win2k-table th)[aria-sort] > button::after {
   display: inline-block;
-  width: 7px;
-  height: 4px;
+  width: 8px;
+  height: 7px;
   margin-left: 8px;
-  background: var(--_sort) no-repeat;
-  color: var(--sys-gray-text);
+  background: var(--_sort);
   forced-color-adjust: none;
   vertical-align: middle;
   content: "";
 }
 :is(.win2k-header-item, .win2k-table th)[aria-sort="ascending"] {
-  --_sort: var(--win2k-arrow-up);
+  --_sort:
+    var(--_w) var(--_b),
+    linear-gradient(119.7deg, #0000 calc(50% - 0.53px), var(--sys-gray-text) 0 calc(50% + 0.34px), #0000 0) 0 0 / 4px
+    6px no-repeat,
+    linear-gradient(60.3deg, #0000 calc(50% - 0.34px), var(--sys-hilight) 0 calc(50% + 0.53px), #0000 0) 100% 0 / 4px
+    6px no-repeat;
 }
 :is(.win2k-header-item, .win2k-table th)[aria-sort="descending"] {
-  --_sort: var(--win2k-arrow-down);
+  --_sort:
+    linear-gradient(var(--sys-gray-text) 0 0) var(--_t),
+    linear-gradient(60.3deg, #0000 calc(50% - 0.53px), var(--sys-gray-text) 0 calc(50% + 0.34px), #0000 0) 0 100% / 4px
+    6px no-repeat,
+    linear-gradient(119.7deg, #0000 calc(50% - 0.34px), var(--sys-hilight) 0 calc(50% + 0.53px), #0000 0) 100% 100% /
+    4px 6px no-repeat;
 }
 
 /* The last one takes the free space. */
@@ -379,7 +389,7 @@
 
 .win2k-statusbar-pane {
   min-height: 18px;
-  padding: 2px 4px 1px;
+  padding: 2px 3px 1px 1px;
   overflow: hidden;
   border: var(--win2k-px) solid transparent;
   background: var(--win2k-sunken-thin);

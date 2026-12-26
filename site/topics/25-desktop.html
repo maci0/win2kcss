@@ -12,7 +12,7 @@
 <dt><code>win2k-icon-label</code></dt><dd>The label: two lines, and the whole name when selected. <code>--win2k-desktop-text</code> is its color on a desktop.</dd>
 <dt><code>win2k-taskbar</code></dt><dd>The bar below the desktop.</dd>
 <dt><code>win2k-start</code></dt><dd>With <code>win2k-button</code>: the Start button.</dd>
-<dt><code>win2k-start-menu</code></dt><dd>With <code>win2k-menu</code>, right after the Start button. Its first level has 32px icons.</dd>
+<dt><code>win2k-start-menu</code></dt><dd>With <code>win2k-menu</code>, right after the Start button. Its first level has 24px icons in 32px rows.</dd>
 <dt><code>win2k-small-icons</code></dt><dd>On the Start menu: 16px icons on the first level too.</dd>
 <dt><code>win2k-start-banner</code></dt><dd>The text up the left side of the Start menu. With an <code>&lt;img&gt;</code> in it, the picture stands at the lower end.</dd>
 <dt><code>win2k-tasks</code></dt><dd>Where the window buttons go.</dd>
@@ -55,7 +55,7 @@ icons.addEventListener("win2k:move", (event) => {
 <x-example name="volume"></x-example>
 <dl class="reference">
 <dt><code>win2k-volume</code></dt><dd>With <code>win2k-window win2k-flyout</code>. A button that names it in <code>aria-controls</code> opens it.</dd>
-<dt><code>win2k-volume-scale</code></dt><dd>Around the trackbar: the marks on both sides.</dd>
+<dt><code>win2k-volume-scale</code></dt><dd>Around the trackbar: draws the wedge on its left.</dd>
 </dl>
 <p><code>volume(button, flyout)</code> fires <code>win2k:change</code> on the flyout with <code>detail.volume</code> from 0 to 1 and <code>detail.muted</code>.</p>
 <h2>Alt+Tab</h2>

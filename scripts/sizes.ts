@@ -5,21 +5,21 @@ const root = new URL("..", import.meta.url).pathname;
 
 /**
  * Minified gzip byte limits (`+` = combined gzip). Budgets reflect zine load stages:
- * first paint <8 KB, controls <2.2 KB, dialogs <3 KB.
+ * first paint <8 KB, controls <2.3 KB, dialogs <3 KB.
  */
 const limits: Record<string, number> = {
-  "css/tokens+css/core+css/shell+css/cursors": 7424,
-  "css/tokens": 1664,
-  "css/core": 4608,
+  "css/tokens+css/core+css/shell+css/cursors": 7680,
+  "css/tokens": 1728,
+  "css/core": 4864,
   "css/shell": 1664,
-  "css/controls": 2176,
+  "css/controls": 2240,
   "css/explorer": 2048,
   "css/dialogs": 2048,
   "css/listview": 800,
   "css/extras": 1088,
   "css/cursors": 1024,
-  "css/native": 3584,
-  "css/win2k": 11904,
+  "css/native": 3776,
+  "css/win2k": 12288,
   "js/index": 14336,
   "js/global": 14848,
   "js/global-shell": 8192,

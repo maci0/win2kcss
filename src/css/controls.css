@@ -327,6 +327,21 @@
 .win2k-spin-down {
   --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
 }
+.win2k-spinner:has(> .win2k-edit:disabled) {
+  background-color: var(--sys-face);
+}
+.win2k-spin-up:disabled {
+  --_a:
+    var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px no-repeat,
+    var(--_lit-up) 50% calc(50% + 0.5px) / 5px 3px;
+  color: var(--sys-gray-text);
+}
+.win2k-spin-down:disabled {
+  --_a:
+    var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px no-repeat,
+    var(--_lit-down) 50% calc(50% + 0.5px) / 5px 3px;
+  color: var(--sys-gray-text);
+}
 :is(.win2k-spin-up, .win2k-spin-down):focus-visible {
   outline: 1px dotted currentColor;
   outline-offset: -1px;

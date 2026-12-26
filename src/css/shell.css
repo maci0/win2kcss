@@ -41,7 +41,7 @@
   width: 75px;
   min-height: 75px;
   margin: 0;
-  padding: 2px;
+  padding: 2px 0;
   border: 0;
   background: none;
   color: var(--sys-window-text);
@@ -148,6 +148,14 @@
   user-select: none;
 }
 
+/* 3px, etched line, 2px, gripper, 4px. */
+.win2k-taskbar > .win2k-separator {
+  margin: 0 -1px 0 0;
+}
+.win2k-taskbar > .win2k-gripper {
+  margin: 2px 1px 2px 0;
+}
+
 .win2k-start,
 .win2k-task {
   gap: 3px;
@@ -225,10 +233,10 @@
 .win2k-tray {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   min-height: max(22px, var(--win2k-target));
   margin-left: auto;
-  padding: 0 6px;
+  padding: 0 3px;
   border: var(--win2k-px) solid transparent;
   background: var(--win2k-sunken-thin);
 }
@@ -257,9 +265,9 @@
 }
 
 .win2k-clock {
-  min-width: 48px;
+  min-width: 68px;
   margin-top: 1px;
-  text-align: right;
+  text-align: center;
 }
 
 /* ===== Start menu ===== */
@@ -296,7 +304,7 @@
   rotate: none;
 }
 
-/* 32px icon rows; submenus and .win2k-small-icons use small icons. */
+/* 32px rows with 24px icons; submenus and .win2k-small-icons use small icons. */
 .win2k-start-menu .win2k-menu-item {
   min-height: max(20px, var(--win2k-target));
   padding-left: 24px;
@@ -305,14 +313,14 @@
   margin-left: -21px;
 }
 .win2k-start-menu:not(.win2k-small-icons) > * > .win2k-menu-item {
-  gap: 10px;
-  min-height: 36px;
+  gap: 11px;
+  min-height: max(32px, var(--win2k-target));
   padding: 0 24px 0 6px;
 }
 
 .win2k-start-menu:not(.win2k-small-icons) > * > .win2k-menu-item > img {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   margin: 0;
 }
 

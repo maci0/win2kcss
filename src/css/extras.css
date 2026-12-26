@@ -125,33 +125,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 82px;
-  padding: 7px 2px 8px;
+  width: 81px;
+  padding: 8px 0 7px;
 }
 
-/* Long ticks at ends and midpoint; short ticks between. */
+.win2k-volume > .win2k-label {
+  align-self: flex-start;
+  margin-left: 7px;
+}
+
+/* The wedge left of the trackbar. */
 .win2k-volume-scale {
-  --_long: linear-gradient(90deg, var(--sys-shadow) 6px, #0000 0 calc(100% - 6px), var(--sys-shadow) 0);
-  --_short: linear-gradient(
-    90deg,
-    #0000 3px,
-    var(--sys-shadow) 0 6px,
-    #0000 0 calc(100% - 6px),
-    var(--sys-shadow) 0 calc(100% - 3px),
-    #0000 0
-  );
   display: flex;
   justify-content: center;
-  width: max(46px, var(--win2k-target) + 16px);
-  margin: 6px 0 8px;
+  width: max(58px, var(--win2k-target) + 30px);
+  margin: 11px 0 9px;
   background:
-    var(--_long) 0 6% / 100% var(--win2k-px) no-repeat,
-    var(--_short) 0 28% / 100% var(--win2k-px) no-repeat,
-    var(--_long) 0 50% / 100% var(--win2k-px) no-repeat,
-    var(--_short) 0 72% / 100% var(--win2k-px) no-repeat,
-    var(--_long) 0 94% / 100% var(--win2k-px) no-repeat;
+    var(--_s) 10px 0 / var(--win2k-px) 100% no-repeat,
+    var(--_w) 0 0 / 10px var(--win2k-px) no-repeat,
+    linear-gradient(81.2deg, #0000 calc(50% - 0.5px), var(--sys-hilight) 0 calc(50% + 0.49px), #0000 0) 0 0 / 11px 100%
+    no-repeat;
   forced-color-adjust: none;
 }
 .win2k-volume-scale > .win2k-trackbar {
-  height: 98px;
+  height: 66px;
 }

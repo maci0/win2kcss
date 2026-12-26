@@ -151,6 +151,64 @@ test("spinner", async ({ page }) => {
   ]);
 });
 
+test("disabled controls are etched", async ({ page }) => {
+  await show(
+    page,
+    `<span class="win2k-spinner" style="${at(10, 10, "width:40px")}"><input class="win2k-edit" disabled><button class="win2k-spin-up" disabled></button><button class="win2k-spin-down" disabled></button></span>
+<select class="win2k-select" disabled style="${at(10, 40, "width:80px")}"><option></option></select>
+<button class="win2k-titlebar-btn win2k-maximize" disabled style="${at(10, 70, "")}"></button>`,
+    accurate,
+  );
+  expect(await pixels(page, { x: 30, y: 21, width: 18, height: 7 })).toEqual([
+    ".................D",
+    "....WWWWWWWWWWWWsD",
+    "....W..sssss....sD",
+    "....W...sssWW...sD",
+    "....W....sWW....sD",
+    "....W.....W.....sD",
+    "....sssssssssssssD",
+  ]);
+  expect(await pixels(page, { x: 76, y: 48, width: 8, height: 5 })).toEqual([
+    "sssssss.",
+    ".sssssWW",
+    "..sssWW.",
+    "...sWW..",
+    "....W...",
+  ]);
+  expect(await pixels(page, { x: 13, y: 72, width: 10, height: 10 })).toEqual([
+    "sssssssss.",
+    "sssssssssW",
+    "sWWWWWWWsW",
+    ...Array(5).fill("sW......sW"),
+    "sssssssssW",
+    ".WWWWWWWWW",
+  ]);
+});
+
+test("sort arrows are etched outlines", async ({ page }) => {
+  const header = (y: number, sort: string) =>
+    `<div class="win2k-header" style="${at(10, y, "width:80px")}"><div class="win2k-header-item" aria-sort="${sort}"><button></button></div></div>`;
+  await show(page, header(10, "ascending") + header(40, "descending"), accurate);
+  expect(await pixels(page, { x: 24, y: 16, width: 8, height: 7 })).toEqual([
+    "...sW...",
+    "..s..W..",
+    "..s..W..",
+    ".s....W.",
+    ".s....W.",
+    "s......W",
+    "WWWWWWWW",
+  ]);
+  expect(await pixels(page, { x: 24, y: 46, width: 8, height: 7 })).toEqual([
+    "ssssssss",
+    "s......W",
+    ".s....W.",
+    ".s....W.",
+    "..s..W..",
+    "..s..W..",
+    "...sW...",
+  ]);
+});
+
 test("trackbar thumb points at the ticks", async ({ page }) => {
   await show(
     page,

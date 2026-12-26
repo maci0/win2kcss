@@ -348,6 +348,12 @@
   --_h: var(--_s) var(--_t), var(--_w) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat border-box;
   --_v: var(--_s) var(--_l), var(--_w) var(--win2k-px) 0 / var(--win2k-px) 100% no-repeat border-box;
 
+  /* The lit edge of disabled arrows. */
+  --_lit-up: conic-gradient(from 135deg at 50% 0, var(--sys-hilight) 90deg, #0000 0);
+  --_lit-down: conic-gradient(from -45deg at 50% 100%, var(--sys-hilight) 90deg, #0000 0);
+  --_lit-left: conic-gradient(from 45deg at 0 50%, var(--sys-hilight) 90deg, #0000 0);
+  --_lit-right: conic-gradient(from 225deg at 100% 50%, var(--sys-hilight) 90deg, #0000 0);
+
   /* 50% checkerboard mask. */
   --win2k-checker: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0 / var(--win2k-edge) var(--win2k-edge);
 
