@@ -16,6 +16,7 @@
   position: relative;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap-reverse;
   margin: 0;
   padding: 2px 2px 0;
 }
@@ -50,6 +51,7 @@
 .win2k-tab[aria-selected="true"] {
   position: relative;
   z-index: 1;
+  min-height: max(21px, var(--win2k-target) + 3px);
   margin: -2px -2px -1px;
   padding: 1px 8px 3px;
 }

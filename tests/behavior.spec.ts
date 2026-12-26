@@ -207,6 +207,54 @@ test("tabs switch pages with the arrow keys", async ({ page }) => {
   await expect(page.getByRole("tabpanel")).toHaveText("Select a screen area.");
 });
 
+test("wrapped tabs keep the selected row beside the page and unwrap when widened", async ({ page }) => {
+  const html = `<div id="wrap" style="width:180px">
+    <div class="win2k-tabs" role="tablist">
+      <button type="button" class="win2k-tab" role="tab" aria-selected="true" aria-controls="tp-1">Overview</button>
+      <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="tp-2">Diagrams</button>
+      <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="tp-3">Modules</button>
+      <button type="button" class="win2k-tab" role="tab" aria-selected="false" aria-controls="tp-4">Config</button>
+    </div>
+    <div class="win2k-tab-page" id="tp-1">One</div>
+    <div class="win2k-tab-page" id="tp-2" hidden>Two</div>
+    <div class="win2k-tab-page" id="tp-3" hidden>Three</div>
+    <div class="win2k-tab-page" id="tp-4" hidden>Four</div>
+  </div>`;
+  await show(page, html, { auto: true });
+  const list = page.locator(".win2k-tabs");
+  const overview = page.getByRole("tab", { name: "Overview" });
+  const config = page.getByRole("tab", { name: "Config" });
+  const boxes = async () => ({
+    list: await list.boundingBox(),
+    overview: await overview.boundingBox(),
+    config: await config.boundingBox(),
+    page: await page.locator(".win2k-tab-page:visible").boundingBox(),
+  });
+  let rect = await boxes();
+  expect((rect.config?.x ?? 0) + (rect.config?.width ?? 0)).toBeLessThanOrEqual(
+    (rect.list?.x ?? 0) + (rect.list?.width ?? 0) + 1,
+  );
+  expect(rect.overview?.y ?? 0).toBeGreaterThan(rect.config?.y ?? 0);
+  expect((rect.overview?.y ?? 0) + (rect.overview?.height ?? 0)).toBeGreaterThanOrEqual((rect.page?.y ?? 0) - 1);
+
+  await config.click();
+  rect = await boxes();
+  expect(rect.config?.y ?? 0).toBeGreaterThan(rect.overview?.y ?? 0);
+  expect(rect.config?.height ?? 0).toBeGreaterThanOrEqual(21);
+  expect((rect.config?.y ?? 0) + (rect.config?.height ?? 0)).toBeGreaterThanOrEqual((rect.page?.y ?? 0) - 1);
+
+  await page.locator("#wrap").evaluate((el) => {
+    el.style.width = "400px";
+  });
+  await expect
+    .poll(async () => {
+      const r = await boxes();
+      return Math.abs((r.config?.y ?? 0) - (r.overview?.y ?? 0));
+    })
+    .toBeLessThanOrEqual(3);
+  expect(await config.evaluate((el) => el.style.order)).toBe("");
+});
+
 test("tree: opens and closes branches and moves like Explorer", async ({ page }) => {
   await show(page, bare("tree"), auto);
   const selected = page.locator('[aria-selected="true"] > .win2k-tree-label');

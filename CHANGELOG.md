@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Changed
+
+- `.win2k-tabs` wraps onto multiple rows when narrow (`flex-wrap: wrap-reverse`); `tabs()` justifies wrapped rows and keeps the selected row beside `.win2k-tab-page`.
+
 ## 0.6.0 - 2026-12-26
 
 ### Added
