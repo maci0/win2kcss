@@ -49,7 +49,7 @@ Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` + `gl
 ### Bundler
 
 ```sh
-bun add https://github.com/maci0/win2kcss/releases/download/v0.7.0/win2kcss-0.7.0.tar.gz
+bun add https://github.com/maci0/win2kcss/releases/download/v0.8.0/win2kcss-0.8.0.tar.gz
 ```
 
 ```js

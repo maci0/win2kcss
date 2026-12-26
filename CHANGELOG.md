@@ -2,11 +2,19 @@
 
 Notable changes to this project.
 
-## Unreleased
+## 0.8.0 - 2026-12-26
+
+### Added
+
+- Public `--win2k-titlebar`, `--win2k-etched-h`, and `--win2k-etched-v` custom properties in `tokens.css` so theme bridges and custom markup can reuse the active title-bar gradient (honoring `--win2k-title-fade` and optional `--sys-title-mid`) and whole-device-pixel etched dividers without reading private `--_*` variables.
+- Radio-backed `.win2k-segmented` / `.win2k-segment` support (`<label class="win2k-segment"><input type="radio">`) for zero-JS segmented controls, with checked latching, focus ring, disabled styling, and forced-colors highlight.
 
 ### Fixed
 
 - Reset `align-content` to `normal` on `<th scope="row">` and `<th scope="rowgroup">` in `.win2k-table` so `vertical-align` works like `<td>`.
+- Recursed into `:has(...)` in `scripts/native.ts` so `native.css` no longer leaks literal `.win2k-switch` selectors, and mapped `<label>` wrapping `<button role="switch">`.
+- Highlighted latched `[aria-current]` `.win2k-tool`, `.win2k-task`, and `.win2k-place` items in forced colors, and added zero-specificity forced-colors highlight for native latched buttons (`button[aria-pressed="true"]`, `button[aria-current]`) in `native.css`.
+- Removed the active default-button ring and pressed shift from `:disabled` and `[aria-disabled="true"]` `.win2k-button` elements.
 
 ## 0.7.0 - 2026-12-26
 
