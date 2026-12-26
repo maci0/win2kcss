@@ -36,6 +36,7 @@ export function details(
   button: HTMLButtonElement,
   { panel, signal }: { panel?: HTMLElement | null; signal?: AbortSignal } = {},
 ) {
+  if (signal?.aborted) return;
   const target =
     panel ??
     (button.getAttribute("aria-controls") ? document.getElementById(button.getAttribute("aria-controls") ?? "") : null);
@@ -74,11 +75,27 @@ function prepare(dialog: HTMLDialogElement) {
   });
   dialog.addEventListener("keydown", (event) => {
     const { target } = event;
-    if (event.key !== "Enter" || event.defaultPrevented || !(target instanceof HTMLElement)) return;
-    if (target.closest('button, a, textarea, select, summary, [contenteditable], [role="listbox"], [role="tree"]'))
+    if (
+      event.key !== "Enter" ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      !(target instanceof HTMLElement) ||
+      target.closest("dialog") !== dialog
+    ) {
+      return;
+    }
+    if (
+      target.closest(
+        'button, a, textarea, select, summary, [contenteditable], [role="listbox"], [role="tree"], input:is([type="button"], [type="submit"], [type="reset"], [type="image"])',
+      )
+    )
       return;
     const button = dialog.querySelector(".win2k-default");
-    if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+    if (!(button instanceof HTMLButtonElement) || button.disabled || !button.getClientRects().length) return;
     event.preventDefault();
     button.click();
   });
@@ -91,6 +108,7 @@ function prepare(dialog: HTMLDialogElement) {
  * @returns Button value, or "" when cancelled.
  */
 export function openDialog(dialog: HTMLDialogElement): Promise<string> {
+  if (dialog.open) dialog.showModal();
   prepare(dialog);
   dialog.returnValue = "";
   // Centered again, wherever it was dragged last time.

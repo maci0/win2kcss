@@ -81,7 +81,7 @@
 
 /* graph.js scrolls grid with lines; tiled backgrounds blur at 110%. */
 .win2k-graph {
-  --_from: round(-1 * var(--_shift, 0px), var(--win2k-px));
+  --_from: round(12px - var(--_shift, 0px), var(--win2k-px));
   position: relative;
   overflow: hidden;
   background:
@@ -112,28 +112,40 @@
 /* ===== Kinds of space ===== */
 
 /* Disk-space palette (scheme-independent); blue = used space / logical drives. */
-[data-kind="unused"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind],
+:where(.win2k-partition)[data-kind] {
+  --_kind: #00f;
+}
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="unused"],
+:where(.win2k-partition)[data-kind="unused"] {
   --_kind: #f0f;
 }
-[data-kind="fragmented"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="fragmented"],
+:where(.win2k-partition)[data-kind="fragmented"] {
   --_kind: #e00000;
 }
-[data-kind="contiguous"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="contiguous"],
+:where(.win2k-partition)[data-kind="contiguous"] {
   --_kind: #0000dc;
 }
-[data-kind="system"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="system"],
+:where(.win2k-partition)[data-kind="system"] {
   --_kind: #00e000;
 }
-[data-kind="free"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="free"],
+:where(.win2k-partition)[data-kind="free"] {
   --_kind: #fff;
 }
-[data-kind="primary"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="primary"],
+:where(.win2k-partition)[data-kind="primary"] {
   --_kind: #000080;
 }
-[data-kind="extended"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="extended"],
+:where(.win2k-partition)[data-kind="extended"] {
   --_kind: #008000;
 }
-[data-kind="unallocated"] {
+:where(.win2k-legend, .win2k-diskmap) > [data-kind="unallocated"],
+:where(.win2k-partition)[data-kind="unallocated"] {
   --_kind: #000;
 }
 
@@ -281,4 +293,25 @@
 .win2k-tzmap:focus-visible {
   outline: 1px dotted #fff;
   outline-offset: -3px;
+}
+
+:where(.win2k-dark) .win2k-analog :is(line, circle) {
+  stroke: var(--sys-text);
+}
+
+@media (forced-colors: active) {
+  .win2k-partition[aria-selected="true"] {
+    border-color: Highlight;
+    background:
+      linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% 10px no-repeat,
+      repeating-linear-gradient(135deg, #0000 0 4.95px, Highlight 0 5.65px),
+      var(--sys-window);
+  }
+  .win2k-analog :is(line, circle) {
+    stroke: CanvasText;
+  }
+  .win2k-partition:focus-visible,
+  .win2k-tzmap:focus-visible {
+    outline: 2px solid Highlight;
+  }
 }

@@ -10,6 +10,7 @@
  * prevent it for custom sorting.
  */
 export function sortable(table: HTMLTableElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return;
   const { compare } = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
   table.tHead?.addEventListener(
     "click",

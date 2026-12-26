@@ -20,13 +20,18 @@
 }
 @media (forced-colors: active) {
   .win2k-listview > .win2k-header::after {
-    border-width: 1px;
+    border: 1px solid;
   }
 }
 
 .win2k-listview > .win2k-header > .win2k-header-item {
   position: relative;
   overflow: visible;
+}
+.win2k-listview > .win2k-header > .win2k-header-item > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Lies over the line between two headers. */

@@ -7,8 +7,7 @@ const text = (date: Date) => date.toISOString().slice(0, 10);
 const day = (iso: string) => new Date(`${iso}T00:00Z`);
 const today = () => {
   const now = new Date();
-  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-  return text(now);
+  return text(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
 };
 const addDays = (iso: string, days: number) => {
   const date = day(iso);
@@ -57,9 +56,34 @@ export function calendar(
     signal?: AbortSignal;
   } = {},
 ) {
+  if (signal?.aborted) {
+    return {
+      get value() {
+        return value;
+      },
+      set value(iso) {
+        value = iso;
+      },
+      get min() {
+        return min;
+      },
+      set min(iso) {
+        min = iso;
+      },
+      get max() {
+        return max;
+      },
+      set max(iso) {
+        max = iso;
+      },
+      focus: () => {},
+    };
+  }
   const start = firstWeekday();
+  const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max);
+  const inside = (iso: string) => (min && iso < min ? min : max && iso > max ? max : iso);
   /** A day of the month on show; the one arrow keys start from. */
-  let at = value || today();
+  let at = inside(value || today());
 
   const month = format({ month: "long", year: "numeric" });
   const full = format({ dateStyle: "full" });
@@ -85,9 +109,6 @@ export function calendar(
   );
   box.replaceChildren(el("div", { class: "win2k-calendar-title" }, back, title, next), table, now);
   signal?.addEventListener("abort", () => box.replaceChildren());
-
-  const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max);
-  const inside = (iso: string) => (min && iso < min ? min : max && iso > max ? max : iso);
 
   const draw = () => {
     const first = `${at.slice(0, -2)}01`;
@@ -210,11 +231,17 @@ export function calendar(
 export function dateField(root: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
   const input = root.querySelector("input");
   const button = root.querySelector("button");
-  if (!input || !button) return;
+  if (!input || !button || signal?.aborted) return;
   const popup = el("div", { class: "win2k-calendar win2k-popup", role: "dialog", "aria-label": "Calendar" });
   popup.popover = "auto";
   root.append(popup);
-  signal?.addEventListener("abort", () => popup.remove());
+  const prevTab = button.getAttribute("tabindex");
+  signal?.addEventListener("abort", () => {
+    popup.remove();
+    button.popoverTargetElement = null;
+    if (prevTab === null) button.removeAttribute("tabindex");
+    else button.setAttribute("tabindex", prevTab);
+  });
   const days = calendar(popup, { signal });
   dropFrom(popup, input, { signal, indent: 4 });
 
@@ -230,6 +257,17 @@ export function dateField(root: HTMLElement, { signal }: { signal?: AbortSignal 
     { signal },
   );
   popup.addEventListener("toggle", (event) => event.newState === "open" && days.focus(), { signal });
+  popup.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      popup.hidePopover();
+      input.focus();
+    },
+    { signal },
+  );
   popup.addEventListener(
     "win2k:activate",
     (event) => {

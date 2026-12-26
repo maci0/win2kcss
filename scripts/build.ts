@@ -3,10 +3,11 @@
  * ES modules, `.d.ts` declarations, and classic `win2k` scripts.
  */
 import { mkdir, readdir, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { transform } from "lightningcss";
 import { nativeSheet } from "./native.ts";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = `${root}dist`;
 
 /** Order of the full bundle. Each sheet may rely on the ones before it. */
@@ -81,7 +82,10 @@ Object.assign((globalThis.win2k ??= {}), parts);`,
   });
   const [output] = result.outputs;
   if (!result.success || !output) throw new AggregateError(result.logs, `${name}.min.js failed`);
-  const code = await output.text();
+  const code = (await output.text()).replaceAll(
+    "document.currentScript.src",
+    "(document.currentScript?.src||document.baseURI)",
+  );
   if (/\bimport\.meta\b/.test(code)) throw new Error(`${name}.min.js still uses import.meta`);
   await Bun.write(`${dist}/js/${name}.min.js`, code);
 }

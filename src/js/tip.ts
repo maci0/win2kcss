@@ -15,7 +15,9 @@ export function tipOfTheDay(
 ): { next: () => void; prev: () => void; show: (index: number) => void; index: () => number } {
   const body = root.querySelector(".win2k-tip-text > p");
   const heading = root.querySelector(".win2k-tip-heading");
+  const defaultHeading = heading?.textContent ?? "";
   let current = tips.length ? ((index % tips.length) + tips.length) % tips.length : 0;
+  if (signal?.aborted) return { next: () => {}, prev: () => {}, show: () => {}, index: () => current };
 
   const show = (i: number, fire: boolean = true) => {
     if (!tips.length) return;
@@ -23,9 +25,10 @@ export function tipOfTheDay(
     const tip = tips[current];
     if (tip === undefined) return;
     if (typeof tip === "string") {
+      if (heading) heading.textContent = defaultHeading;
       if (body) body.textContent = tip;
     } else {
-      if (heading && tip.heading) heading.textContent = tip.heading;
+      if (heading) heading.textContent = tip.heading ?? defaultHeading;
       if (body) body.textContent = tip.text;
     }
     if (fire) emit(root, "change", { index: current, tip });

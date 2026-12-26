@@ -24,6 +24,7 @@ export function analogClock(
     signal,
   }: { date?: Date; live?: boolean; offsetMinutes?: number; signal?: AbortSignal } = {},
 ): { set: (date: Date) => void; setOffset: (minutes: number | undefined) => void } {
+  if (signal?.aborted) return { set: () => {}, setOffset: () => {} };
   svg.setAttribute("viewBox", "0 0 124 124");
   if (!svg.hasAttribute("role")) svg.setAttribute("role", "img");
   if (!svg.hasAttribute("aria-label")) svg.setAttribute("aria-label", "Analog clock");
@@ -94,10 +95,11 @@ export function analogClock(
 
   set(date ?? new Date());
   let timer = 0;
-  if (live) {
-    timer = window.setInterval(() => set(new Date()), 1000);
-    signal?.addEventListener("abort", () => clearInterval(timer));
-  }
+  if (live) timer = window.setInterval(() => set(new Date()), 1000);
+  signal?.addEventListener("abort", () => {
+    clearInterval(timer);
+    svg.replaceChildren();
+  });
 
   return {
     set,
@@ -142,6 +144,7 @@ export function timeZoneMap(
 ): { setOffset: (hours: number) => void; offset: () => number } {
   const clamp = (h: number) => Math.max(-12, Math.min(12, Math.round(h)));
   let current = clamp(offset);
+  if (signal?.aborted) return { setOffset: () => {}, offset: () => current };
 
   if (!host.hasAttribute("tabindex")) host.tabIndex = 0;
   if (!host.hasAttribute("role")) host.setAttribute("role", "slider");
@@ -172,15 +175,17 @@ export function timeZoneMap(
     svg.append(svgEl("polygon", { points, fill: "#008000", stroke: "#005000", "stroke-width": 0.8 }));
   }
   host.replaceChildren(svg);
+  signal?.addEventListener("abort", () => host.replaceChildren());
 
   const apply = (hours: number, fire: boolean = false) => {
     const next = clamp(hours);
+    const changed = next !== current;
     current = next;
     const x = ((next + 12) / 25) * 320;
     band.setAttribute("x", x.toFixed(2));
     host.setAttribute("aria-valuenow", String(next));
     host.setAttribute("aria-valuetext", `UTC${next >= 0 ? `+${next}` : next}`);
-    if (fire) emit(host, "change", { offset: next });
+    if (fire && changed) emit(host, "change", { offset: next });
   };
 
   host.addEventListener(
@@ -197,8 +202,8 @@ export function timeZoneMap(
   host.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "ArrowLeft") apply(current - 1, true);
-      else if (event.key === "ArrowRight") apply(current + 1, true);
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") apply(current - 1, true);
+      else if (event.key === "ArrowRight" || event.key === "ArrowUp") apply(current + 1, true);
       else if (event.key === "Home") apply(-12, true);
       else if (event.key === "End") apply(12, true);
       else return;

@@ -6,8 +6,9 @@
  * emits `win2k:change` (`detail.tab`) on the list.
  */
 export function tabs(list: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return { select: () => {} };
   const every = () => [...list.querySelectorAll('[role="tab"]')] as HTMLElement[];
-  const all = () => every().filter((tab) => !tab.matches(':disabled, [aria-disabled="true"]'));
+  const all = () => every().filter((tab) => !tab.hidden && !tab.matches(':disabled, [aria-disabled="true"]'));
   const clear = () => {
     for (const tab of every()) tab.style.order = tab.style.flexBasis = tab.style.flexGrow = "";
   };
@@ -16,7 +17,7 @@ export function tabs(list: HTMLElement, { signal }: { signal?: AbortSignal } = {
   /** Places the selected row at the bottom (under `wrap-reverse`) and justifies wrapped rows. */
   const layout = () => {
     width = list.clientWidth;
-    const items = every();
+    const items = every().filter((tab) => !tab.hidden);
     clear();
     if (items.length < 2 || !width) return;
     const rows: { tab: HTMLElement; w: number }[][] = [];
@@ -44,7 +45,7 @@ export function tabs(list: HTMLElement, { signal }: { signal?: AbortSignal } = {
   };
 
   const select = (tab: HTMLElement | undefined, focus: boolean = false) => {
-    if (!tab) return;
+    if (!tab || !all().includes(tab)) return;
     const changed = tab.getAttribute("aria-selected") !== "true";
     for (const other of every()) {
       const on = other === tab;
@@ -79,6 +80,7 @@ export function tabs(list: HTMLElement, { signal }: { signal?: AbortSignal } = {
   list.addEventListener(
     "keydown",
     (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
       const tabs = all();
       const at = tabs.indexOf(document.activeElement as HTMLElement);
       if (at < 0) return;

@@ -8,6 +8,7 @@ export function createCalculator() {
   let acc = 0;
   let op: "+" | "-" | "*" | "/" | null = null;
   let fresh = true;
+  let waiting = false;
   let lastOperand = 0;
   let lastOp: "+" | "-" | "*" | "/" | null = null;
   let memory = 0;
@@ -34,6 +35,7 @@ export function createCalculator() {
     acc = 0;
     op = null;
     fresh = true;
+    waiting = false;
     lastOperand = 0;
     lastOp = null;
     error = false;
@@ -45,9 +47,12 @@ export function createCalculator() {
       return state();
     }
     if (key === "CE") {
-      display = "0";
-      fresh = true;
-      error = false;
+      if (error) clear();
+      else {
+        display = "0";
+        fresh = true;
+        waiting = false;
+      }
       return state();
     }
     if (error) return state();
@@ -59,6 +64,7 @@ export function createCalculator() {
       } else if (display.length < 16) {
         display += key;
       }
+      waiting = false;
     } else if (key === ".") {
       if (fresh) {
         display = "0.";
@@ -66,9 +72,11 @@ export function createCalculator() {
       } else if (!display.includes(".")) {
         display += ".";
       }
+      waiting = false;
     } else if (key === "Back") {
       if (!fresh) {
         display = display.length <= 1 || (display.length === 2 && display.startsWith("-")) ? "0" : display.slice(0, -1);
+        if (display === "-0") display = "0";
       }
     } else if (key === "+/-") {
       if (display !== "0") display = display.startsWith("-") ? display.slice(1) : `-${display}`;
@@ -80,18 +88,21 @@ export function createCalculator() {
       } else {
         display = format(Math.sqrt(val));
         fresh = true;
+        waiting = false;
       }
     } else if (key === "1/x") {
       const val = Number(display);
       display = format(val === 0 ? Number.NaN : 1 / val);
       fresh = true;
+      waiting = false;
     } else if (key === "%") {
       const val = Number(display);
       display = format(op ? (acc * val) / 100 : 0);
       fresh = true;
+      waiting = false;
     } else if (key === "+" || key === "-" || key === "*" || key === "/") {
       const val = Number(display);
-      if (op && !fresh) {
+      if (op && !waiting) {
         acc = compute(acc, val, op);
         display = format(acc);
       } else {
@@ -99,6 +110,7 @@ export function createCalculator() {
       }
       op = key;
       fresh = true;
+      waiting = true;
     } else if (key === "=") {
       const val = Number(display);
       if (op) {
@@ -112,11 +124,13 @@ export function createCalculator() {
         display = format(acc);
       }
       fresh = true;
+      waiting = false;
     } else if (key === "MC") {
       memory = 0;
     } else if (key === "MR") {
       display = format(memory);
       fresh = true;
+      waiting = false;
     } else if (key === "MS") {
       memory = Number(display) || 0;
       fresh = true;
@@ -135,6 +149,7 @@ export function createCalculator() {
       error = false;
       display = format(v);
       fresh = true;
+      waiting = false;
       return state();
     },
   };
@@ -154,14 +169,15 @@ export function calculator(
 
   const render = () => {
     const { display, memory, error } = engine.state();
-    if (!error && group) {
+    const exp = /[eE]/.test(display);
+    if (!error && !exp && group) {
       const [int = "0", dec] = display.split(".");
       const neg = int.startsWith("-") ? "-" : "";
       const digits = neg ? int.slice(1) : int;
       const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
       out.value = dec !== undefined ? `${neg}${grouped}.${dec}` : `${neg}${grouped}.`;
     } else {
-      out.value = error || display.includes(".") ? display : `${display}.`;
+      out.value = error || exp || display.includes(".") ? display : `${display}.`;
     }
     mem.textContent = memory !== 0 ? "M" : "";
   };
@@ -175,6 +191,9 @@ export function calculator(
 
   win.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest(".win2k-menubar, .win2k-menu, .win2k-titlebar")) return;
+    if (event.key === "Enter" && target instanceof HTMLButtonElement) return;
     const map = {
       Enter: "=",
       "=": "=",
@@ -200,9 +219,9 @@ export function calculator(
     if (item === "copy") helpers.copy(engine.state().display, "The number");
     else if (item === "paste") {
       try {
-        const text = await navigator.clipboard.readText();
-        const num = Number(text.replaceAll(",", "").trim());
-        if (Number.isFinite(num)) {
+        const clean = (await navigator.clipboard.readText()).replaceAll(",", "").trim();
+        const num = Number(clean);
+        if (clean && Number.isFinite(num)) {
           engine.set(num);
           render();
         }

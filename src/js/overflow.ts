@@ -13,6 +13,7 @@ const entryOf = (item: Element): import("./menu.js").MenuEntry => {
     label: nameOf(item),
     icon: checked === undefined ? item.querySelector("img")?.src : undefined, // The mark takes its place.
     checked,
+    radio: item.getAttribute("role") === "menuitemradio" || undefined,
     disabled: item.matches(':disabled, [aria-disabled="true"]'),
     action: () => (item as HTMLElement).click(),
     items: menu?.matches(".win2k-menu") ? [...menu.children].map(listed) : undefined,
@@ -30,6 +31,7 @@ const listed = (line: Element) => {
  * @returns An object with `update()`, to call after adding or changing buttons.
  */
 export function overflow(bar: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return { update: () => {} };
   const more = el("button", {
     type: "button",
     class: "win2k-tool win2k-chevron",
@@ -48,30 +50,34 @@ export function overflow(bar: HTMLElement, { signal }: { signal?: AbortSignal } 
     ) as HTMLElement[];
 
   const update = () => {
+    if (!bar.clientWidth) return;
+    if (more.getAttribute("aria-expanded") === "true") more.setAttribute("aria-expanded", "false");
     for (const item of hidden) item.hidden = false;
     hidden.clear();
     more.hidden = false;
     const shown = items().filter((item) => !item.hidden);
     const rights = shown.map((item) => item.getBoundingClientRect().right);
     const end = bar.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(bar).paddingRight);
-    more.hidden = Math.max(...rights) <= end + 0.5;
+    more.hidden = !shown.length || Math.max(...rights) <= end + 0.5;
     if (more.hidden) return;
     const first = rights.findIndex((right) => right > end - more.offsetWidth);
-    for (const item of shown.slice(first)) {
-      item.hidden = true;
-      hidden.add(item);
-    }
-    // A line with nothing after it.
+    if (first < 0) return;
+    // A line with nothing after it (added first to preserve DOM order in `hidden`).
     const last = shown[first - 1];
     if (last?.matches(".win2k-separator")) {
       last.hidden = true;
       hidden.add(last);
+    }
+    for (const item of shown.slice(first)) {
+      item.hidden = true;
+      hidden.add(item);
     }
   };
   const fill = () => {
     if (more.getAttribute("aria-expanded") === "true") return;
     const entries = [...hidden].map((item) => (item.matches(".win2k-separator") ? ("-" as const) : entryOf(item)));
     while (entries[0] === "-") entries.shift();
+    while (entries.at(-1) === "-") entries.pop();
     menu.replaceChildren(...createMenu(entries).children);
     for (const item of menu.querySelectorAll(".win2k-menu-item")) (item as HTMLElement).tabIndex = -1;
   };

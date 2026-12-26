@@ -21,6 +21,9 @@ export function graph(
     signal?: AbortSignal;
   } = {},
 ) {
+  if (signal?.aborted) return { push: () => {} };
+  const top = Number.isFinite(max) && max > 0 ? max : 100;
+  const dx = Number.isFinite(step) && step > 0 ? step : 2;
   const svg = box.querySelector("svg");
   const lines = [...box.querySelectorAll("polyline")].map((line) => ({
     line,
@@ -32,13 +35,13 @@ export function graph(
     const width = box.clientWidth;
     if (!count || !width) return;
     // The newest value is at x = 0, the middle of the last pixel.
-    svg?.setAttribute("viewBox", `${0.5 - width} 0 ${width} ${max}`);
+    svg?.setAttribute("viewBox", `${0.5 - width} 0 ${width} ${top}`);
     svg?.setAttribute("preserveAspectRatio", "none");
     for (const { line, values } of lines) {
-      const shown = values.slice(-Math.ceil(width / step) - 1);
-      line.setAttribute("points", shown.map((y, i) => `${(i + 1 - shown.length) * step},${max - y}`).join(" "));
+      const shown = values.slice(-Math.ceil(width / dx) - 1);
+      line.setAttribute("points", shown.map((y, i) => `${(i + 1 - shown.length) * dx},${top - y}`).join(" "));
     }
-    box.style.setProperty("--_shift", `${(count * step) % GRID}px`);
+    box.style.setProperty("--_shift", `${(count * dx) % GRID}px`);
   };
   const observer = new ResizeObserver(draw);
   observer.observe(box);
@@ -49,7 +52,8 @@ export function graph(
     push: (...next: number[]) => {
       count++;
       lines.forEach(({ values }, i) => {
-        values.push(Math.min(max, Math.max(0, next[i] || 0)));
+        const v = next[i];
+        values.push(Number.isFinite(v) ? Math.min(top, Math.max(0, v as number)) : 0);
         if (values.length > KEPT) values.shift();
       });
       draw();

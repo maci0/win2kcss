@@ -187,13 +187,18 @@
 }
 
 /* Taskbar buttons press flat and never take the default ring. */
-:is(.win2k-start, .win2k-task):is(:focus, :active) {
+:is(.win2k-start, .win2k-task):is(:focus, :active:not(:disabled, [aria-disabled="true"])) {
   border: var(--win2k-edge) solid transparent;
   padding: 1px var(--_pr) 0 var(--_pl);
   background: var(--win2k-raised), var(--sys-face);
 }
 
-:is(.win2k-start, .win2k-task):is([aria-expanded="true"], [aria-pressed="true"], [aria-current], :active) {
+:is(.win2k-start, .win2k-task):is(
+  [aria-expanded="true"],
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]),
+  :active:not(:disabled, [aria-disabled="true"])
+) {
   padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
   background: var(--win2k-pressed), var(--sys-face);
 }
@@ -218,7 +223,7 @@
   text-overflow: ellipsis;
 }
 
-.win2k-task:is([aria-pressed="true"], [aria-current]) {
+.win2k-task:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
   background:
     var(--win2k-pressed),
     var(--_w) 0 0 / 100% var(--win2k-px) no-repeat padding-box,
@@ -227,10 +232,18 @@
 }
 
 /* Attention flash: toggle this class. */
-.win2k-flash {
+.win2k-flash,
+.win2k-task.win2k-flash:focus {
   background: var(--win2k-raised), var(--sys-sel);
   color: var(--sys-sel-text);
   forced-color-adjust: none;
+}
+.win2k-task.win2k-flash:is(
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"]),
+  :active:not(:disabled, [aria-disabled="true"])
+) {
+  color: var(--sys-text);
 }
 
 /* Small tool buttons between Start and the windows. */
@@ -275,7 +288,7 @@
 
 .win2k-tray-icon::before {
   position: absolute;
-  inset: -4px;
+  inset: min(-4px, (16px - var(--win2k-target)) / 2);
   content: "";
 }
 

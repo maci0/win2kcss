@@ -42,6 +42,7 @@
 .win2k-tool,
 .win2k-edit,
 .win2k-select,
+.win2k-label,
 .win2k-groupbox,
 .win2k-tooltip {
   color: var(--sys-text);
@@ -134,8 +135,7 @@
   min-height: max(18px, calc(var(--win2k-font-size) + 7px));
   margin-bottom: 1px;
   padding: 0 2px;
-  overflow: clip;
-  overflow-clip-margin: 5px;
+  overflow-x: clip;
   background: linear-gradient(90deg, var(--_from) 40px, var(--_to) 0); /* behind the icon, and the buttons */
   color: var(--sys-title-text);
   font-weight: 700;
@@ -227,8 +227,10 @@
 .win2k-titlebar-btn:disabled {
   color: var(--sys-gray-text);
 }
-.win2k-titlebar-btn:disabled::after {
-  filter: drop-shadow(var(--win2k-px) var(--win2k-px) 0 var(--sys-hilight));
+@media (forced-colors: none) {
+  .win2k-titlebar-btn:disabled::after {
+    filter: drop-shadow(var(--win2k-px) var(--win2k-px) 0 var(--sys-hilight));
+  }
 }
 
 /* Plain boxes, which stay sharp at every scale. */
@@ -435,7 +437,7 @@
   padding: 1px 6px 0;
 }
 
-.win2k-menubar-item:is(:hover, :focus-visible) {
+.win2k-menubar-item:is(:hover, :focus-visible):where(:not(:disabled, [aria-disabled="true"])) {
   background: var(--win2k-raised-thin);
 }
 .win2k-menubar-item:focus-visible {
@@ -509,7 +511,7 @@
   font-weight: 700;
 }
 
-.win2k-menu-item > img {
+.win2k-menu-item > :is(img, svg) {
   width: 16px;
   height: 16px;
   margin: 0 -1.1em 0 -16px;
@@ -565,8 +567,7 @@
 
 [aria-expanded="true"] + .win2k-menu,
 [aria-expanded="true"] > .win2k-menu,
-:hover > [aria-haspopup]:not([aria-expanded]) + .win2k-menu,
-:focus-within > [aria-haspopup]:not([aria-expanded]) + .win2k-menu {
+:where(:hover, :focus-within) > [aria-haspopup]:where(:not([aria-expanded])) + .win2k-menu {
   display: block;
 }
 
@@ -601,6 +602,9 @@
   padding: 2px 11px;
   background-clip: padding-box;
   background-origin: padding-box;
+}
+.win2k-button[aria-pressed="true"]:is(.win2k-default, :focus):where(:not(:disabled, [aria-disabled="true"])) {
+  padding: 3px 10px 1px 12px;
 }
 
 .win2k-button:active:where(:not(:disabled, [aria-disabled="true"])) {
@@ -648,13 +652,18 @@
   background: var(--win2k-raised-thin);
 }
 
-.win2k-tool:is(:active, [aria-pressed="true"], [aria-expanded="true"], [aria-current]) {
+.win2k-tool:is(
+  :active:where(:not(:disabled, [aria-disabled="true"])),
+  [aria-pressed="true"],
+  [aria-expanded="true"],
+  [aria-current]:where(:not([aria-current="false"]))
+) {
   padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
   background: var(--win2k-sunken-thin);
 }
 
-.win2k-tool[aria-pressed="true"]:is(:not(:hover), :disabled),
-.win2k-tool[aria-current]:not(:hover) {
+.win2k-tool[aria-pressed="true"]:is(:not(:hover), :disabled, [aria-disabled="true"]),
+.win2k-tool[aria-current]:not([aria-current="false"], :hover) {
   background: var(--win2k-sunken-thin), var(--win2k-dither);
 }
 
@@ -664,9 +673,14 @@
 }
 
 .win2k-tool:is(:disabled, [aria-disabled="true"]) {
-  background: none;
   color: var(--sys-gray-text);
   text-shadow: 1px 1px var(--sys-hilight);
+}
+.win2k-tool:is(:disabled, [aria-disabled="true"]):not(
+  [aria-pressed="true"],
+  [aria-current]:not([aria-current="false"])
+) {
+  background: none;
 }
 
 :is(.win2k-tool, .win2k-button, .win2k-menu-item):is(:disabled, [aria-disabled="true"]) > :is(img, svg) {
@@ -936,6 +950,14 @@ textarea.win2k-edit {
     opacity: 0;
     cursor: var(--win2k-cursor-arrow, default);
   }
+  .win2k-edit[list]::-webkit-list-button {
+    width: 16px;
+    height: 100%;
+    margin: 0 -19px 0 3px;
+    padding: 0;
+    opacity: 0;
+    cursor: var(--win2k-cursor-arrow, default);
+  }
 
   /* Focus fills the value with selection color. */
   .win2k-select:focus-visible {
@@ -980,12 +1002,15 @@ textarea.win2k-edit {
       background: none;
       color: inherit;
     }
-    .win2k-select option:is(:hover, :focus, :checked) {
+    .win2k-select option:where(:not(:disabled)):is(:hover, :focus, :checked) {
       outline: 0;
       background: var(--sys-sel);
       color: var(--sys-sel-text);
     }
-    .win2k-select:has(option:hover) option:checked:not(:hover) {
+    .win2k-select option:disabled {
+      color: var(--sys-gray-text);
+    }
+    .win2k-select:has(option:not(:disabled):hover) option:checked:not(:hover) {
       background: none;
       color: inherit;
     }
@@ -1075,30 +1100,30 @@ textarea.win2k-edit {
         linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
         var(--sys-shadow);
     }
-  }
-  ::-webkit-scrollbar-button:vertical:decrement {
-    --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px;
-  }
-  ::-webkit-scrollbar-button:vertical:increment {
-    --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px;
-  }
-  ::-webkit-scrollbar-button:horizontal:decrement {
-    --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px;
-  }
-  ::-webkit-scrollbar-button:horizontal:increment {
-    --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px;
-  }
-  ::-webkit-scrollbar-button:vertical:decrement:disabled {
-    --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px no-repeat, var(--_lit-up) 5px 6px / 7px 4px;
-  }
-  ::-webkit-scrollbar-button:vertical:increment:disabled {
-    --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px no-repeat, var(--_lit-down) 5px 7px / 7px 4px;
-  }
-  ::-webkit-scrollbar-button:horizontal:decrement:disabled {
-    --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px no-repeat, var(--_lit-left) 6px 5px / 4px 7px;
-  }
-  ::-webkit-scrollbar-button:horizontal:increment:disabled {
-    --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px no-repeat, var(--_lit-right) 7px 5px / 4px 7px;
+    &::-webkit-scrollbar-button:vertical:decrement {
+      --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px;
+    }
+    &::-webkit-scrollbar-button:vertical:increment {
+      --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px;
+    }
+    &::-webkit-scrollbar-button:horizontal:decrement {
+      --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px;
+    }
+    &::-webkit-scrollbar-button:horizontal:increment {
+      --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px;
+    }
+    &::-webkit-scrollbar-button:vertical:decrement:disabled {
+      --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px no-repeat, var(--_lit-up) 5px 6px / 7px 4px;
+    }
+    &::-webkit-scrollbar-button:vertical:increment:disabled {
+      --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px no-repeat, var(--_lit-down) 5px 7px / 7px 4px;
+    }
+    &::-webkit-scrollbar-button:horizontal:decrement:disabled {
+      --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px no-repeat, var(--_lit-left) 6px 5px / 4px 7px;
+    }
+    &::-webkit-scrollbar-button:horizontal:increment:disabled {
+      --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px no-repeat, var(--_lit-right) 7px 5px / 4px 7px;
+    }
   }
 }
 
@@ -1107,7 +1132,7 @@ textarea.win2k-edit {
   .win2k,
   [data-theme="win2k"],
   [class*="win2k-"] {
-    scrollbar-color: var(--sys-face) var(--sys-scrollbar);
+    scrollbar-color: var(--sys-face) color-mix(in srgb, var(--sys-hilight) 50%, var(--sys-scrollbar));
   }
 }
 
@@ -1127,8 +1152,8 @@ textarea.win2k-edit {
   }
   /* Repeated [class] outweighs pressed states in other sheets. */
   [class][class][class*="win2k-"]:is(
-    [aria-pressed="true"]:not(.win2k-icon),
-    :is(.win2k-tool, .win2k-task, .win2k-place)[aria-current],
+    [aria-pressed="true"]:not(.win2k-icon, .win2k-thumb),
+    :is(.win2k-tool, .win2k-task, .win2k-place)[aria-current]:not([aria-current="false"]),
     .win2k-menubar-item[aria-expanded="true"]
   ) {
     background: Highlight;

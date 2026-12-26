@@ -49,6 +49,10 @@ export function listview<T>(
   box: HTMLElement,
   { columns, sort, icon, compact, empty = "", signal }: ListViewOptions<T>,
 ) {
+  if (signal?.aborted) {
+    const noop = () => {};
+    return { setItems: noop, sort: noop, select: noop, selected: () => undefined as T | undefined };
+  }
   let items: T[] = [];
   const rows: Map<number, HTMLElement> = new Map();
   let at = -1;
@@ -69,7 +73,7 @@ export function listview<T>(
     return el(
       "div",
       { class: column.numeric ? "win2k-header-item win2k-listview-number" : "win2k-header-item", role: "columnheader" },
-      button || column.label,
+      button || el("span", { text: column.label }),
       sizer(i),
     );
   });
@@ -94,12 +98,14 @@ export function listview<T>(
           if (!keep) size(before);
           else if (widths[i] !== before) sized();
         },
+        signal,
       );
     });
     grip.addEventListener("dblclick", () => {
-      const cells = [...rows.values()].map((row) => row.children[i] as HTMLElement);
+      const cells = [...rows.values()].map((row) => row.children[i] as HTMLElement | undefined).filter(Boolean);
+      if (!cells.length) return;
       box.style.setProperty("--_cols", widths.map((width, c) => (c === i ? "max-content" : `${width}px`)).join(" "));
-      size(Math.max(...cells.map((cell) => cell.offsetWidth)));
+      size(Math.max(...cells.map((cell) => (cell as HTMLElement).offsetWidth)));
       sized();
     });
     return grip;
@@ -169,13 +175,14 @@ export function listview<T>(
 
   /** Reads the row height from the sheet and picks the layout. */
   const measure = () => {
-    if (!box.clientWidth || !items.length) return;
+    if (!box.clientWidth) return;
     const small = compact !== undefined && box.clientWidth < NARROW;
     if (small !== narrow) {
       narrow = small;
       box.classList.toggle("win2k-listview-compact", narrow);
-      clear();
+      if (items.length) clear();
     }
+    if (!items.length) return;
     const probe = rows.values().next().value ?? body.appendChild(makeRow(0));
     if (probe.offsetHeight !== height) {
       height = probe.offsetHeight;
@@ -195,10 +202,13 @@ export function listview<T>(
     const top = at * height;
     const view = box.clientHeight - headHeight();
     if (top < box.scrollTop) box.scrollTop = top;
-    else if (top + height > box.scrollTop + view) box.scrollTop = top + height - view;
+    else if (view >= height && top + height > box.scrollTop + view) box.scrollTop = top + height - view;
     draw();
-    rows.get(at)?.setAttribute("aria-selected", "true");
-    box.setAttribute("aria-activedescendant", `${base}-${at}`);
+    const row = rows.get(at);
+    if (row) {
+      row.setAttribute("aria-selected", "true");
+      box.setAttribute("aria-activedescendant", row.id);
+    } else box.removeAttribute("aria-activedescendant");
     if (changed) emit(box, "change", { items: [items[at]] });
   };
 
@@ -255,7 +265,7 @@ export function listview<T>(
   body.addEventListener("pointerdown", (event) => {
     touch = event.pointerType === "touch";
     // A finger may be scrolling; its click selects.
-    if (!touch && indexAt(event) >= 0) go(indexAt(event));
+    if (!touch && event.button === 0 && !onControl(event) && indexAt(event) >= 0) go(indexAt(event));
   });
   body.addEventListener("click", (event) => {
     if (indexAt(event) < 0 || onControl(event)) return;
@@ -275,14 +285,16 @@ export function listview<T>(
       const to = {
         ArrowDown: at + 1,
         ArrowUp: Math.max(at, 1) - 1,
-        PageDown: at + page,
+        PageDown: at < 0 ? 0 : at + page,
         PageUp: at - page,
         Home: 0,
         End: items.length - 1,
       }[key];
       if (to !== undefined) go(to);
-      else if (key === "Enter") activate();
-      else if (key.length === 1) {
+      else if (key === "Enter") {
+        if (at < 0) return;
+        activate();
+      } else if (key.length === 1) {
         const names = items.map((item, i) => {
           const name = columns[0]?.cell(item) ?? "";
           return { i, textContent: typeof name === "string" ? name : name.textContent };

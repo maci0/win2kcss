@@ -26,7 +26,7 @@
   <li>Focus shows on every control: caret in fields, dotted outline elsewhere.</li>
   <li>State comes from ARIA and native attributes, so visual state matches screen readers.</li>
   <li>Forced colors mode uses the reader's palette.</li>
-  <li>Only indeterminate progress bars and minimize/restore/maximize title-bar zooms animate; both stop under <code>prefers-reduced-motion</code>.</li>
+  <li>Indeterminate progress bars, minimize/restore/maximize title-bar zooms, logon/startup banners, file-copy animations, submenu slides, and screen savers all stop or render static under <code>prefers-reduced-motion</code>.</li>
 </ul>
 <h2>Where the pixels come from</h2>
 <p>Common controls (tabs, trees, list views, status bars, trackbars) were measured from <code>comctl32.dll</code> 5.81 and colors from Windows 2000 setup files. Frames, push buttons, menus, and scroll bars were measured from Wine's documented <code>DrawEdge</code> and <code>DrawFrameControl</code> behavior. The taskbar, Start menu, file dialogs, and icon-to-text spacing were matched against <a href="https://guidebookgallery.org/screenshots/win2000pro">screenshots</a>. <a href="../xp/">Windows XP Classic</a> lists its own sources. If a pixel differs from Windows 2000, <a href="https://github.com/maci0/win2kcss/issues">open an issue</a>.</p>

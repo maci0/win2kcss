@@ -176,6 +176,7 @@ export function paint(win: HTMLElement, helpers: { about: () => unknown; close: 
 
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 && event.button !== 2) return;
     const [x = 0, y = 0] = pos(event);
     activeColor = event.button === 2 ? bg : fg;
     if (tool === "eyedropper") {
@@ -246,7 +247,13 @@ export function paint(win: HTMLElement, helpers: { about: () => unknown; close: 
     snapshot = null;
   };
   canvas.addEventListener("pointerup", endDraw);
-  canvas.addEventListener("pointercancel", endDraw);
+  canvas.addEventListener("pointercancel", () => {
+    if (drawing && snapshot) {
+      ctx.putImageData(snapshot, 0, 0);
+      history.pop();
+    }
+    endDraw();
+  });
   canvas.addEventListener("pointerleave", () => {
     if (!drawing) coordsEl.textContent = "";
   });

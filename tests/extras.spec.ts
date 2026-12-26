@@ -359,13 +359,19 @@ test("--win2k-graph-grid exposes the 12px grid token and honors --win2k-graph-gr
     `<div id="default" style="width:24px;height:24px;background:var(--win2k-graph-grid),#000"></div>
      <div id="custom" class="win2k" style="--win2k-graph-grid-color:#004400;width:24px;height:24px;background:var(--win2k-graph-grid),#000"></div>`,
   );
-  const sample = async (id: string) => {
+  const check = async (id: string, gridColor: string) => {
     const box = await page.locator(id).boundingBox();
     if (!box) throw new Error(`no ${id}`);
-    return colors(page, { x: Math.round(box.x), y: Math.round(box.y) + 11, width: 12, height: 1 });
+    const [x, y] = [Math.round(box.x), Math.round(box.y)];
+    const hLine = (await colors(page, { x, y: y + 11, width: 12, height: 1 })).flat();
+    expect(hLine.length).toBe(12);
+    expect(hLine.every((c) => c === gridColor)).toBe(true);
+    const vLine = (await colors(page, { x: x + 11, y, width: 1, height: 12 })).flat();
+    expect(vLine.length).toBe(12);
+    expect(vLine.every((c) => c === gridColor)).toBe(true);
+    const interior = (await colors(page, { x: x + 5, y: y + 5, width: 1, height: 1 })).flat();
+    expect(interior).toEqual(["0,0,0"]);
   };
-  const def = await sample("#default");
-  expect(def.every(([c]) => c === "0,128,64")).toBe(true);
-  const custom = await sample("#custom");
-  expect(custom.every(([c]) => c === "0,68,0")).toBe(true);
+  await check("#default", "0,128,64");
+  await check("#custom", "0,68,0");
 });

@@ -9,14 +9,17 @@ import { track } from "./drag.js";
  */
 export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: AbortSignal } = {}) {
   const head = table.tHead;
-  if (!head) return;
+  if (!head || signal?.aborted) return;
   let suppressClick = false;
+  let clearTimer = 0;
+  signal?.addEventListener("abort", () => clearTimeout(clearTimer));
 
   head.addEventListener(
     "click",
     (event) => {
       if (!suppressClick) return;
       suppressClick = false;
+      clearTimeout(clearTimer);
       event.preventDefault();
       event.stopImmediatePropagation();
     },
@@ -40,9 +43,10 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
       let ghost: HTMLElement | null = null;
       let mark: HTMLElement | null = null;
       let target = from;
+      const captureTarget = (closest(down, "th > button") as HTMLElement | null) ?? th;
 
       track(
-        th,
+        captureTarget,
         down,
         (dx) => {
           if (!ghost) {
@@ -79,9 +83,10 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
           mark?.remove();
           if (!dragged) return;
           suppressClick = true;
-          queueMicrotask(() => {
+          clearTimeout(clearTimer);
+          clearTimer = window.setTimeout(() => {
             suppressClick = false;
-          });
+          }, 0);
           if (!keep || target === from) return;
           const moveCell = (r: HTMLTableRowElement) => {
             if (r.cells.length !== boxes.length) return;
@@ -93,8 +98,10 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
           };
           moveCell(row);
           for (const body of table.tBodies) for (const r of body.rows) moveCell(r);
+          if (table.tFoot) for (const r of table.tFoot.rows) moveCell(r);
           emit(table, "move", { from, to: target });
         },
+        signal,
       );
     },
     { signal },
@@ -107,12 +114,13 @@ export function reorderColumns(table: HTMLTableElement, { signal }: { signal?: A
  * Escape cancels a drag. Emits `win2k:move` on `rebar` with `{ band, from, to }`.
  */
 export function reorderBands(rebar: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return;
   const bands = () => [...rebar.querySelectorAll(":scope > .win2k-toolbar")] as HTMLElement[];
 
   for (const band of bands()) {
     const grip = band.querySelector(":scope > .win2k-gripper");
-    if (grip instanceof HTMLElement && !grip.hasAttribute("tabindex")) {
-      grip.tabIndex = 0;
+    if (grip instanceof HTMLElement) {
+      if (!grip.hasAttribute("tabindex")) grip.tabIndex = 0;
       if (!grip.hasAttribute("role")) grip.setAttribute("role", "button");
       if (!grip.hasAttribute("aria-label")) {
         grip.setAttribute("aria-label", `Move ${band.getAttribute("aria-label") ?? "toolbar"}`);
@@ -177,6 +185,11 @@ export function reorderBands(rebar: HTMLElement, { signal }: { signal?: AbortSig
         (dx, dy) => {
           if (!ghost) {
             ghost = band.cloneNode(true) as HTMLElement;
+            ghost.removeAttribute("id");
+            for (const dup of ghost.querySelectorAll("[id]")) dup.removeAttribute("id");
+            for (const radio of ghost.querySelectorAll('input[type="radio"][name]')) radio.removeAttribute("name");
+            ghost.inert = true;
+            ghost.setAttribute("aria-hidden", "true");
             ghost.classList.add("win2k-drag-ghost");
             ghost.style.width = `${rect.width}px`;
             ghost.style.height = `${rect.height}px`;
@@ -201,7 +214,7 @@ export function reorderBands(rebar: HTMLElement, { signal }: { signal?: AbortSig
           target = best;
           const tb = boxes[best];
           if (mark && tb) {
-            mark.style.left = `${tb.left}px`;
+            mark.style.left = `${best > from ? tb.right - 3 : tb.left}px`;
             mark.style.top = `${tb.top}px`;
             mark.style.width = "3px";
             mark.style.height = `${tb.height}px`;
@@ -212,6 +225,7 @@ export function reorderBands(rebar: HTMLElement, { signal }: { signal?: AbortSig
           mark?.remove();
           if (keep && target !== from) place(band, from, target);
         },
+        signal,
       );
     },
     { signal },

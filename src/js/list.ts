@@ -20,12 +20,14 @@ export function typeahead<T extends { textContent: string | null } = HTMLElement
   let at = 0;
   return (key, items, from) => {
     const now = performance.now();
-    typed = now - at > TYPING ? key : typed + key;
+    const low = key.toLowerCase();
+    typed = now - at > TYPING ? low : typed + low;
     at = now;
     // Repeated single letter cycles through matching items.
     const same = [...typed].every((c) => c === typed[0]);
-    const want = (same ? key : typed).toLowerCase();
-    const start = same ? from + 1 : from;
+    const want = same ? low : typed;
+    const base = Math.max(0, from);
+    const start = same ? (from >= 0 ? (from + 1) % (items.length || 1) : 0) : base;
     const order = [...items.slice(start), ...items.slice(0, start)];
     return order.find((item) => item.textContent?.trim().toLowerCase().startsWith(want));
   };
@@ -44,6 +46,7 @@ export function typeahead<T extends { textContent: string | null } = HTMLElement
  * `<input type="checkbox" tabindex="-1">` of the row, which fires its own `change`.
  */
 export function listbox(box: HTMLElement, { signal }: Options = {}) {
+  if (signal?.aborted) return { select: () => {}, selected: () => [] as HTMLElement[] };
   const items = () =>
     ([...box.querySelectorAll('[role="option"], tbody > tr')] as HTMLElement[]).filter(
       (item) => !item.hidden && item.getAttribute("aria-disabled") !== "true",
@@ -58,11 +61,14 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
   const select = (item: HTMLElement | undefined, mode: "only" | "toggle" | "range" | "none" = "only") => {
     if (!item) return;
     const all = items();
+    const index = all.indexOf(item);
+    if (index < 0) return;
     const before = selected();
     box.setAttribute("aria-activedescendant", idOf(item));
     item.scrollIntoView({ block: "nearest" });
     if (mode === "range" && multiple()) {
-      const ends = [all.indexOf(anchor ?? item), all.indexOf(item)].sort((a, b) => a - b);
+      const a = anchor ? all.indexOf(anchor) : -1;
+      const ends = [a >= 0 ? a : index, index].sort((x, y) => x - y);
       all.forEach((other, i) => {
         other.setAttribute("aria-selected", String(i >= (ends[0] ?? 0) && i <= (ends[1] ?? 0)));
       });
@@ -71,6 +77,8 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
       anchor = item;
     } else if (mode !== "none" || !multiple()) {
       for (const other of all) other.setAttribute("aria-selected", String(other === item));
+      anchor = item;
+    } else if (!anchor || !all.includes(anchor)) {
       anchor = item;
     }
     const after = selected();
@@ -97,7 +105,9 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
 
   /** Whether a click is on the check box, which is drawn left of the item. */
   const beside = (event: MouseEvent, item?: HTMLElement) =>
-    item?.hasAttribute("aria-checked") === true && event.clientX < item.getBoundingClientRect().left;
+    event.detail > 0 &&
+    item?.hasAttribute("aria-checked") === true &&
+    event.clientX < item.getBoundingClientRect().left;
 
   if (!box.hasAttribute("tabindex")) box.tabIndex = 0;
   box.addEventListener(
@@ -105,6 +115,7 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
     (event) => {
       const item = hit(event);
       if (closest(event, 'input[type="checkbox"]')) {
+        if (item && !current()) box.setAttribute("aria-activedescendant", idOf(item));
         if (event.detail) box.focus({ preventScroll: true }); // The keys belong to the list.
       } else if (beside(event, item)) check(item);
       else select(item, event.shiftKey ? "range" : event.ctrlKey || event.metaKey ? "toggle" : "only");
@@ -129,7 +140,7 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
   box.addEventListener(
     "keydown",
     (event) => {
-      if (event.target !== box || event.altKey) return;
+      if (event.target !== box || event.altKey || (event.metaKey && event.key.toLowerCase() !== "a")) return;
       const all = items();
       const now = current();
       const at = now ? all.indexOf(now) : -1;
@@ -149,7 +160,7 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
       else if (key === "Enter") {
         if (!now) return;
         activate(now);
-      } else if (key === "a" && event.ctrlKey && multiple()) {
+      } else if (key.toLowerCase() === "a" && (event.ctrlKey || event.metaKey) && multiple()) {
         anchor = all[0];
         select(all[last], "range");
       } else if (key.length === 1 && !event.ctrlKey && !event.metaKey) select(find(key, all, at));
@@ -169,10 +180,17 @@ export function listbox(box: HTMLElement, { signal }: Options = {}) {
  * updates `aria-selected` and emits `win2k:change`.
  */
 export function icons(root: HTMLElement, { signal }: Options = {}) {
+  if (signal?.aborted) return;
   const selector = ".win2k-icon, .win2k-thumb";
-  const all = () => [...root.querySelectorAll(selector)] as HTMLElement[];
+  const all = () =>
+    ([...root.querySelectorAll(selector)] as HTMLElement[]).filter(
+      (icon) => !icon.hidden && !icon.matches(':disabled, [aria-disabled="true"]') && !icon.closest("[inert]"),
+    );
   const find = typeahead();
-  const hit = (event: Event) => closest(event, selector) as HTMLElement | null;
+  const hit = (event: Event) => {
+    const icon = closest(event, selector);
+    return icon instanceof HTMLElement && all().includes(icon) ? icon : null;
+  };
   const activate = (icon: Element | null) => icon && emit(icon, "activate");
   const trackSelection = root.classList.contains("win2k-thumbs");
 
@@ -193,14 +211,16 @@ export function icons(root: HTMLElement, { signal }: Options = {}) {
     if (changed) emit(root, "change", { item: icon });
   };
 
-  all().forEach((icon, i) => {
-    icon.tabIndex = i === 0 ? 0 : -1;
+  const list = all();
+  const initial = list.find((icon) => icon.getAttribute("aria-selected") === "true") ?? list[0];
+  for (const icon of list) {
+    icon.tabIndex = icon === initial ? 0 : -1;
     // Icon mask for selected-state dither.
     if (icon.classList.contains("win2k-icon")) {
       const { src } = icon.querySelector("img") ?? {};
       if (src) icon.style.setProperty("--win2k-icon", `url("${CSS.escape(src)}")`);
     }
-  });
+  }
   root.addEventListener(
     "click",
     (event) => {

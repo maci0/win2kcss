@@ -1,6 +1,7 @@
 /** The programs of the demo desktop. Windows, menus and lists come from the library. */
 import {
   analogClock,
+  arrange,
   cascade,
   clamp,
   contextMenu,
@@ -51,6 +52,7 @@ const tzMapCtrl = timeZoneMap($("#date-tzmap"), { offset: localOffsetHours });
 area.classList.remove("win2k-desktop");
 enhance();
 area.classList.add("win2k-desktop");
+arrange($("#desktop > .win2k-icons"));
 
 const small = matchMedia("(width < 600px)");
 const windowsById: Map<string, HTMLElement> = new Map();
@@ -178,8 +180,29 @@ $("#date-tzmap").addEventListener("win2k:change", (event) => {
   const detail = (event as CustomEvent<{ offset: number }>).detail;
   if (detail) applyTz(detail.offset);
 });
+const dateWin = $("#date");
+let dateTimer = 0;
+const syncDateTick = () => {
+  clearInterval(dateTimer);
+  dateTimer = 0;
+  if (!dateWin.hidden) {
+    syncDigital();
+    dateTimer = window.setInterval(() => {
+      if (dateWin.hidden) {
+        clearInterval(dateTimer);
+        dateTimer = 0;
+        return;
+      }
+      syncDigital();
+    }, 1000);
+  }
+};
 applyTz(localOffsetHours);
-setInterval(syncDigital, 1000);
+dateWin.addEventListener("win2k:open", syncDateTick);
+dateWin.addEventListener("win2k:close", () => {
+  clearInterval(dateTimer);
+  dateTimer = 0;
+});
 
 /** Copies, or says why not. */
 async function copy(text: string, what: string) {
@@ -428,20 +451,32 @@ if (shared) open("display");
 /* ===== Screen Saver in Display Properties ===== */
 
 const saverCanvas = find("#saver-canvas", HTMLCanvasElement);
+const saverPage = $("#display-saver");
 const saverKind = find("#saver-kind", HTMLSelectElement);
 const saverText = find("#saver-text", HTMLInputElement);
 const saverMarqueeRow = $("#saver-marquee-row");
 const saverPreviewBtn = find("#saver-preview", HTMLButtonElement);
 const saverCtrl = screenSaver(saverCanvas, { kind: "starfield", text: saverText.value });
+const syncSaverRun = () => {
+  if (!displayWin.hidden && !saverPage.hidden) saverCtrl.start();
+  else saverCtrl.stop();
+};
 const syncSaverUi = () => {
   const kind = saverKind.value as "none" | "starfield" | "marquee" | "pipes";
   saverCtrl.setKind(kind);
   saverMarqueeRow.hidden = kind !== "marquee";
   saverPreviewBtn.disabled = kind === "none";
+  syncSaverRun();
 };
 saverKind.addEventListener("change", syncSaverUi);
-saverText.addEventListener("input", () => saverCtrl.setText(saverText.value || "Windows 2000"));
+saverText.addEventListener("input", () => {
+  saverCtrl.setText(saverText.value || "Windows 2000");
+  syncSaverRun();
+});
 saverPreviewBtn.addEventListener("click", () => saverCtrl.preview());
+displayWin.addEventListener("win2k:open", syncSaverRun);
+displayWin.addEventListener("win2k:close", () => saverCtrl.stop());
+displayWin.addEventListener("win2k:change", syncSaverRun);
 syncSaverUi();
 
 /* ===== Task Manager ===== */

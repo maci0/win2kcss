@@ -10,6 +10,7 @@ export function switcher(
   desktop: { windows: () => HTMLElement[]; open: (win: HTMLElement) => void },
   { signal }: { signal?: AbortSignal } = {},
 ) {
+  if (signal?.aborted) return;
   let list: HTMLElement[] = [];
   let at = 0;
   let panel: HTMLElement | undefined;

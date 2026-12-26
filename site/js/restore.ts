@@ -2,11 +2,12 @@
 (() => {
   const root = document.documentElement;
   try {
-    const { accessible, colors, flat, welcome, xp } = JSON.parse(localStorage.getItem("win2kcss") ?? "{}");
+    const { accessible, colors, flat, still, welcome, xp } = JSON.parse(localStorage.getItem("win2kcss") ?? "{}");
     root.classList.toggle("win2k-accessible", accessible === true);
     root.classList.toggle("win2k-xp", xp === true);
     if (welcome === false) root.classList.add("no-welcome");
     if (flat === true) root.style.setProperty("--win2k-title-fade", "0%");
+    if (still === true) root.style.setProperty("--win2k-menu-slide", "0s");
     for (const [name, value] of Object.entries(colors ?? {})) {
       if (
         (/^--sys-[a-z-]+$/.test(name) && /^#[0-9a-f]{6}$/i.test(String(value))) ||

@@ -1,5 +1,5 @@
 /** Dual-list transfer control (Customize Toolbar / column chooser). */
-import { closest, emit } from "./dom.js";
+import { closest, emit, idOf } from "./dom.js";
 
 /**
  * Wires a `.win2k-transfer` container with two `.win2k-listbox` lists and action
@@ -8,12 +8,15 @@ import { closest, emit } from "./dom.js";
  * emits `win2k:change` with `{ action, items }`.
  */
 export function transfer(root: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return;
   const lists = [...root.querySelectorAll('.win2k-listbox[role="listbox"]')] as HTMLElement[];
   const [source, target] = lists;
   if (!source || !target) return;
 
   const opts = (box: HTMLElement) =>
-    ([...box.querySelectorAll('[role="option"]')] as HTMLElement[]).filter((o) => !o.hidden);
+    ([...box.querySelectorAll('[role="option"]')] as HTMLElement[]).filter(
+      (o) => !o.hidden && o.getAttribute("aria-disabled") !== "true",
+    );
   const picked = (box: HTMLElement) => opts(box).filter((o) => o.getAttribute("aria-selected") === "true");
   const btn = (action: string) => root.querySelector(`[data-transfer="${action}"]`) as HTMLButtonElement | null;
 
@@ -46,12 +49,12 @@ export function transfer(root: HTMLElement, { signal }: { signal?: AbortSignal }
       to.append(item);
     }
     const last = moving.at(-1);
-    if (last?.id) to.setAttribute("aria-activedescendant", last.id);
+    if (last) to.setAttribute("aria-activedescendant", idOf(last));
     const remain = opts(from);
     const next = remain[Math.min(firstIdx, remain.length - 1)];
     if (next) {
       next.setAttribute("aria-selected", "true");
-      if (next.id) from.setAttribute("aria-activedescendant", next.id);
+      from.setAttribute("aria-activedescendant", idOf(next));
     } else from.removeAttribute("aria-activedescendant");
     sync();
     emit(root, "change", { action, items: moving });
@@ -91,17 +94,28 @@ export function transfer(root: HTMLElement, { signal }: { signal?: AbortSignal }
   source.addEventListener(
     "win2k:activate",
     (event) => {
-      if (event.target instanceof HTMLElement) move(source, target, [event.target], "add");
+      const item = event.target;
+      if (item instanceof HTMLElement && opts(source).includes(item)) move(source, target, [item], "add");
     },
     { signal },
   );
   target.addEventListener(
     "win2k:activate",
     (event) => {
-      if (event.target instanceof HTMLElement) move(target, source, [event.target], "remove");
+      const item = event.target;
+      if (item instanceof HTMLElement && opts(target).includes(item)) move(target, source, [item], "remove");
     },
     { signal },
   );
-  for (const box of [source, target]) box.addEventListener("win2k:change", sync, { signal });
+  for (const box of [source, target]) {
+    box.addEventListener(
+      "win2k:change",
+      (event) => {
+        event.stopPropagation();
+        sync();
+      },
+      { signal },
+    );
+  }
   sync();
 }

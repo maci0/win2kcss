@@ -11,6 +11,10 @@ import { track } from "./drag.js";
  * reverts the drop).
  */
 export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) {
+    const noop = () => {};
+    return { select: noop, selected: () => [] as HTMLElement[], arrange: noop };
+  }
   /** Cells that icons were dragged to. */
   const spots: Map<HTMLElement, { x: number; y: number }> = new Map();
   let ghosts: HTMLElement[] = [];
@@ -59,6 +63,10 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
   const place = () => {
     const { across, down } = grid();
     for (const [cell, { x, y }] of spots) {
+      if (!cell.isConnected || !root.contains(cell)) {
+        spots.delete(cell);
+        continue;
+      }
       const fits = x < across && y < down;
       cell.style.gridArea = fits ? `${y + 1} / ${x + 1}` : "";
     }
@@ -66,12 +74,15 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
 
   const drop = (moved: HTMLElement[], dx: number, dy: number) => {
     const { width, height, across, down } = grid();
+    for (const cell of [...spots.keys()]) if (!cell.isConnected || !root.contains(cell)) spots.delete(cell);
     // The others stay where they are.
     for (const icon of all()) if (!spots.has(cellOf(icon))) spots.set(cellOf(icon), spotOf(icon));
-    const cells = moved.map(cellOf);
+    const live = moved.filter((icon) => icon.isConnected && root.contains(icon));
+    const cells = live.map(cellOf);
     const taken = new Set([...spots].filter(([cell]) => !cells.includes(cell)).map(([, { x, y }]) => `${x},${y}`));
     for (const cell of cells) {
-      const from = spots.get(cell) as { x: number; y: number };
+      const from = spots.get(cell);
+      if (!from) continue;
       const x = Math.min(Math.max(from.x + Math.round(dx / width), 0), across - 1);
       const y = Math.min(Math.max(from.y + Math.round(dy / height), 0), down - 1);
       const to = taken.has(`${x},${y}`) ? from : { x, y };
@@ -119,6 +130,7 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
         const go = root.dispatchEvent(new CustomEvent("win2k:move", { bubbles: true, cancelable: true, detail }));
         if (go) drop(moved, x, y);
       },
+      signal,
     );
   };
 
@@ -138,8 +150,8 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
         const top = Math.max(down.clientY + Math.min(dy, 0), box.top);
         const right = Math.min(down.clientX + Math.max(dx, 0), box.right);
         const bottom = Math.min(down.clientY + Math.max(dy, 0), box.bottom);
-        el.style.left = `${left - box.left}px`;
-        el.style.top = `${top - box.top}px`;
+        el.style.left = `${left - box.left - root.clientLeft + root.scrollLeft}px`;
+        el.style.top = `${top - box.top - root.clientTop + root.scrollTop}px`;
         el.style.width = `${right - left}px`;
         el.style.height = `${bottom - top}px`;
         select(
@@ -161,6 +173,7 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
           document.activeElement.blur();
         }
       },
+      signal,
     );
   };
 
@@ -193,7 +206,8 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
   root.addEventListener(
     "keydown",
     (event) => {
-      if (event.key !== "a" || !(event.ctrlKey || event.metaKey)) return;
+      if (event.key.toLowerCase() !== "a" || !(event.ctrlKey || event.metaKey)) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, [contenteditable]")) return;
       select(all());
       event.preventDefault();
     },

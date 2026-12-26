@@ -4,20 +4,26 @@
  * Forwards args (`--update-snapshots`); `--project=NAME` filters engines.
  */
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const all = ["chromium", "firefox", "webkit", "chromium-125", "chromium-150"];
 const { version } = await Bun.file(`${root}node_modules/@playwright/test/package.json`).json();
 
 /** The browser directory only the image has. */
 const inImage = existsSync("/ms-playwright");
 const image = `mcr.microsoft.com/playwright:v${version}-noble`;
-const option = "--project=";
-const chosen = process.argv.filter((arg) => arg.startsWith(option)).map((arg) => arg.slice(option.length));
+const chosen: string[] = [];
+const args: string[] = [];
+for (let i = 2; i < process.argv.length; i++) {
+  const arg = process.argv[i] as string;
+  if (arg.startsWith("--project=")) chosen.push(arg.slice("--project=".length));
+  else if (arg === "--project" && i + 1 < process.argv.length) chosen.push(process.argv[++i] as string);
+  else args.push(arg);
+}
 const unknown = chosen.find((name) => !all.includes(name));
 if (unknown !== undefined) throw new Error(`no project ${unknown}, only ${all.join(", ")}`);
 const parts = chosen.length > 0 ? chosen : all;
-const args = process.argv.slice(2).filter((arg) => !arg.startsWith(option));
 
 if (
   !inImage &&
@@ -33,6 +39,7 @@ const command = (part: string) => {
   return [
     ...["docker", "run", "--rm", "--init", "--ipc=host", "--network=none", "--cpus=2"],
     ...["--user", `${process.getuid?.()}:${process.getgid?.()}`, "--env", "HOME=/tmp", "--env", `TEST_PART=${part}`],
+    ...(process.env.CI ? ["--env", `CI=${process.env.CI}`] : []),
     ...["--volume", `${root}:/work`, "--workdir", "/work"],
     image,
     ...test,

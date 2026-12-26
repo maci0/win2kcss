@@ -73,16 +73,30 @@ function retarget(selector: Selector, nested = false): Result {
       return;
     } else if (part.type === "pseudo-class" && (part.kind === "is" || part.kind === "where" || part.kind === "has")) {
       const inner = part.selectors
-        .map((s) => retarget(s, nested || part.kind === "has"))
+        .map((s) => retarget(s, nested || (part.kind === "has" && mapped)))
         .filter((r) => r !== undefined);
       if (inner.length === 0) return;
       mapped ||= inner.some((r) => r.mapped);
+      out.push({ ...part, selectors: inner.map((r) => r.selector) });
+    } else if (part.type === "pseudo-class" && part.kind === "not") {
+      const inner = part.selectors.map((s) => retarget(s, true)).filter((r) => r !== undefined);
+      if (inner.length === 0) return;
       out.push({ ...part, selectors: inner.map((r) => r.selector) });
     } else {
       out.push(part);
     }
   }
   return { selector: out, mapped };
+}
+
+/** Wraps the non-pseudo-element prefix in `:where()` so generated rules stay zero-specificity. */
+function zeroWeight(selector: Selector): Selector {
+  const split = selector.findIndex((part) => part.type === "pseudo-element");
+  const head = split < 0 ? selector : selector.slice(0, split);
+  const tail = split < 0 ? [] : selector.slice(split);
+  if (head.length === 0) return selector;
+  if (head.length === 1 && head[0]?.type === "pseudo-class" && head[0].kind === "where") return selector;
+  return [{ type: "pseudo-class", kind: "where", selectors: [head] } as SelectorComponent, ...tail];
 }
 
 /** The selector list after retargeting, or undefined when nothing is left. */
@@ -92,7 +106,10 @@ function retargetList(selectors: string): string | undefined {
     const results = rule.value.selectors.map((s) => retarget(s)).filter((r) => r?.mapped);
     kept = results.length;
     return kept
-      ? { ...rule, value: { ...rule.value, selectors: results.map((r) => (r as { selector: Selector }).selector) } }
+      ? {
+          ...rule,
+          value: { ...rule.value, selectors: results.map((r) => zeroWeight((r as { selector: Selector }).selector)) },
+        }
       : [];
   });
   if (kept > 0) return code.toString().replace(/\s*\{[^{}]*\}\s*$/, "");
@@ -107,8 +124,9 @@ function* blocks(css: string): Generator<[prelude: string, body: string]> {
   for (let i = 0; i < css.length; i++) {
     const c = css[i] as string;
     if (quote) {
-      if (c === quote) quote = "";
-    } else if (c === '"') {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+    } else if (c === '"' || c === "'") {
       quote = c;
     } else if (c === "{") {
       if (depth++ === 0) open = i;
@@ -122,7 +140,9 @@ function* blocks(css: string): Generator<[prelude: string, body: string]> {
 function convert(css: string): string {
   let out = "";
   for (const [prelude, body] of blocks(css)) {
-    if (prelude.startsWith("@")) {
+    if (prelude.startsWith("@keyframes")) {
+      if (body) out += `${prelude} {\n  ${body}\n}\n`;
+    } else if (prelude.startsWith("@")) {
       const inner = convert(body);
       if (inner) out += `${prelude} {\n${inner}}\n`;
     } else {
@@ -135,6 +155,7 @@ function convert(css: string): string {
 
 export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
   const source = ["core", "controls", "explorer", "dialogs"].map((name) => sheets.get(name) ?? "").join("\n");
+  const progressToken = (sheets.get("controls") ?? "").match(/--win2k-progress:\s*[\s\S]*?;/)?.[0] ?? "";
   return `/*
  * win2kcss native: the component rules for plain elements, inside anything
  * with the class win2k or data-theme="win2k". Generated from the class sheets.
@@ -142,17 +163,17 @@ export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
  * the selectors weigh nothing, so any class of yours wins.
  */
 
-${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(:where(.win2k, [data-theme="win2k"]) select:is([multiple], [size]):not([class*="win2k-"])) option {
+${progressToken ? `:where(:root, .win2k, [data-theme="win2k"]) {\n  ${progressToken}\n}\n` : ""}${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(.win2k, [data-theme="win2k"]) :where(select:is([multiple], [size]):not([class*="win2k-"]) option) {
   padding: 1px 3px;
   background-color: var(--sys-window);
   color: var(--sys-window-text);
 }
-:where(:where(.win2k, [data-theme="win2k"]) select:is([multiple], [size]):not([class*="win2k-"])) option:checked {
+:where(.win2k, [data-theme="win2k"]) :where(select:is([multiple], [size]):not([class*="win2k-"]) option:checked) {
   background: var(--sys-sel) linear-gradient(var(--sys-sel) 0 0);
   color: var(--sys-sel-text);
 }
 @media (forced-colors: active) {
-  :where(:where(.win2k, [data-theme="win2k"]) button:not([class*="win2k-"]):is([aria-pressed="true"], [aria-current])) {
+  :where(:where(.win2k, [data-theme="win2k"]) button:not([class*="win2k-"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"]))) {
     background: Highlight;
     color: HighlightText;
     text-shadow: none;

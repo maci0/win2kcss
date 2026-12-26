@@ -8,14 +8,26 @@
 export function fileField(root: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
   const input = root.querySelector('input[type="file"]') as HTMLInputElement | null;
   const label = root.querySelector(".win2k-edit") ?? root.querySelector("span");
-  if (!input || !label) return;
+  if (!input || !label || signal?.aborted) return;
   const empty = label.textContent;
+  let timer = 0;
   const show = () => {
     label.textContent = [...(input.files ?? [])].map((file) => file.name).join("; ") || empty;
   };
   show(); // A reload may keep the files.
   input.addEventListener("change", show, { signal });
-  input.form?.addEventListener("reset", () => setTimeout(show), { signal });
+  input.form?.addEventListener(
+    "reset",
+    () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(show);
+    },
+    { signal },
+  );
+  signal?.addEventListener("abort", () => {
+    clearTimeout(timer);
+    root.classList.remove("win2k-over");
+  });
   if (!root.matches(".win2k-drop")) return;
   for (const [name, over] of [
     ["dragenter", true],

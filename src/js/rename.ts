@@ -10,6 +10,8 @@ const SLOW = 500;
 const nameOf = (label: Element) =>
   [...label.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim()).at(-1);
 
+const active: WeakMap<HTMLElement, () => void> = new WeakMap();
+
 /**
  * Puts a field over the name in a label, such as a `.win2k-tree-label`. Enter and
  * leaving the field keep the new name, Escape does not.
@@ -17,7 +19,9 @@ const nameOf = (label: Element) =>
  * Fires a cancelable `win2k:rename` with `name` and `old` at the item, and then
  * changes the text. Prevent it to refuse a name, or to wait for a server.
  */
-export function rename(label: HTMLElement) {
+export function rename(label: HTMLElement, { signal: external }: { signal?: AbortSignal } = {}) {
+  if (external?.aborted) return;
+  active.get(label)?.();
   const node = nameOf(label);
   const item = (label.closest(ITEMS) as HTMLElement | null) ?? label;
   if (!node) return;
@@ -50,6 +54,7 @@ export function rename(label: HTMLElement) {
   const end = (keep: boolean) => {
     if (signal.aborted) return;
     ended.abort();
+    active.delete(label);
     const name = field.value.trim();
     const focused = document.activeElement === field;
     field.remove();
@@ -57,13 +62,15 @@ export function rename(label: HTMLElement) {
     if (focused) back?.focus({ preventScroll: true });
     if (keep && name && name !== old && emit(item, "rename", { name, old }, true)) node.nodeValue = name;
   };
+  active.set(label, () => end(false));
+  external?.addEventListener("abort", () => end(false), { signal });
   field.addEventListener("input", fit, { signal });
   field.addEventListener("blur", () => end(true), { signal });
   field.addEventListener(
     "keydown",
     (event) => {
       event.stopPropagation();
-      if (event.key !== "Enter" && event.key !== "Escape") return;
+      if (event.isComposing || (event.key !== "Enter" && event.key !== "Escape")) return;
       event.preventDefault();
       end(event.key === "Enter");
     },
@@ -84,21 +91,23 @@ export function renamable(
     signal,
   }: { /** Whether an item has a name to change. */ allow?: (item: HTMLElement) => boolean; signal?: AbortSignal } = {},
 ) {
+  if (signal?.aborted) return;
   let timer = 0;
   /** Label whose item was already selected before pointerdown. */
   let ready: HTMLElement | null = null;
   let from = { x: 0, y: 0 };
 
   const current = () => {
-    const active = root.getAttribute("aria-activedescendant");
-    const item = active ? document.getElementById(active) : document.activeElement?.closest(ITEMS);
+    const activeId = root.getAttribute("aria-activedescendant");
+    const item = activeId ? document.getElementById(activeId) : document.activeElement?.closest(ITEMS);
     return item instanceof HTMLElement && root.contains(item) ? item : null;
   };
   const start = (label: HTMLElement | null) => {
     const item = label?.closest(ITEMS);
-    if (label && item instanceof HTMLElement && allow(item)) rename(label);
+    if (label && item instanceof HTMLElement && allow(item)) rename(label, { signal });
   };
 
+  signal?.addEventListener("abort", () => clearTimeout(timer));
   root.addEventListener(
     "keydown",
     (event) => {
@@ -115,7 +124,7 @@ export function renamable(
     ({ target, button, pointerType, clientX: x, clientY: y }) => {
       clearTimeout(timer);
       from = { x, y };
-      const label = target instanceof Element && !target.matches("img, svg") ? target.closest(LABELS) : null;
+      const label = target instanceof Element && !target.closest("img, svg") ? target.closest(LABELS) : null;
       const item = label?.closest(ITEMS);
       const selected = root.contains(document.activeElement) && item === current();
       ready = selected && button === 0 && pointerType !== "touch" ? (label as HTMLElement) : null;
@@ -124,11 +133,12 @@ export function renamable(
   );
   root.addEventListener(
     "click",
-    ({ detail, ctrlKey, shiftKey, clientX, clientY }) => {
+    ({ detail, ctrlKey, shiftKey, metaKey, altKey, clientX, clientY }) => {
       clearTimeout(timer);
       const label = ready;
+      ready = null;
       const dragged = Math.hypot(clientX - from.x, clientY - from.y) > 3;
-      if (label && detail === 1 && !dragged && !ctrlKey && !shiftKey)
+      if (label && detail === 1 && !dragged && !ctrlKey && !shiftKey && !metaKey && !altKey)
         timer = window.setTimeout(() => start(label), SLOW);
     },
     { signal },

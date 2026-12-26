@@ -20,6 +20,7 @@ export function taskbar(
   }: { autohide?: boolean; resizable?: boolean; maxRows?: number; signal?: AbortSignal } = {},
 ): { setAutoHide: (on: boolean) => void; setRows: (rows: number) => void; rows: () => number } {
   let rowCount = Math.max(1, Number(bar.dataset.rows) || 1);
+  if (signal?.aborted) return { setAutoHide: () => {}, setRows: () => {}, rows: () => rowCount };
   let auto = autohide || bar.hasAttribute("data-autohide");
   let hideTimer = 0;
 
@@ -89,6 +90,7 @@ export function taskbar(
           (keep) => {
             if (!keep) setRows(startRows, true);
           },
+          signal,
         );
       },
       { signal },
@@ -102,7 +104,11 @@ export function taskbar(
   document.addEventListener(
     "pointermove",
     (event) => {
-      if (auto && event.clientY >= window.innerHeight - 4) show();
+      if (!auto) return;
+      if (event.clientY >= window.innerHeight - 4) {
+        show();
+        scheduleHide();
+      }
     },
     { signal, passive: true },
   );

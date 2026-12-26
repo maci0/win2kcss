@@ -1,5 +1,5 @@
 /** Runs examples, adds copy buttons, and prefetches/swaps docs pages without full reloads. */
-import { enhance } from "win2kcss";
+import { enhance, tooltips } from "win2kcss";
 import { load, save } from "./settings.js";
 
 const root = document.documentElement;
@@ -76,12 +76,16 @@ if (toggle instanceof HTMLButtonElement) {
 
 // Enhance toolbar/tree once, then initialize the article with its own AbortController.
 if (toolbar) enhance(toolbar);
-if (topic) initArticle(topic);
-else enhance();
+if (topic) {
+  tooltips(document.body);
+  initArticle(topic);
+} else enhance();
 
 // Prefetch & swap internal doc pages so topic switches happen without a full reload.
 const prefetched: Map<string, Promise<string | null>> = new Map();
 const parser = new DOMParser();
+let navId = 0;
+let currentPath = location.pathname;
 
 const isDocLink = (link: HTMLAnchorElement) =>
   link.origin === location.origin &&
@@ -94,7 +98,11 @@ function prefetch(url: string) {
   if (prefetched.has(key)) return prefetched.get(key);
   const req = fetch(key, { credentials: "same-origin" })
     .then((res) => (res.ok ? res.text() : null))
-    .catch(() => null);
+    .catch(() => null)
+    .then((text) => {
+      if (text === null) prefetched.delete(key);
+      return text;
+    });
   prefetched.set(key, req);
   return req;
 }
@@ -108,7 +116,9 @@ document.addEventListener("focusin", warm, { passive: true });
 
 async function navigate(href: string, push: boolean) {
   if (!(topic instanceof HTMLElement)) return false;
+  const id = ++navId;
   const html = await prefetch(href);
+  if (id !== navId) return true;
   if (!html) return false;
   const doc = parser.parseFromString(html, "text/html");
   // Pages with interactive example scripts need native module execution.
@@ -127,7 +137,13 @@ async function navigate(href: string, push: boolean) {
       const curBtn = toolbar.querySelector(`a[rel="${rel}"]`);
       if (curBtn && nextBtn) curBtn.replaceWith(nextBtn);
       else if (curBtn) curBtn.remove();
-      else if (nextBtn) toolbar.querySelector('a[href="../../"]')?.before(nextBtn);
+      else if (nextBtn) {
+        const before =
+          rel === "prev"
+            ? (toolbar.querySelector('a[rel="next"]') ?? toolbar.querySelector('a[href="../../"]'))
+            : toolbar.querySelector('a[href="../../"]');
+        before?.before(nextBtn);
+      }
     }
   }
 
@@ -142,11 +158,18 @@ async function navigate(href: string, push: boolean) {
     }
   }
 
-  if (push) history.pushState(null, "", target.href);
+  if (push) {
+    if (location.hash === "#contents") location.hash = "";
+    history.pushState(null, "", target.href);
+  }
+  currentPath = target.pathname;
   initArticle(topic);
   const hashEl = target.hash ? document.getElementById(target.hash.slice(1)) : null;
   if (hashEl) hashEl.scrollIntoView();
-  else topic.scrollTop = 0;
+  else {
+    topic.scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
   return true;
 }
 
@@ -163,6 +186,7 @@ document.addEventListener("click", (event) => {
 });
 
 window.addEventListener("popstate", () => {
+  if (location.pathname === currentPath) return;
   navigate(location.href, false).then((ok) => {
     if (!ok) location.reload();
   });

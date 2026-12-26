@@ -2,7 +2,7 @@
  *  reordering, expanding rows, media bar, thumbnails, personalized menus, tips,
  *  analog clock / time zone map, taskbar resize/auto-hide, and screen savers. */
 import { expect, test } from "@playwright/test";
-import { example, show } from "./page.ts";
+import { example, show, strict } from "./page.ts";
 
 test("details toggle expands and collapses technical text and messageBox supports details", async ({ page }) => {
   await show(page, example("details").replaceAll('"icons/', '"/icons/'), { auto: true });
@@ -39,11 +39,15 @@ test("dual list transfer moves and reorders items and updates disabled buttons",
   const curr = page.locator("#ex-tr-curr [role=option]");
   await expect(avail).toHaveCount(3);
   await expect(curr).toHaveCount(2);
+  await expect(page.locator('[data-transfer="up"]')).toBeDisabled();
+  await expect(page.locator('[data-transfer="down"]')).toBeEnabled();
 
   await page.locator('[data-transfer="add"]').click();
   await expect(avail).toHaveCount(2);
   await expect(curr).toHaveCount(3);
   await expect(curr.last()).toContainText("Cut");
+  await expect(page.locator('[data-transfer="up"]')).toBeEnabled();
+  await expect(page.locator('[data-transfer="down"]')).toBeDisabled();
 
   await page.locator('[data-transfer="up"]').click();
   await expect(curr.nth(1)).toContainText("Cut");
@@ -133,24 +137,37 @@ test("expanding list rows switch selection on click and arrow keys", async ({ pa
 test("media bar toggles mute and updates volume and time", async ({ page }) => {
   await show(page, example("media").replaceAll('"icons/', '"/icons/'), { auto: true });
   const mute = page.locator('[data-media="mute"]');
+  const vol = page.locator('[data-media="volume"]');
   const time = page.locator(".win2k-media-time");
   await expect(time).toHaveText("00:00 / 00:00");
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "true");
   await mute.click();
   await expect(mute).toHaveAttribute("aria-pressed", "false");
+  await vol.fill("40");
+  await expect(page.locator("audio")).toHaveJSProperty("volume", 0.4);
+  await vol.fill("0");
+  await expect(mute).toHaveAttribute("aria-pressed", "true");
 });
 
 test("thumbnail grid updates selection and fires win2k:change", async ({ page }) => {
   await show(page, example("thumbs").replaceAll('"icons/', '"/icons/'), { auto: true });
+  await page.evaluate(() => {
+    const win = window as unknown as { changed: number };
+    win.changed = 0;
+    document.querySelector(".win2k-thumbs")?.addEventListener("win2k:change", () => win.changed++);
+  });
   const thumbs = page.locator(".win2k-thumb");
   await expect(thumbs.nth(0)).toHaveAttribute("aria-selected", "true");
   await thumbs.nth(1).click();
   await expect(thumbs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(thumbs.nth(0)).toHaveAttribute("aria-selected", "false");
+  expect(await page.evaluate(() => (window as unknown as { changed: number }).changed)).toBe(1);
 });
 
-test("personalized menu hides rare items until the chevron is clicked and resets on close", async ({ page }) => {
+test("personalized menu hides rare items until the chevron is clicked, stays open on arrow keys, and resets on close", async ({
+  page,
+}) => {
   const html = `<button type="button" class="win2k-button win2k-start" aria-haspopup="menu" aria-expanded="false">Start</button>
     <ul class="win2k-menu" role="menu">
       <li role="none"><button type="button" class="win2k-menu-item" role="menuitem">Notepad</button></li>
@@ -166,6 +183,8 @@ test("personalized menu hides rare items until the chevron is clicked and resets
   await more.click();
   await expect(rare).toBeVisible();
   await expect(more).toBeHidden();
+  await page.keyboard.press("ArrowUp");
+  await expect(rare).toBeVisible();
   await page.keyboard.press("Escape");
   await page.locator(".win2k-start").click();
   await expect(rare).toBeHidden();
@@ -215,23 +234,47 @@ test("taskbar supports multi-row resize and auto-hide", async ({ page }) => {
 });
 
 test("screen saver draws on canvas and opens/closes fullscreen preview", async ({ page }) => {
-  await show(page, example("screensaver"));
+  await show(page, example("screensaver"), { csp: strict });
   const drew = await page.evaluate(async () => {
     const { screenSaver } = await import(`${location.origin}/js/index.js`);
     const canvas = document.querySelector("#ex-saver") as HTMLCanvasElement;
+    const hasLit = () => {
+      const ctx = canvas.getContext("2d");
+      const pixels = ctx ? ctx.getImageData(0, 0, canvas.width, canvas.height).data : new Uint8ClampedArray();
+      return pixels.some((v, i) => i % 4 !== 3 && v > 0);
+    };
     const ctrl = screenSaver(canvas, { kind: "pipes" });
+    const pipesLit = hasLit();
     ctrl.setKind("marquee");
     ctrl.setText("Win2k");
+    const marqueeLit = hasLit();
     ctrl.setKind("starfield");
-    const ctx = canvas.getContext("2d");
-    const pixels = ctx ? ctx.getImageData(0, 0, canvas.width, canvas.height).data : new Uint8ClampedArray();
-    const anyLit = pixels.some((v, i) => i % 4 !== 3 && v > 0);
+    const starfieldLit = hasLit();
     ctrl.preview();
-    return { anyLit, hasOverlay: document.querySelector(".win2k-screensaver") !== null };
+    return { pipesLit, marqueeLit, starfieldLit, hasOverlay: document.querySelector(".win2k-screensaver") !== null };
   });
-  expect(drew.anyLit).toBe(true);
-  expect(drew.hasOverlay).toBe(true);
-  await page.waitForTimeout(200);
-  await page.keyboard.press("Escape");
-  await expect(page.locator(".win2k-screensaver")).toHaveCount(0);
+  expect(drew).toEqual({ pipesLit: true, marqueeLit: true, starfieldLit: true, hasOverlay: true });
+  await expect
+    .poll(async () => {
+      await page.keyboard.press("Escape");
+      return page.locator(".win2k-screensaver").count();
+    })
+    .toBe(0);
+});
+
+test("horizontal splitter preserves aria-orientation and resizes pane height", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-panes" style="flex-direction:column;height:300px;width:200px">
+      <div id="top" style="height:100px">Top</div>
+      <div class="win2k-splitter" aria-orientation="horizontal"></div>
+      <div style="flex:1">Bottom</div>
+    </div>`,
+    { auto: true },
+  );
+  const bar = page.locator(".win2k-splitter");
+  await expect(bar).toHaveAttribute("aria-orientation", "horizontal");
+  await bar.focus();
+  await page.keyboard.press("ArrowDown");
+  expect(await page.locator("#top").evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBe(110);
 });

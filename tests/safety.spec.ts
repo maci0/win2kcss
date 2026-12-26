@@ -127,6 +127,12 @@ test("no component needs unsafe-inline", async ({ page }) => {
   page.on("console", (message) => {
     if (/content.security.policy/i.test(message.text())) violations.push(message.text());
   });
+  await page.addInitScript(() => {
+    (window as unknown as { __csp: string[] }).__csp = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      (window as unknown as { __csp: string[] }).__csp.push(`${event.violatedDirective}: ${event.blockedURI}`);
+    });
+  });
   const body = examples
     .map((name) =>
       example(name)
@@ -137,6 +143,7 @@ test("no component needs unsafe-inline", async ({ page }) => {
   await show(page, body, { auto: true, csp: strict });
   await expect(page.locator(".win2k-task", { hasText: "Notes" })).toHaveCount(1);
   expect(violations).toEqual([]);
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
 });
 
 test("custom properties recolor a subtree that carries the class", async ({ page }) => {
@@ -280,7 +287,7 @@ test("focus is visible on every control", async ({ page }) => {
       if (el.parentElement?.matches(".win2k-label")) lines.push(getComputedStyle(el.parentElement, "::after"));
       const caret = el.matches("input:not([type=checkbox], [type=radio], [type=range]), textarea");
       const filled = el.matches("select") && getComputedStyle(el).color === "rgb(255, 255, 255)";
-      return caret || filled || lines.some((style) => style.outlineStyle !== "none") ? "" : el.className;
+      return caret || filled || lines.some((style) => style.outlineStyle !== "none") ? "" : el.className || el.tagName;
     });
     if (invisible) plain.push(invisible);
   }

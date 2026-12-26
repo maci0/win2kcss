@@ -11,6 +11,7 @@ export function diskMap(svg: SVGSVGElement, runs: [kind: string, clusters: numbe
   const paths: Map<string, string> = new Map();
   let at = 0;
   for (const [kind, clusters] of runs) {
+    if (!Number.isFinite(clusters) || clusters <= 0) continue;
     paths.set(kind, `${paths.get(kind) ?? ""}M${at} 0h${clusters}v1h-${clusters}z`);
     at += clusters;
   }

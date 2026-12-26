@@ -11,7 +11,7 @@ const REPEAT = 60;
  */
 export function spinner(root: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
   const field = root.querySelector("input");
-  if (!field) return;
+  if (!field || signal?.aborted) return;
   for (const [name, step] of [
     [".win2k-spin-up", "stepUp"],
     [".win2k-spin-down", "stepDown"],
@@ -21,24 +21,45 @@ export function spinner(root: HTMLElement, { signal }: { signal?: AbortSignal } 
     // Out of the tab order: the field does the same with the arrow keys.
     button.tabIndex = -1;
     let timer = 0;
+    let start = "";
     const go = () => {
+      if (field.disabled || field.readOnly) return false;
       const before = field.value;
-      field[step]();
-      if (field.value !== before) field.dispatchEvent(new Event("input", { bubbles: true }));
+      try {
+        field[step]();
+      } catch {
+        return false;
+      }
+      if (field.value !== before) {
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        return true;
+      }
+      return false;
     };
-    const stop = () => {
-      if (!timer) return;
+    const clear = () => {
+      if (!timer) return false;
       clearTimeout(timer);
       timer = 0;
-      field.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
     };
+    const stop = () => {
+      if (!clear()) return;
+      if (field.value !== start) field.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    signal?.addEventListener("abort", clear);
     button.addEventListener(
       "pointerdown",
       (event) => {
-        if (event.button !== 0 || field.disabled) return;
+        if (event.button !== 0 || field.disabled || field.readOnly) return;
         event.preventDefault();
-        button.setPointerCapture(event.pointerId);
+        clear();
+        try {
+          button.setPointerCapture(event.pointerId);
+        } catch {
+          return;
+        }
         field.focus({ preventScroll: true });
+        start = field.value;
         go();
         const again = () => {
           go();
@@ -54,8 +75,7 @@ export function spinner(root: HTMLElement, { signal }: { signal?: AbortSignal } 
       "click",
       (event) => {
         if (event.detail !== 0) return;
-        go();
-        field.dispatchEvent(new Event("change", { bubbles: true }));
+        if (go()) field.dispatchEvent(new Event("change", { bubbles: true }));
       },
       { signal },
     );

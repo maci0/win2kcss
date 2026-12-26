@@ -19,6 +19,7 @@ export function mediaBar(
   bar: HTMLElement,
   { media, signal }: { media?: HTMLMediaElement | null; signal?: AbortSignal } = {},
 ) {
+  if (signal?.aborted) return;
   const ref = bar.getAttribute("aria-controls");
   const target = media ?? bar.querySelector("audio, video") ?? (ref ? document.getElementById(ref) : null);
   if (!(target instanceof HTMLMediaElement)) return;
@@ -31,6 +32,11 @@ export function mediaBar(
   const readout = bar.querySelector(".win2k-media-time") as HTMLElement | null;
 
   let scrubbing = false;
+  const endScrub = () => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    sync();
+  };
 
   const sync = () => {
     const playing = !target.paused && !target.ended;
@@ -54,7 +60,7 @@ export function mediaBar(
   playBtn?.addEventListener(
     "click",
     () => {
-      if (target.paused || target.ended) void target.play().catch(() => {});
+      if (target.paused || target.ended) void target.play().then(sync, sync);
       else target.pause();
       sync();
       emit(bar, "change", { playing: !target.paused });
@@ -90,19 +96,17 @@ export function mediaBar(
     },
     { signal },
   );
-  seek?.addEventListener(
-    "pointerup",
-    () => {
-      scrubbing = false;
-    },
-    { signal },
-  );
+  seek?.addEventListener("change", endScrub, { signal });
+  window.addEventListener("pointerup", endScrub, { signal });
+  window.addEventListener("pointercancel", endScrub, { signal });
   seek?.addEventListener(
     "input",
     () => {
       const value = Number(seek.value);
-      if (Number.isFinite(target.duration) && target.duration > 0) target.currentTime = value;
-      if (readout) readout.textContent = `${clockTime(value)} / ${clockTime(target.duration)}`;
+      const dur = Number.isFinite(target.duration) && target.duration > 0 ? target.duration : 0;
+      const clamped = dur ? Math.max(0, Math.min(dur, value)) : 0;
+      if (dur) target.currentTime = clamped;
+      if (readout) readout.textContent = `${clockTime(dur ? clamped : 0)} / ${clockTime(target.duration)}`;
       emit(bar, "change", { currentTime: target.currentTime });
     },
     { signal },

@@ -12,7 +12,7 @@
 .win2k-xp .win2k-task {
   gap: 3px;
 }
-.win2k-xp .win2k-task:is([aria-pressed="true"], [aria-current]) {
+.win2k-xp .win2k-task:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
   background: var(--win2k-pressed), var(--win2k-dither);
 }
 
@@ -41,10 +41,10 @@
 
 /* ===== Toolbars and lists ===== */
 
-.win2k-xp {
+:where(.win2k-xp) {
   --win2k-disabled: grayscale(1) opacity(0.5);
 }
-.win2k-xp .win2k-tool:has(> img) {
+.win2k-xp .win2k-tool:has(> :is(img, svg)) {
   gap: 9px;
 }
 
@@ -63,7 +63,9 @@
 }
 
 /* Tints sorted column full height (#f7f7f7 on white) without affecting scroll. */
-.win2k-xp :is(.win2k-header-item, .win2k-table th):is([aria-sort="ascending"], [aria-sort="descending"]) {
+.win2k-xp
+  .win2k-listview
+  :is(.win2k-header-item, .win2k-table th):is([aria-sort="ascending"], [aria-sort="descending"]) {
   border-image:
     linear-gradient(#0000 calc(100% - 100vh), color-mix(in srgb, var(--sys-window-text) 3%, #0000) 0) fill 0 / 0 / 0 0
     100vh;
@@ -94,10 +96,10 @@
 }
 
 @media (forced-colors: active) {
-  .win2k-xp {
+  :where(.win2k-xp) {
     --win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7);
   }
-  .win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort] {
+  .win2k-xp .win2k-listview :is(.win2k-header-item, .win2k-table th)[aria-sort] {
     border-image: none;
   }
 }

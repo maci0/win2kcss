@@ -32,25 +32,29 @@ const BAR = 160;
  * In a `.win2k-mdi`, minimized windows stay as title bars at the bottom.
  */
 export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOptions = {}) {
+  if (signal?.aborted) {
+    const noop = () => {};
+    return { open: noop, close: noop, minimize: noop, raise: noop, adopt: noop, windows: () => [] as HTMLElement[] };
+  }
   /** Bottom to top. */
   const stack: HTMLElement[] = [];
   const buttons: Map<HTMLElement, HTMLButtonElement> = new Map();
   const minimized: WeakSet<HTMLElement> = new WeakSet();
 
-  /** Minimized MDI title bars with prior inline style and slot index. */
-  const bars: Map<HTMLElement, { css: string; slot: number }> = new Map();
+  /** Minimized MDI title bars with prior inline style, slot index, and toggled button. */
+  const bars: Map<HTMLElement, { css: string; slot: number; button: Element | null }> = new Map();
   const keepsBars = root.matches(".win2k-mdi");
 
   const visible = () => stack.filter((win) => !win.hidden);
 
   /** Minimizes a window to the first free bottom MDI slot, or restores it. */
   const setBar = (win: HTMLElement, on: boolean) => {
-    const button = on ? inTitle(win, ".win2k-minimize") : inTitle(win, ".win2k-restore");
+    const button = on ? inTitle(win, ".win2k-minimize") : (bars.get(win)?.button ?? inTitle(win, ".win2k-restore"));
     if (on) {
       const taken = [...bars.values()].map(({ slot }) => slot);
       const slot = Array.from({ length: taken.length + 1 }, (_, i) => i).find((i) => !taken.includes(i)) ?? 0;
       const row = Math.max(1, Math.floor(root.clientWidth / BAR));
-      bars.set(win, { css: win.style.cssText, slot });
+      bars.set(win, { css: win.style.cssText, slot, button });
       win.classList.add("win2k-minimized");
       win.style.cssText = `inset: auto auto 0 ${(slot % row) * BAR}px; width: ${BAR}px; height: auto`;
       win.style.bottom = `${Math.floor(slot / row) * win.offsetHeight}px`;
@@ -97,7 +101,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
     clamp(win);
     zoomTitle(from, titleBar(win)?.getBoundingClientRect());
     if (!win.contains(document.activeElement)) win.focus({ preventScroll: true });
-    if (shown) emit(win, "open", undefined, true);
+    if (shown) emit(win, "open");
   };
 
   const hide = (win: HTMLElement) => {
@@ -109,12 +113,14 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
 
   /** Hides a window and keeps its taskbar button, or its title bar. */
   const minimize = (win: HTMLElement) => {
+    const idx = stack.indexOf(win);
+    if (idx < 0) return;
     const from = titleBar(win)?.getBoundingClientRect();
     if (keepsBars) {
       if (bars.has(win)) return;
       const hadFocus = win.contains(document.activeElement);
       setBar(win, true);
-      stack.unshift(...stack.splice(stack.indexOf(win), 1)); // The next window becomes the active one.
+      stack.unshift(...stack.splice(idx, 1)); // The next window becomes the active one.
       paint();
       if (hadFocus) visible().at(-1)?.focus({ preventScroll: true });
     } else {
@@ -133,7 +139,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
   };
 
   const maximize = (win: HTMLElement) => {
-    if (bars.has(win)) open(win);
+    if (bars.has(win) || win.hidden) open(win);
     toggleMaximize(win, true);
   };
 
@@ -141,9 +147,12 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
   const systemMenu = (win: HTMLElement) => {
     const sizes = inTitle(win, ":is(.win2k-maximize, .win2k-restore)") !== null;
     const menu = createMenu([
-      { label: "&Restore", action: () => (bars.has(win) ? open(win) : toggleMaximize(win, false)) },
-      { label: "&Move", action: () => void moveWithKeys(win, "move", { outline }) },
-      { label: "&Size", action: () => void moveWithKeys(win, "size", { outline }) },
+      {
+        label: "&Restore",
+        action: () => (bars.has(win) || minimized.has(win) ? open(win) : toggleMaximize(win, false)),
+      },
+      { label: "&Move", action: () => void moveWithKeys(win, "move", { outline, signal }) },
+      { label: "&Size", action: () => void moveWithKeys(win, "size", { outline, signal }) },
       { label: "Mi&nimize", action: () => minimize(win) },
       { label: "Ma&ximize", action: () => maximize(win) },
       "-",
@@ -152,13 +161,13 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
     menu.setAttribute("aria-label", "System");
     const items = [...menu.querySelectorAll(".win2k-menu-item")];
     const update = () => {
-      const bar = bars.has(win);
-      const max = isMaximized(win) && !bar;
+      const min = bars.has(win) || minimized.has(win);
+      const max = isMaximized(win) && !min;
       const off = [
-        !max && !bar,
-        max,
-        max || bar || !sizes,
-        bar || !inTitle(win, ".win2k-minimize"),
+        !max && !min,
+        max || win.hidden,
+        max || min || win.hidden || !sizes,
+        min || !inTitle(win, ".win2k-minimize"),
         max || !sizes,
         false,
       ];
@@ -195,7 +204,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
     win.tabIndex = -1;
     if (!win.hasAttribute("role")) win.setAttribute("role", "region");
     draggable(win, { signal, outline });
-    if (inTitle(win, ".win2k-maximize")) resizable(win, { signal, outline });
+    if (inTitle(win, ":is(.win2k-maximize, .win2k-restore)")) resizable(win, { signal, outline });
     win.addEventListener("pointerdown", () => raise(win), { signal, capture: true });
     win.addEventListener("focusin", () => raise(win), { signal });
     win.addEventListener(
@@ -204,8 +213,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
         const button = closest(event, ".win2k-titlebar-btn");
         if (!button || button.closest(".win2k-window") !== win) return;
         if (button.matches(".win2k-close")) close(win);
-        else if (bars.has(win))
-          button.matches(".win2k-maximize, .win2k-restore ~ .win2k-restore") ? maximize(win) : open(win);
+        else if (bars.has(win)) button === bars.get(win)?.button ? open(win) : maximize(win);
         else if (button.matches(".win2k-minimize")) minimize(win);
         else if (button.matches(".win2k-maximize, .win2k-restore")) toggleMaximize(win);
       },
@@ -250,6 +258,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
 
 /** Keeps the time of day in an element, in the reader's own format. */
 export function clock(el: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return;
   let timer = 0;
   const tick = () => {
     const now = new Date();

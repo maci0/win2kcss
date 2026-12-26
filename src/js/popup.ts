@@ -22,6 +22,11 @@ export function dropFrom(
   const follow = () => popup.matches(":popover-open") && place();
   popup.addEventListener("beforetoggle", (event) => event.newState === "open" && place(), { signal });
   popup.addEventListener("toggle", follow, { signal }); // now with its real size
-  window.addEventListener("scroll", follow, { signal, capture: true, passive: true });
+  window.addEventListener("scroll", (event) => event.target !== popup && follow(), {
+    signal,
+    capture: true,
+    passive: true,
+  });
   window.addEventListener("resize", follow, { signal });
+  return place;
 }

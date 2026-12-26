@@ -41,9 +41,10 @@ icons(document.querySelector(".win2k-icons"));</x-code>
 <p><code>icons()</code> opens icons; <code>arrange()</code> adds rubber-band, Ctrl+click, Ctrl+A, and drag placement, returning <code>arrange(compare)</code> to reflow columns (optionally sorted).</p>
 <x-code lang="js">import { arrange } from "win2kcss/js/arrange.js";
 
-const layout = arrange(document.querySelector(".win2k-icons"));
+const box = document.querySelector(".win2k-icons");
+const layout = arrange(box);
 layout.arrange((a, b) => a.textContent.localeCompare(b.textContent)); // Arrange Icons by Name
-icons.addEventListener("win2k:move", (event) => {
+box.addEventListener("win2k:move", (event) => {
   if (event.detail.target?.id === "trash") {
     event.preventDefault(); // not a move
     remove(event.detail.items);

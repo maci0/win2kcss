@@ -17,7 +17,9 @@ const NAMES = {
 /** The key without what Shift and Alt make of it. */
 function keyOf({ key, code }: KeyboardEvent) {
   if (/^F\d+$/.test(key)) return key;
-  if (/^(Digit|Numpad)\d$/.test(code)) return code.replace("Digit", "").replace("Numpad", "Num ");
+  if (/^Digit\d$/.test(code)) return code.slice(5);
+  if (/^Numpad\d$/.test(code) && key.length === 1) return `Num ${code.slice(6)}`;
+  if (key === "Dead") return /^Key(.)$/.exec(code)?.[1] ?? "";
   if (key.length > 1 || key === " ") return NAMES[key] ?? "";
   return /[a-z]/i.test(key) ? key.toUpperCase() : (/^Key(.)$/.exec(code)?.[1] ?? key);
 }
@@ -40,6 +42,7 @@ export function shortcutOf(event: KeyboardEvent): string {
  * and Delete leave "None". Tab and Escape keep their use. The input fires `change`.
  */
 export function shortcutKey(input: HTMLInputElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return;
   input.readOnly = true;
   input.value ||= "None";
   input.addEventListener(
@@ -49,8 +52,8 @@ export function shortcutKey(input: HTMLInputElement, { signal }: { signal?: Abor
       if (["Tab", "Escape", "Enter"].includes(key)) return;
       const bare = !ctrlKey && !altKey && !metaKey;
       let name = shortcutOf(event);
-      if (bare && [" ", "Backspace", "Delete"].includes(key)) name = "None";
-      else if (bare && key.length === 1)
+      if (bare && !event.shiftKey && [" ", "Backspace", "Delete"].includes(key)) name = "None";
+      else if (bare && key.length === 1 && name)
         name = `Ctrl + ${event.shiftKey ? "Shift + " : ""}Alt + ${name.split(" + ").at(-1)}`;
       event.preventDefault();
       if (!name || name === input.value) return;

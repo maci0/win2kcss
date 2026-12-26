@@ -14,7 +14,7 @@
     7 1,
     pointer;
   --win2k-cursor-text:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3l1 1 1-1h3v1H6L5 3v11l1 1h3v1H6l-1-1-1 1H1v-1h2l1-1V3L3 2H1z'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3l1 1 1-1h3v1H6L5 3v11l1 1h3v1H6l-1-1-1 1H1v-1h2l1-1V3L3 2H1z' stroke='%23fff' paint-order='stroke' stroke-width='2'/%3E%3C/svg%3E")
     5 8,
     text;
   --win2k-cursor-move:
@@ -54,7 +54,7 @@
       7 1,
       pointer;
     --win2k-cursor-text:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M1 1h3l1 1 1-1h3v1H6L5 3v11l1 1h3v1H6l-1-1-1 1H1v-1h2l1-1V3L3 2H1z'/%3E%3C/svg%3E")
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M1 1h3l1 1 1-1h3v1H6L5 3v11l1 1h3v1H6l-1-1-1 1H1v-1h2l1-1V3L3 2H1z' stroke='%23fff' paint-order='stroke' stroke-width='2'/%3E%3C/svg%3E")
       5 8,
       text;
     --win2k-cursor-move:
@@ -89,10 +89,13 @@
   cursor: var(--win2k-cursor-arrow);
 }
 
-:is(.win2k, [data-theme="win2k"]) :any-link {
+:where(.win2k, [data-theme="win2k"]) :where(:any-link) {
   cursor: var(--win2k-cursor-link);
 }
 
-:is(.win2k, [data-theme="win2k"]) [aria-busy="true"] {
+:is(.win2k, [data-theme="win2k"])[aria-busy="true"],
+:is(.win2k, [data-theme="win2k"])[aria-busy="true"] *,
+:is(.win2k, [data-theme="win2k"]) [aria-busy="true"],
+:is(.win2k, [data-theme="win2k"]) [aria-busy="true"] * {
   cursor: var(--win2k-cursor-wait);
 }

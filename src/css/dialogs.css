@@ -178,21 +178,25 @@
   width: 32px;
   height: 32px;
 }
-.win2k-place:hover {
+.win2k-place:hover:where(:not(:disabled, [aria-disabled="true"])) {
   background:
     var(--_d) var(--_b),
     var(--_d) var(--_r),
     var(--_w) var(--_t),
     var(--_w) var(--_l);
 }
-.win2k-place:is(:active, [aria-pressed="true"], [aria-current]) {
+.win2k-place:is(
+  :active:where(:not(:disabled, [aria-disabled="true"])),
+  [aria-pressed="true"],
+  [aria-current]:where(:not([aria-current="false"]))
+) {
   background:
     var(--_w) var(--_b),
     var(--_w) var(--_r),
     var(--_d) var(--_t),
     var(--_d) var(--_l);
 }
-.win2k-place:disabled {
+.win2k-place:is(:disabled, [aria-disabled="true"]) {
   background: none;
   filter: grayscale(1);
   opacity: 0.5;
@@ -494,7 +498,9 @@
 .win2k-tip-heading {
   margin: 0 0 10px;
   padding-bottom: 8px;
-  background: var(--win2k-etched-h) 0 100% / 100% var(--win2k-edge) no-repeat;
+  background:
+    var(--_s) 0 calc(100% - var(--win2k-px)) / 100% var(--win2k-px) no-repeat,
+    var(--_w) 0 100% / 100% var(--win2k-px) no-repeat;
   font-size: 13px;
   font-weight: 700;
 }
@@ -508,4 +514,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+@media (forced-colors: active) {
+  .win2k-color {
+    border: 1px solid ButtonBorder;
+  }
+  .win2k-color:disabled {
+    border-color: GrayText;
+  }
 }

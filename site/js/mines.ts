@@ -89,7 +89,9 @@ export function mines({ field, left, time, again, status }: Parts) {
   };
 
   const tick = () => {
-    show(time, Math.min(999, Math.floor((performance.now() - started) / 1000)));
+    const secs = Math.min(999, Math.floor((performance.now() - started) / 1000));
+    show(time, secs);
+    if (secs >= 999) clearInterval(timer);
   };
 
   function reset() {
@@ -214,8 +216,11 @@ export function mines({ field, left, time, again, status }: Parts) {
 
   let hold = 0;
   let held = false;
+  let lastPointer = "";
   field.addEventListener("pointerdown", (event) => {
+    clearTimeout(hold);
     held = false;
+    lastPointer = event.pointerType;
     if (event.pointerType !== "touch") return;
     const i = at(event);
     hold = window.setTimeout(() => {
@@ -228,7 +233,11 @@ export function mines({ field, left, time, again, status }: Parts) {
   }
   field.addEventListener("click", (event) => {
     const i = at(event);
-    if (i < 0 || held) return;
+    if (held) {
+      held = false;
+      return;
+    }
+    if (i < 0) return;
     go(i);
     if (covered(i)) dig(i);
     else chord(i);
@@ -237,12 +246,13 @@ export function mines({ field, left, time, again, status }: Parts) {
     event.preventDefault();
     const i = at(event);
     // A long press has set the flag already.
-    if (i >= 0 && !held && !(event instanceof PointerEvent && event.pointerType === "touch")) {
+    if (i >= 0 && !held && lastPointer !== "touch") {
       go(i);
       flag(i);
     }
   });
   field.addEventListener("keydown", (event) => {
+    held = false;
     const i = at(event);
     if (i < 0) return;
     const x = i % SIZE;
@@ -256,5 +266,6 @@ export function mines({ field, left, time, again, status }: Parts) {
     else return;
     event.preventDefault();
   });
+  field.closest(".win2k-window")?.addEventListener("win2k:close", () => clearInterval(timer));
   again.addEventListener("click", reset);
 }

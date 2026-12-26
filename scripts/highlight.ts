@@ -9,9 +9,12 @@ const words = 'import|from(?= ")|export|const|let|await|async|for|of|if|return|n
 
 /** Named groups become class names: c comment, s string, k keyword, t tag, a attribute. */
 const grammar: Record<Language, RegExp> = {
-  html: /(?<c><!--[\s\S]*?-->)|(?<t><!?\/?[a-z][a-z0-9]*|\/?>)|(?<a>(?<=\s)(?:[a-z][\w-]*(?==)|(?:disabled|checked|open|hidden|autofocus|selected)(?=[\s>]))(?=[^<>]*>))|(?<s>"[^"]*")/gi,
-  css: /(?<c>\/\*[\s\S]*?\*\/)|(?<s>"[^"]*")|(?<a>--[\w-]+|(?<=[{;]\s*)[\w-]+(?=:\s))/g,
-  js: new RegExp(`(?<c>//.*|/\\*[\\s\\S]*?\\*/)|(?<s>"[^"\\n]*"|\`[^\`]*\`)|(?<k>\\b(?:${words})\\b)`, "g"),
+  html: /(?<c><!--[\s\S]*?-->)|(?<t><!?\/?[a-z][a-z0-9-]*|\/?>)|(?<a>(?<=\s)(?:[a-z][\w-]*(?==)|(?:disabled|checked|open|hidden|autofocus|selected)(?=[\s>]))(?=[^<>]*>))|(?<s>"[^"]*"(?=[^<>]*>))/gi,
+  css: /(?<c>\/\*[\s\S]*?\*\/)|(?<s>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(?<a>--[\w-]+|(?<=[{;]\s*)[\w-]+(?=:\s))/g,
+  js: new RegExp(
+    `(?<c>//.*|/\\*[\\s\\S]*?\\*/)|(?<s>"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(?<k>\\b(?:${words})\\b)`,
+    "g",
+  ),
   sh: /(?<c>^#.*)/gm,
 };
 

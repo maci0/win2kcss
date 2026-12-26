@@ -56,7 +56,7 @@ const triggerOf = (menu: Element) =>
 const itemsOf = (menu: Element) => {
   const expanded = menu.getAttribute("data-expanded") === "true";
   return ([...menu.querySelectorAll(".win2k-menu-item")] as HTMLElement[]).filter((item) => {
-    if (item.closest(".win2k-menu") !== menu || item.hidden) return false;
+    if (item.closest(".win2k-menu") !== menu || item.hidden || item.matches(":disabled")) return false;
     if (!expanded && item.hasAttribute("data-rare")) return false;
     if (expanded && item.classList.contains("win2k-menu-more")) return false;
     return true;
@@ -103,8 +103,8 @@ function slide(menu: HTMLElement) {
   );
 }
 
-function collapseInside(container: Element | null | undefined) {
-  if (container instanceof HTMLElement) delete container.dataset.expanded;
+function collapseInside(container: Element | null | undefined, self: boolean = true) {
+  if (self && container instanceof HTMLElement) delete container.dataset.expanded;
   for (const menu of container?.querySelectorAll(".win2k-menu[data-expanded]") ?? []) {
     if (menu instanceof HTMLElement) delete menu.dataset.expanded;
   }
@@ -116,7 +116,9 @@ function collapseInside(container: Element | null | undefined) {
 /** Reveals rarely used items hidden behind `.win2k-menu-more`. */
 function revealRare(menu: HTMLElement, focusRare: boolean = false) {
   if (menu.dataset.expanded === "true") return;
-  const firstRare = menu.querySelector("[data-rare]") as HTMLElement | null;
+  const firstRare = ([...menu.querySelectorAll("[data-rare]")] as HTMLElement[]).find(
+    (item) => item.closest(".win2k-menu") === menu && !item.hidden && !item.matches(":disabled"),
+  );
   menu.dataset.expanded = "true";
   fit(menu);
   if (focusRare && firstRare) firstRare.focus();
@@ -129,7 +131,7 @@ function collapse(trigger: HTMLElement) {
 
 /** Focuses an item and closes the submenus beside it. */
 function focusItem(item: HTMLElement | undefined) {
-  collapseInside(item?.closest(".win2k-menu"));
+  collapseInside(item?.closest(".win2k-menu"), false);
   item?.focus();
 }
 
@@ -160,7 +162,9 @@ function check(item: HTMLElement) {
   } else if (role === "menuitemradio") {
     const group = item.closest('[role="group"], .win2k-menu');
     for (const other of group?.querySelectorAll('[role="menuitemradio"]') ?? []) {
-      other.setAttribute("aria-checked", String(other === item));
+      if (other.closest('[role="group"], .win2k-menu') === group) {
+        other.setAttribute("aria-checked", String(other === item));
+      }
     }
   }
 }
@@ -291,7 +295,7 @@ function behave(
         if (!open()) return;
         if (item.classList.contains("win2k-menu-more") && menu instanceof HTMLElement) revealRare(menu);
         else if (item.matches(TRIGGER)) expand(item);
-        else collapseInside(menu);
+        else collapseInside(menu, false);
       });
     },
     { signal },
@@ -306,6 +310,10 @@ function behave(
     { signal, capture: true },
   );
   window.addEventListener("blur", () => open() && close("stay"), { signal });
+  signal?.addEventListener("abort", () => {
+    clearTimeout(timer);
+    if (open()) close("stay");
+  });
 }
 
 /** Remembers what had focus before it entered `root`, to go back there. */
@@ -335,7 +343,11 @@ function prepare(menu: Element) {
 
 /** Runs a `.win2k-menubar`. */
 export function menubar(bar: HTMLElement, { signal }: Options = {}) {
-  const titles = () => [...bar.querySelectorAll(".win2k-menubar-item")] as HTMLElement[];
+  if (signal?.aborted) return;
+  const titles = () =>
+    ([...bar.querySelectorAll(".win2k-menubar-item")] as HTMLElement[]).filter(
+      (title) => !title.hidden && !title.matches(":disabled"),
+    );
   const back = focusMemory(bar, signal);
   const open = () => titles().some(isOpen);
   const close = (refocus: Refocus) => {
@@ -404,6 +416,9 @@ export function menubar(bar: HTMLElement, { signal }: Options = {}) {
       else if (key === "Escape") {
         if (open()) close("title");
         else back();
+      } else if (key === "Tab") {
+        if (open()) close("stay");
+        return;
       } else if (key.length === 1 && key !== " " && !event.altKey) {
         go(
           titles().find((other) => accessKey(other) === key.toLowerCase()),
@@ -427,7 +442,7 @@ export function menubar(bar: HTMLElement, { signal }: Options = {}) {
 /** Runs a button with a menu after it, such as Start. */
 export function menuButton(button: HTMLElement, { signal }: Options = {}) {
   const menu = menuOf(button);
-  if (!menu) return;
+  if (!menu || signal?.aborted) return;
   prepare(menu);
   button.setAttribute("aria-expanded", "false");
   const close = (refocus: Refocus) => {
@@ -448,7 +463,10 @@ export function menuButton(button: HTMLElement, { signal }: Options = {}) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp")
         expand(button, event.key === "ArrowDown" ? "first" : "last");
       else if (event.key === "Escape" && isOpen(button)) close("title");
-      else return;
+      else if (event.key === "Tab") {
+        if (isOpen(button)) close("stay");
+        return;
+      } else return;
       event.preventDefault();
       event.stopPropagation();
     },
@@ -463,6 +481,7 @@ export function menuButton(button: HTMLElement, { signal }: Options = {}) {
  * the target's enclosing dialog.
  */
 export function contextMenu(targets: HTMLElement | HTMLElement[], menu: HTMLElement, { signal }: Options = {}) {
+  if (signal?.aborted) return;
   const all = [targets].flat();
   const back = focusMemory(menu, signal);
   const close = (refocus: Refocus) => {
@@ -480,9 +499,12 @@ export function contextMenu(targets: HTMLElement | HTMLElement[], menu: HTMLElem
       (event) => {
         event.preventDefault();
         event.stopPropagation(); // The innermost target wins.
+        collapseInside(menu);
         let { clientX: x, clientY: y } = event;
-        if (event.button !== 2 && event.pointerType !== "touch") {
-          const box = (document.activeElement ?? target).getBoundingClientRect();
+        if (event.button !== 2 && !(event.button === 0 && event.ctrlKey) && event.pointerType !== "touch") {
+          const from =
+            document.activeElement && target.contains(document.activeElement) ? document.activeElement : target;
+          const box = from.getBoundingClientRect();
           x = box.left + 8;
           y = box.top + 8;
         }

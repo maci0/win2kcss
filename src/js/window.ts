@@ -117,10 +117,13 @@ function change(win: HTMLElement, name: "move" | "resize", outline: DragOptions[
     end(keep: boolean) {
       frame?.remove();
       if (!rect) return;
-      if (!keep) win.style.cssText = before;
-      else {
+      if (!keep) {
+        const z = win.style.zIndex;
+        win.style.cssText = before;
+        if (z) win.style.zIndex = z;
+      } else {
         place(win, rect);
-        emit(win, name, undefined, true);
+        emit(win, name);
       }
     },
   };
@@ -132,16 +135,18 @@ function change(win: HTMLElement, name: "move" | "resize", outline: DragOptions[
  */
 export function draggable(win: HTMLElement, { signal, outline }: DragOptions = {}) {
   const bar = titlebar(win);
-  if (!bar) return;
+  if (!bar || signal?.aborted) return;
   // A finger on the title bar drags the window; elsewhere it scrolls the page.
   bar.style.touchAction = "none";
   signal?.addEventListener("abort", () => bar.style.removeProperty("touch-action"));
   bar.addEventListener(
     "pointerdown",
     (event) => {
-      if (event.button !== 0 || isMaximized(win) || onButton(event)) return;
+      if (event.button !== 0 || (isMaximized(win) && !win.classList.contains("win2k-minimized")) || onButton(event)) {
+        return;
+      }
       const { start, show, end } = change(win, "move", outline);
-      track(bar, event, (dx, dy) => show(reachable(win, start.left + dx, start.top + dy)), end);
+      track(bar, event, (dx, dy) => show(reachable(win, start.left + dx, start.top + dy)), end, signal);
     },
     { signal },
   );
@@ -163,12 +168,13 @@ const onButton = (event: Event) => closest(event, "button, input, select, a") !=
  * `win2k:resize` when a drag has changed it.
  */
 export function resizable(win: HTMLElement, { signal, outline }: DragOptions = {}) {
+  if (signal?.aborted) return;
   const handles = EDGES.map((edge) => {
     const handle = el("div", { class: "win2k-resize", "data-edge": edge });
     handle.addEventListener("pointerdown", (event) => {
       if (event.button !== 0 || isMaximized(win)) return;
       const { start, show, end } = change(win, "resize", outline);
-      track(handle, event, (dx, dy) => show(sized(start, edge, dx, dy)), end);
+      track(handle, event, (dx, dy) => show(sized(start, edge, dx, dy)), end, signal);
     });
     return handle;
   });
@@ -235,7 +241,9 @@ export function toggleMaximize(win: HTMLElement, on: boolean = !isMaximized(win)
     win.style.maxWidth = "none";
     win.style.maxHeight = "none";
   } else {
+    const z = win.style.zIndex;
     win.style.cssText = normal.get(win) ?? "";
+    if (z) win.style.zIndex = z;
     normal.delete(win);
   }
   for (const button of win.querySelectorAll(":scope > .win2k-titlebar :is(.win2k-maximize, .win2k-restore)")) {
@@ -244,7 +252,7 @@ export function toggleMaximize(win: HTMLElement, on: boolean = !isMaximized(win)
     button.setAttribute("aria-label", on ? "Restore" : "Maximize");
   }
   zoomTitle(from, titlebar(win)?.getBoundingClientRect());
-  emit(win, "resize", undefined, true);
+  emit(win, "resize");
 }
 
 /**
@@ -255,8 +263,9 @@ export function toggleMaximize(win: HTMLElement, on: boolean = !isMaximized(win)
 export function moveWithKeys(
   win: HTMLElement,
   mode: "move" | "size",
-  { outline }: Pick<DragOptions, "outline"> = {},
+  { outline, signal }: DragOptions = {},
 ): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
   return new Promise((resolve) => {
     const { current, show, end } = change(win, mode === "move" ? "move" : "resize", outline);
     const done = new AbortController();
@@ -265,6 +274,7 @@ export function moveWithKeys(
       end(keep);
       resolve();
     };
+    signal?.addEventListener("abort", () => finish(false), { signal: done.signal });
     document.addEventListener(
       "keydown",
       (event) => {

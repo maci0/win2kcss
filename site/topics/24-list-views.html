@@ -46,5 +46,5 @@ import { sortable } from "win2kcss/js/table.js";
 listbox(document.querySelector("#files"));              // selects rows
 sortable(document.querySelector("#files > table"));     // sorts them
 reorderColumns(document.querySelector("#files > table")); // drags column headers</x-code>
-<p>Columns sort by cell text (whole numbers numerically); set <code>data-sort</code> for dates or grouped digits. <code>win2k:sort</code> fires on the header first; prevent it for custom or server-side sorting.</p>
+<p>Columns sort by cell text (whole numbers numerically); set <code>data-sort</code> for dates or grouped digits. <code>win2k:sort</code> fires on the header first; prevent it for custom or server-side sorting. Add <code>data-reorder</code> to a <code>win2k-table</code> for <code>enhance()</code> to enable <code>reorderColumns()</code>.</p>
 <p><a href="../list-boxes/"><code>listbox()</code></a> handles row selection. For icon grids instead of rows, put <a href="../desktop/"><code>win2k-icon</code></a> elements in the box.</p>

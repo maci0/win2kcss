@@ -62,13 +62,15 @@ function prose(comment: string): string {
 
 /** Doc comments inside a type as line comments, without their tags. */
 const lineComments = (type: string) =>
-  type.replace(/\/\*\*([\s\S]*?)\*\/(\s*)/g, (_, comment: string, space: string) => {
+  type.replace(/([ \t]*)\/\*\*([\s\S]*?)\*\/(\s*)/g, (_, indent: string, comment: string, space: string) => {
     const text = comment
       .replace(/^\s*\* ?/gm, "")
       .replace(/@(?:param|returns)[\s\S]*$/, "")
       .replaceAll("`", "")
       .trim();
-    return text ? `// ${text}${space}` : "";
+    if (!text) return indent;
+    const sep = space.includes("\n") ? space : `\n${indent}`;
+    return `${indent}// ${text}${sep}`;
   });
 
 /** What `@returns [{type}] text` says, if it says something. */
@@ -109,7 +111,7 @@ export async function modules(dir: string): Promise<Module[]> {
     }
     out.push({
       name,
-      html: `<h2>${title}</h2><p><code>win2kcss/js/${name}.js</code></p><dl class="reference functions">${parts.join("\n")}</dl>`,
+      html: `<h2 id="module-${name}">${title}</h2><p><code>win2kcss/js/${name}.js</code></p><dl class="reference functions">${parts.join("\n")}</dl>`,
     });
   }
   if (names.size) throw new Error(`exports without a doc comment: ${[...names].join(", ")}`);

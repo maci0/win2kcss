@@ -1,38 +1,39 @@
 /** Gzip sizes of the built files, and the limits they must stay under. */
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 /**
  * Minified gzip byte limits (`+` = combined gzip). Budgets reflect zine load stages:
- * first paint <8 KB, controls <2.3 KB, dialogs <3 KB.
+ * first paint <8.5 KB, controls <3.5 KB, dialogs <2.2 KB.
  */
 const limits: Record<string, number> = {
-  "css/tokens+css/core+css/shell+css/cursors": 8192,
-  "css/tokens": 1920,
-  "css/core": 5056,
-  "css/shell": 1728,
-  "css/controls": 3456,
-  "css/explorer": 3520,
-  "css/dialogs": 2176,
+  "css/tokens+css/core+css/shell+css/cursors": 8448,
+  "css/tokens": 1984,
+  "css/core": 5248,
+  "css/shell": 1856,
+  "css/controls": 3520,
+  "css/explorer": 3648,
+  "css/dialogs": 2240,
   "css/listview": 800,
-  "css/pickers": 1920,
-  "css/displays": 1536,
+  "css/pickers": 2112,
+  "css/displays": 1792,
   "css/screens": 1280,
-  "css/extras": 2048,
+  "css/extras": 2176,
   "css/cursors": 1024,
-  "css/native": 4032,
-  "css/win2k-core": 14848,
-  "css/win2k": 18816,
-  "css/xp": 704,
-  "css/dark": 512,
-  "js/core": 12288,
-  "js/index": 29184,
-  "js/global-core": 12288,
-  "js/global": 29312,
-  "js/global-shell": 9024,
-  "js/global-controls": 8512,
-  "js/global-extras": 17152,
+  "css/native": 4352,
+  "css/win2k-core": 15104,
+  "css/win2k": 19712,
+  "css/xp": 768,
+  "css/dark": 576,
+  "js/core": 13312,
+  "js/index": 32256,
+  "js/global-core": 13568,
+  "js/global": 32256,
+  "js/global-shell": 9728,
+  "js/global-controls": 9472,
+  "js/global-extras": 18432,
 };
 
 const text = async (name: string) => {

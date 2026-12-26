@@ -14,7 +14,7 @@ import { dropFrom } from "./popup.js";
 export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSignal } = {}) {
   const source = input.list;
   const id = input.getAttribute("list");
-  if (!source || !id) return;
+  if (!source || !id || signal?.aborted) return;
   const list = el("ul", { class: "win2k-listbox win2k-popup", role: "listbox" });
   list.popover = "manual";
   const label = input.getAttribute("aria-label") ?? input.labels?.[0]?.textContent?.trim();
@@ -37,7 +37,7 @@ export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSigna
     input.setAttribute("list", id);
     input.autocomplete = before;
   });
-  dropFrom(list, input, { signal });
+  const place = dropFrom(list, input, { signal });
 
   const isOpen = () => input.getAttribute("aria-expanded") === "true";
   const items = () => [...list.children] as HTMLElement[];
@@ -59,8 +59,8 @@ export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSigna
   const open = (typed: string = "") => {
     if (input.disabled || input.readOnly) return;
     const start = typed.toLowerCase();
-    const options = [...source.options].filter((option) =>
-      [option.value, option.label].some((text) => text.toLowerCase().startsWith(start)),
+    const options = [...source.options].filter(
+      (option) => !option.disabled && [option.value, option.label].some((text) => text.toLowerCase().startsWith(start)),
     );
     list.replaceChildren(
       ...options.map((option) =>
@@ -75,6 +75,7 @@ export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSigna
     if (!options.length) return close();
     list.style.width = `${input.getBoundingClientRect().width}px`;
     if (!isOpen()) list.showPopover();
+    else place();
     input.setAttribute("aria-expanded", "true");
     mark(typed ? undefined : items().find((item) => item.dataset.value === input.value));
   };
@@ -87,8 +88,11 @@ export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSigna
     input.select();
     if (!changed) return;
     choosing = true; // This `input` event must not open the list again.
-    for (const name of ["input", "change"]) input.dispatchEvent(new Event(name, { bubbles: true }));
-    choosing = false;
+    try {
+      for (const name of ["input", "change"]) input.dispatchEvent(new Event(name, { bubbles: true }));
+    } finally {
+      choosing = false;
+    }
   };
 
   input.addEventListener(
@@ -103,8 +107,10 @@ export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSigna
   input.addEventListener(
     "keydown",
     (event) => {
+      if (event.isComposing || event.ctrlKey || event.metaKey) return;
       const { key, altKey } = event;
-      if (key === "F4" || (altKey && (key === "ArrowDown" || key === "ArrowUp"))) isOpen() ? close() : open();
+      if ((key === "F4" && !altKey) || (altKey && (key === "ArrowDown" || key === "ArrowUp")))
+        isOpen() ? close() : open();
       else if (key === "ArrowDown" || key === "ArrowUp") {
         if (!isOpen()) open();
         else {
@@ -138,7 +144,10 @@ export function combo(input: HTMLInputElement, { signal }: { signal?: AbortSigna
   list.addEventListener("mousedown", (event) => event.preventDefault(), { signal }); // The field keeps the focus.
   list.addEventListener(
     "pointerover",
-    (event) => mark((closest(event, '[role="option"]') as HTMLElement | null) ?? undefined),
+    (event) => {
+      const item = closest(event, '[role="option"]');
+      if (item instanceof HTMLElement) mark(item);
+    },
     { signal },
   );
   list.addEventListener(

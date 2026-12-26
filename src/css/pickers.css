@@ -147,6 +147,9 @@
   height: 15px;
   content: "";
 }
+.win2k-calendar-today:disabled {
+  color: var(--sys-gray-text);
+}
 .win2k-calendar-today:focus-visible {
   outline: 1px dotted currentColor;
   outline-offset: -1px;
@@ -175,6 +178,9 @@
 }
 .win2k-edit[type="time"]:enabled ~ .win2k-spin-up {
   box-shadow: 0 1px var(--sys-window);
+}
+.win2k-edit[type="time"]:disabled ~ .win2k-spin-up {
+  box-shadow: 0 1px var(--sys-face);
 }
 .win2k-datefield > .win2k-edit::-webkit-date-and-time-value {
   text-align: start;
@@ -247,6 +253,12 @@
   background-color: var(--sys-face);
   color: var(--sys-gray-text);
 }
+@media (pointer: coarse) {
+  .win2k-ip {
+    width: max(110px, 4 * var(--win2k-target) + 28px);
+    font-size: 16px;
+  }
+}
 
 /* ===== Files ===== */
 
@@ -280,7 +292,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.win2k-file:active > .win2k-button {
+.win2k-file:where(:not(:has(> :disabled))):active > .win2k-button {
   padding: 2px 9px 0 11px;
   background: var(--win2k-pressed), var(--sys-face);
 }
@@ -290,9 +302,14 @@
 }
 .win2k-file:has(> :disabled) {
   color: var(--sys-gray-text);
+  text-shadow: 1px 1px var(--sys-hilight);
+}
+.win2k-file:has(> :disabled) > :is(.win2k-edit, .win2k-button) {
+  color: inherit;
 }
 .win2k-file:has(> :disabled) > .win2k-edit {
   background-color: var(--sys-face);
+  text-shadow: none;
 }
 
 .win2k-drop {
@@ -317,9 +334,19 @@
   outline: 1px dotted currentColor;
   outline-offset: -4px;
 }
+.win2k-drop:has(> :disabled) {
+  background-color: var(--sys-face);
+  color: var(--sys-gray-text);
+}
+.win2k-drop:has(> :disabled) > img {
+  filter: var(--win2k-disabled);
+}
 .win2k-over {
   outline: 2px solid var(--sys-sel);
   outline-offset: -4px;
+}
+:where(.win2k-dark) .win2k-over {
+  outline-color: var(--sys-hot);
 }
 
 @media (forced-colors: active) {
@@ -336,6 +363,9 @@
   .win2k-calendar td[aria-selected="true"] {
     --sys-title: Highlight;
     --sys-title-text: HighlightText;
+  }
+  .win2k-calendar-today:focus-visible {
+    outline: 2px solid Highlight;
   }
   .win2k-file:active > .win2k-button {
     background: ButtonFace;

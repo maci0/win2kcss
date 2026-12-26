@@ -3,12 +3,13 @@
  * Fails if documented and defined classes, properties, or exports diverge.
  */
 import { cp, mkdir, readdir, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { build, minify, sheets, themes } from "./build.ts";
 import { escapeHtml, highlight, type Language, lines } from "./highlight.ts";
 import { modules } from "./modules.ts";
 import { sizes } from "./sizes.ts";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const out = `${root}_site`;
 const base = "https://maci0.github.io/win2kcss/";
 const read = (path: string) => Bun.file(`${root}${path}`).text();
@@ -54,7 +55,7 @@ class Styles {
       const bare = tag.replace(` style="${style}"`, "");
       return / class="/.test(bare)
         ? bare.replace(/ class="/, ` class="${name} `)
-        : bare.replace(/^<[a-z0-9]+/, (start) => `${start} class="${name}"`);
+        : bare.replace(/^<[a-z][a-z0-9-]*/, (start) => `${start} class="${name}"`);
     });
   }
 
@@ -96,6 +97,7 @@ const sheetNotes: Record<string, string> = {
     "Message box, details, step list, dual list, Tip of the Day, wizard, and file, font, color and page setup dialogs",
   cursors: "Pointers, resize arrows and the rest",
   native: "The same look for plain elements without classes",
+  "win2k-core": "Core bundle: tokens, core, shell, controls, explorer, dialogs, cursors",
   win2k: "All of the above except native.css",
   xp: "Windows XP's classic look, after win2k.css",
   dark: "A dark color scheme, after win2k.css",
@@ -158,7 +160,7 @@ export async function site(): Promise<void> {
   compare("custom properties", described, properties.keys());
 
   const shown = all.flatMap((t) =>
-    [...t.body.matchAll(/<x-icons>([\w\s-]+)</g)].flatMap((m) => m[1]?.split(/\s+/) ?? []),
+    [...t.body.matchAll(/<x-icons>([\w\s-]+)</g)].flatMap((m) => m[1]?.trim().split(/\s+/).filter(Boolean) ?? []),
   );
   compare("icons", shown, icons);
 
@@ -176,7 +178,11 @@ export async function site(): Promise<void> {
     [/<x-count icons><\/x-count>/g, () => String(icons.length)],
     [
       /<x-code lang="(\w+)">([\s\S]*?)<\/x-code>/g,
-      (language, text) => code(text.replaceAll("&amp;", "&"), language as Language),
+      (language, text) =>
+        code(
+          text.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&quot;", '"').replaceAll("&amp;", "&"),
+          language as Language,
+        ),
     ],
     [
       /<x-example name="([\w-]+)"( script)?><\/x-example>/g,
@@ -247,7 +253,9 @@ export async function site(): Promise<void> {
       /<x-icons>([\w\s-]+)<\/x-icons>/g,
       (names) =>
         `<ul class="icons">${names
+          .trim()
           .split(/\s+/)
+          .filter(Boolean)
           .map(
             (name) =>
               `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" decoding="async" alt=""><code>${name}</code></li>`,
@@ -264,10 +272,21 @@ export async function site(): Promise<void> {
       );
       html = html.replace(pattern, () => done.shift() ?? "");
     }
+    const seenIds = new Set<string>();
+    const uniqueId = (raw: string) => {
+      let id = slugify(raw);
+      if (raw.includes(":") && seenIds.has(id)) id = `event-${id}`;
+      while (seenIds.has(id)) id += "-2";
+      seenIds.add(id);
+      return id;
+    };
     return html
       .replace(/<code>([\w.:="-]{1,20})<\/code>/g, '<code class="name">$1</code>')
-      .replace(/<dt>(<code[^>]*>([\w:-]+)<\/code>)<\/dt>/g, (_, code, name) => `<dt id="${slugify(name)}">${code}</dt>`)
-      .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${slugify(text)}">${text}</h2>`);
+      .replace(
+        /<dt>(<code[^>]*>([\w:-]+)<\/code>)<\/dt>/g,
+        (_, code, name) => `<dt id="${uniqueId(name)}">${code}</dt>`,
+      )
+      .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${uniqueId(text)}">${text}</h2>`);
   };
 
   const grouped = [...Map.groupBy(all, (topic) => topic.section)];
@@ -275,11 +294,11 @@ export async function site(): Promise<void> {
     grouped
       .map(
         ([section, items]) =>
-          `<li><details open><summary class="win2k-tree-label"><img src="../../dist/icons/help.svg" width="16" height="16" alt=""> ${section}</summary><ul>
+          `<li><details open><summary class="win2k-tree-label"><img src="../../dist/icons/help.svg" width="16" height="16" alt=""> ${escapeHtml(section)}</summary><ul>
 ${items
   .map(
     (topic) =>
-      `<li><a class="win2k-tree-label" href="../${topic.slug}/"${topic === current ? ' aria-current="page"' : ""}><img src="../../dist/icons/text.svg" width="16" height="16" alt=""> ${topic.title}</a></li>`,
+      `<li><a class="win2k-tree-label" href="../${topic.slug}/"${topic === current ? ' aria-current="page"' : ""}><img src="../../dist/icons/text.svg" width="16" height="16" alt=""> ${escapeHtml(topic.title)}</a></li>`,
   )
   .join("\n")}</ul></details></li>`,
       )
@@ -297,14 +316,14 @@ ${items
 
   const toolLink = (topic: Topic | undefined, label: string, icon: string, rel: string) =>
     topic
-      ? `<a class="win2k-tool" rel="${rel}" href="../${topic.slug}/" title="${topic.title}"><img src="../../dist/icons/${icon}.svg" alt=""> ${label}</a>`
+      ? `<a class="win2k-tool" rel="${rel}" href="../${topic.slug}/" title="${escapeHtml(topic.title)}"><img src="../../dist/icons/${icon}.svg" alt=""> ${label}</a>`
       : "";
   const template = await read("site/topic.html");
   for (const [i, topic] of all.entries()) {
     const values: Record<string, string> = {
       version,
-      title: topic.title,
-      description: topic.description,
+      title: escapeHtml(topic.title),
+      description: escapeHtml(topic.description),
       url: `${base}docs/${topic.slug}/`,
       image: `${base}social.png`,
       contents: contents(topic),

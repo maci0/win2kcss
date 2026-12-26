@@ -9,6 +9,7 @@ import { closest, emit } from "./dom.js";
  * Emits bubbling `win2k:change` on `list` with `{ item }`.
  */
 export function expandList(list: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return { select: () => {} };
   const items = () => [...list.querySelectorAll(":scope > .win2k-expandlist-item")] as HTMLElement[];
   const headOf = (item: HTMLElement) => item.querySelector(":scope > .win2k-expandlist-head") as HTMLElement | null;
 

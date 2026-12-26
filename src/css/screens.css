@@ -7,7 +7,16 @@
 
 .win2k-banner,
 .win2k-startup {
-  --_strip: linear-gradient(90deg, #013755, #025889 20%, #60a8d9 40%, #9ec0da 50%, #60a8d9 60%, #025889 80%, #013755);
+  --_strip: repeating-linear-gradient(
+    90deg,
+    #013755 0%,
+    #025889 10%,
+    #60a8d9 20%,
+    #9ec0da 25%,
+    #60a8d9 30%,
+    #025889 40%,
+    #013755 50%
+  );
   background: #fff;
   color: #000;
   font: 22px / 1.2 var(--win2k-font);
@@ -35,7 +44,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 5px;
-  background: var(--_strip) 0 0 / 100% 100%;
+  background: var(--_strip) 0 0 / 200% 100%;
   content: "";
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -45,8 +54,11 @@
   }
 }
 @keyframes win2k-glide {
+  from {
+    background-position-x: 100%;
+  }
   to {
-    background-position-x: 100vw;
+    background-position-x: 0%;
   }
 }
 
@@ -206,7 +218,7 @@
 }
 .win2k-monitor-screen {
   display: block;
-  width: 152px;
+  width: 100%;
   height: 112px;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), #000;
@@ -237,10 +249,13 @@
   z-index: 2147483000;
   inset: 0;
   width: 100%;
+  max-width: none;
   height: 100%;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
   background: #000;
   cursor: none;
+  forced-color-adjust: none;
 }

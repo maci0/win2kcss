@@ -1,5 +1,5 @@
 /** "What's This?" context help for the title bar's `?` button and Shift+F1. */
-import { closest, el, emit } from "./dom.js";
+import { closest, el, emit, idOf } from "./dom.js";
 
 /**
  * Wires the `.win2k-help` title bar button and `Shift+F1` inside `win`.
@@ -11,18 +11,25 @@ import { closest, el, emit } from "./dom.js";
  */
 export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
   const button = win.querySelector(":scope > .win2k-titlebar .win2k-help") as HTMLButtonElement | null;
-  if (!button) return;
+  if (!button || signal?.aborted) return;
 
-  const box = el("div", { class: "win2k-whatsthis", role: "tooltip", hidden: true });
+  const box = el("div", { class: "win2k-whatsthis", role: "tooltip", "aria-live": "polite", hidden: true });
+  const boxId = idOf(box);
   let armed = false;
   let shownFor: Element | null = null;
+  let blockTimer = 0;
 
   const dismiss = () => {
     if (box.hidden) return;
     box.hidden = true;
     const prev = shownFor;
     shownFor = null;
-    if (prev) emit(prev, "close", { box });
+    if (prev) {
+      const rest = (prev.getAttribute("aria-describedby") ?? "").split(/\s+/).filter((id) => id && id !== boxId);
+      if (rest.length) prev.setAttribute("aria-describedby", rest.join(" "));
+      else prev.removeAttribute("aria-describedby");
+      emit(prev, "close", { box });
+    }
   };
 
   const setArmed = (on: boolean) => {
@@ -31,7 +38,8 @@ export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal }
   };
 
   const showFor = (target: Element, x: number, y: number) => {
-    const owner = target.closest("[data-help], [data-tooltip]");
+    const found = target.closest("[data-help], [data-tooltip]");
+    const owner = found && win.contains(found) ? found : null;
     const text =
       owner?.getAttribute("data-help") ??
       owner?.getAttribute("data-tooltip") ??
@@ -47,6 +55,9 @@ export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal }
     box.style.left = `${left}px`;
     box.style.top = `${top}px`;
     shownFor = owner ?? target;
+    const ids = (shownFor.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    if (!ids.includes(boxId)) ids.push(boxId);
+    shownFor.setAttribute("aria-describedby", ids.join(" "));
     emit(shownFor, "open", { box, text });
   };
 
@@ -62,6 +73,12 @@ export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal }
   );
 
   let blockClick = false;
+  const clearBlock = () => {
+    clearTimeout(blockTimer);
+    blockTimer = window.setTimeout(() => {
+      blockClick = false;
+    }, 0);
+  };
   // Capture clicks while armed or while a note is showing.
   document.addEventListener(
     "pointerdown",
@@ -72,6 +89,10 @@ export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal }
       }
       if (!armed) return;
       if (event.target instanceof Node && button.contains(event.target)) return;
+      if (event.button !== 0) {
+        setArmed(false);
+        return;
+      }
       blockClick = true;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -83,11 +104,14 @@ export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal }
     },
     { signal, capture: true },
   );
+  document.addEventListener("pointerup", clearBlock, { signal, capture: true });
+  document.addEventListener("pointercancel", clearBlock, { signal, capture: true });
   document.addEventListener(
     "click",
     (event) => {
       if (!blockClick) return;
       blockClick = false;
+      clearTimeout(blockTimer);
       event.preventDefault();
       event.stopImmediatePropagation();
     },
@@ -133,6 +157,8 @@ export function whatsThis(win: HTMLElement, { signal }: { signal?: AbortSignal }
   );
 
   signal?.addEventListener("abort", () => {
+    clearTimeout(blockTimer);
+    setArmed(false);
     dismiss();
     box.remove();
   });

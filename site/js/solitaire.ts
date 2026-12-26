@@ -109,6 +109,7 @@ export function createSolitaire(rng: () => number = Math.random) {
     const moving = src.slice(index);
     const lead = moving[0];
     if (!lead?.up) return false;
+    if ((from === "waste" || from.startsWith("f")) && moving.length !== 1) return false;
     if (to.startsWith("f")) {
       if (moving.length !== 1 || !canStackFoundation(lead, dst)) return false;
     } else if (to.startsWith("t")) {
@@ -184,16 +185,24 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
   let seconds = 0;
   let timer = 0;
 
+  const stopClock = () => {
+    clearInterval(timer);
+    timer = 0;
+  };
   const startClock = () => {
-    if (timer) return;
+    if (timer || game.won()) return;
     timer = window.setInterval(() => {
-      if (win.hidden || game.won()) return;
+      if (win.hidden || game.won()) {
+        if (game.won()) stopClock();
+        return;
+      }
       seconds++;
       timeEl.textContent = `Time: ${seconds}`;
     }, 1000);
   };
 
   const resetGame = () => {
+    stopClock();
     game.deal();
     picked = null;
     seconds = 0;
@@ -201,10 +210,22 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
     render();
   };
 
-  const cardEl = (card: Card, selected: boolean) => {
+  const syncPicked = () => {
+    for (const el of board.querySelectorAll<HTMLElement>(".sol-card[data-pile]")) {
+      const pile = el.dataset.pile ?? "";
+      const idx = Number(el.dataset.index);
+      const on =
+        picked !== null && picked.pile === pile && (pile.startsWith("t") ? idx >= picked.index : idx === picked.index);
+      el.classList.toggle("picked", on);
+    }
+  };
+
+  const cardEl = (card: Card, selected: boolean, pile: string, index: number) => {
     const el = document.createElement("button");
     el.type = "button";
     el.className = card.up ? `sol-card${isRed(card.suit) ? " red" : ""}${selected ? " picked" : ""}` : "sol-card back";
+    el.dataset.pile = pile;
+    el.dataset.index = String(index);
     if (card.up) {
       const label = `${RANKS[card.rank] ?? ""}${SYMBOLS[card.suit]}`;
       el.setAttribute("aria-label", label);
@@ -223,6 +244,7 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
 
   const render = () => {
     const { stock, waste, foundations, tableau, score, won } = game.state();
+    if (won) stopClock();
     scoreEl.textContent = `Score: ${score}`;
     board.replaceChildren();
 
@@ -251,7 +273,7 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
     wasteSlot.className = "sol-slot";
     const topWaste = waste.at(-1);
     if (topWaste) {
-      const btn = cardEl(topWaste, picked?.pile === "waste");
+      const btn = cardEl(topWaste, picked?.pile === "waste", "waste", waste.length - 1);
       btn.addEventListener("click", () => {
         startClock();
         if (picked?.pile === "waste") {
@@ -259,12 +281,13 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
         } else {
           picked = { pile: "waste", index: waste.length - 1 };
         }
-        render();
+        syncPicked();
       });
       btn.addEventListener("dblclick", () => {
         startClock();
         picked = null;
         if (game.autoFoundation("waste")) render();
+        else syncPicked();
       });
       wasteSlot.append(btn);
     }
@@ -281,7 +304,9 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
       const slot = document.createElement("div");
       slot.className = "sol-slot";
       const top = pile.at(-1);
-      const btn = top ? cardEl(top, picked?.pile === `f${f}`) : document.createElement("button");
+      const btn = top
+        ? cardEl(top, picked?.pile === `f${f}`, `f${f}`, pile.length - 1)
+        : document.createElement("button");
       if (!top) {
         btn.type = "button";
         btn.className = "sol-card empty";
@@ -291,6 +316,11 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
       btn.addEventListener("click", () => {
         startClock();
         if (picked) {
+          if (picked.pile === `f${f}`) {
+            picked = null;
+            syncPicked();
+            return;
+          }
           const moved = game.move(picked.pile, picked.index, `f${f}`);
           picked = null;
           if (moved) {
@@ -299,7 +329,7 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
           }
         }
         if (top) picked = { pile: `f${f}`, index: pile.length - 1 };
-        render();
+        syncPicked();
       });
       slot.append(btn);
       topRow.append(slot);
@@ -331,7 +361,7 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
         let offset = 0;
         pile.forEach((card, i) => {
           const isPicked = picked?.pile === `t${col}` && i >= picked.index;
-          const btn = cardEl(card, isPicked);
+          const btn = cardEl(card, isPicked, `t${col}`, i);
           btn.style.top = `${offset}px`;
           offset += card.up ? 18 : 8;
           btn.addEventListener("click", () => {
@@ -340,7 +370,7 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
             if (picked) {
               if (picked.pile === `t${col}` && picked.index === i) {
                 picked = null;
-                render();
+                syncPicked();
                 return;
               }
               if (game.move(picked.pile, picked.index, `t${col}`)) {
@@ -350,13 +380,14 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
               }
             }
             picked = { pile: `t${col}`, index: i };
-            render();
+            syncPicked();
           });
           if (i === pile.length - 1 && card.up) {
             btn.addEventListener("dblclick", () => {
               startClock();
               picked = null;
               if (game.autoFoundation(`t${col}`)) render();
+              else syncPicked();
             });
           }
           colEl.append(btn);
@@ -373,6 +404,8 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
       board.append(banner);
     }
   };
+
+  win.addEventListener("win2k:close", stopClock);
 
   win.addEventListener("win2k:select", (event) => {
     const act = event.target instanceof HTMLElement ? event.target.dataset.do : "";

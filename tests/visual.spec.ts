@@ -79,10 +79,11 @@ test("menus open below and beside their titles", async ({ page }) => {
 test.describe("with forced colors", () => {
   /* Set on context at final size: emulateMedia() or resizing (including full-page screenshots)
      leaves only the media query active. */
-  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 3500 }, locale: "en-US" });
+  test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 4000 }, locale: "en-US" });
   test("forced colors", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
     await show(page, sheet, { head: layout });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4000);
     await expect(page).toHaveScreenshot("forced-colors.png");
   });
   test("forced colors, opened", async ({ page, browserName }) => {

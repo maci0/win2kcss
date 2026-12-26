@@ -7,6 +7,7 @@ import { closest, emit } from "./dom.js";
  * with `{ row, permission, allow, deny }`.
  */
 export function permissions(table: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
+  if (signal?.aborted) return;
   table.addEventListener(
     "change",
     (event) => {

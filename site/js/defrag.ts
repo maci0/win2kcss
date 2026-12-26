@@ -175,6 +175,7 @@ export function defragmenter(win: HTMLElement, report: HTMLDialogElement) {
             return row;
           }),
       );
+    if (report.open) report.close();
     await openDialog(report);
   };
 

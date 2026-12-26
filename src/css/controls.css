@@ -33,8 +33,10 @@
     var(--_d) right var(--win2k-px) top var(--win2k-px) / var(--win2k-px) var(--win2k-px) no-repeat,
     var(--_d) right 0 top var(--win2k-edge) / var(--win2k-px) 100% no-repeat,
     var(--_s) right var(--win2k-px) top var(--win2k-edge) / var(--win2k-px) 100% no-repeat,
-    var(--_f) var(--win2k-px) var(--win2k-edge) / calc(100% - 3 * var(--win2k-px)) 100% no-repeat,
-    var(--_f) var(--win2k-edge) var(--win2k-px) / calc(100% - 2 * var(--win2k-edge)) var(--win2k-px) no-repeat;
+    linear-gradient(var(--sys-face) 0 0) var(--win2k-px) var(--win2k-edge) / calc(100% - 3 * var(--win2k-px)) 100%
+    no-repeat,
+    linear-gradient(var(--sys-face) 0 0) var(--win2k-edge) var(--win2k-px) / calc(100% - 2 * var(--win2k-edge))
+    var(--win2k-px) no-repeat;
   --win2k-progress:
     repeating-linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 calc(8px + var(--win2k-edge))) 0 0 /
     round(down, 100% + var(--win2k-edge), calc(8px + var(--win2k-edge))) 100% no-repeat;
@@ -42,6 +44,7 @@
 
 /* Box with 2px chamfered upper corners. */
 .win2k-tab {
+  min-width: var(--win2k-target);
   min-height: max(18px, var(--win2k-target));
   margin: 0;
   padding: 1px 6px 0;
@@ -111,7 +114,7 @@ button.win2k-listbox-item {
   margin-top: -1px;
 }
 
-.win2k-listbox-item:is([aria-selected="true"], [aria-current]) {
+.win2k-listbox-item:is([aria-selected="true"], [aria-current]:where(:not([aria-current="false"]))) {
   --_focus: var(--sys-sel-focus);
   background-color: var(--sys-sel);
   color: var(--sys-sel-text);
@@ -167,19 +170,25 @@ button.win2k-listbox-item {
     linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 10px, var(--sys-sel) 0 18px, #0000 0 20px, var(--sys-sel) 0)
     50% 0 / 28px 100% no-repeat;
 }
-.win2k-progress:not([aria-valuenow]) > .win2k-progress-fill {
-  animation: win2k-walk 2.4s steps(24) infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .win2k-progress:not([aria-valuenow]) > .win2k-progress-fill {
+    animation: win2k-walk 2.4s steps(24) infinite;
+  }
+  .win2k-progress:not([value])::-webkit-progress-bar {
+    animation: win2k-walk 2.4s steps(24) infinite;
+  }
+  .win2k-progress:not([value])::-moz-progress-bar {
+    animation: win2k-walk 2.4s steps(24) infinite;
+  }
 }
 .win2k-progress:not([value])::-webkit-progress-bar {
   background: var(--_bar);
-  animation: win2k-walk 2.4s steps(24) infinite;
 }
 .win2k-progress:not([value])::-webkit-progress-value {
   background: none;
 }
 .win2k-progress:not([value])::-moz-progress-bar {
   width: 100%;
-  animation: win2k-walk 2.4s steps(24) infinite;
 }
 @keyframes win2k-walk {
   from {
@@ -187,17 +196,6 @@ button.win2k-listbox-item {
   }
   to {
     background-position-x: calc(100% + 28px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .win2k-progress > .win2k-progress-fill {
-    animation: none;
-  }
-  .win2k-progress::-webkit-progress-bar {
-    animation: none;
-  }
-  .win2k-progress::-moz-progress-bar {
-    animation: none;
   }
 }
 
@@ -236,7 +234,7 @@ button.win2k-listbox-item {
   --_point:
     linear-gradient(45deg, #0000 calc(3.9px - var(--_aa)), #000 calc(3.9px + var(--_aa))),
     linear-gradient(-45deg, #0000 calc(3.9px - var(--_aa)), #000 calc(3.9px + var(--_aa)));
-  height: 32px;
+  height: max(32px, var(--win2k-target));
   padding-bottom: 6px;
   /* Gradient stops before the last tick, drawn on its own layer. */
   background:
@@ -350,13 +348,13 @@ button.win2k-listbox-item {
 .win2k-spinner:has(> .win2k-edit:disabled) {
   background-color: var(--sys-face);
 }
-.win2k-spin-up:disabled {
+.win2k-spin-up:is(:disabled, [aria-disabled="true"]) {
   --_a:
     var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px no-repeat,
     var(--_lit-up) 50% calc(50% + 0.5px) / 5px 3px;
   color: var(--sys-gray-text);
 }
-.win2k-spin-down:disabled {
+.win2k-spin-down:is(:disabled, [aria-disabled="true"]) {
   --_a:
     var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px no-repeat,
     var(--_lit-down) 50% calc(50% + 0.5px) / 5px 3px;
@@ -366,7 +364,7 @@ button.win2k-listbox-item {
   outline: 1px dotted currentColor;
   outline-offset: -1px;
 }
-:is(.win2k-spin-up, .win2k-spin-down):active {
+:is(.win2k-spin-up, .win2k-spin-down):active:not(:disabled, [aria-disabled="true"]) {
   background:
     var(--_a) no-repeat,
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
@@ -453,7 +451,7 @@ button.win2k-listbox-item {
 /* Keep switch 32x17; expand hit area only to --win2k-target so rows do not overlap. */
 .win2k-switch::before {
   position: absolute;
-  inset: min(0px, (16px - var(--win2k-target)) / 2) 0;
+  inset: min(0px, (16px - var(--win2k-target)) / 2) min(0px, (32px - var(--win2k-target)) / 2);
   margin: calc(-1 * var(--win2k-edge));
   content: "";
 }
@@ -516,6 +514,7 @@ button.win2k-listbox-item {
   align-items: center;
   justify-content: center;
   gap: 4px;
+  min-width: var(--win2k-target);
   min-height: max(21px, var(--win2k-target));
   margin: 0;
   padding: 0 8px;
@@ -539,7 +538,7 @@ button.win2k-listbox-item {
   cursor: inherit;
 }
 
-.win2k-segment:active {
+.win2k-segment:active:where(:not(:disabled, [aria-disabled="true"], :has(> input:disabled))) {
   padding: 2px 7px 0 9px;
   background: var(--win2k-pressed), var(--sys-face);
 }
@@ -555,8 +554,6 @@ button.win2k-listbox-item {
 }
 
 .win2k-segment:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
-  padding: 0 8px;
-  background: var(--win2k-raised), var(--sys-face);
   color: var(--sys-gray-text);
   text-shadow: 1px 1px var(--sys-hilight);
 }
@@ -586,10 +583,11 @@ button.win2k-listbox-item {
 .win2k-button.win2k-split-arrow:is(.win2k-default, :focus, :active, [aria-expanded="true"]) {
   padding: 0;
 }
-.win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"]) {
+.win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  border: var(--win2k-edge) solid transparent;
   background: var(--win2k-pressed), var(--sys-face);
 }
-.win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"])::after {
+.win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"])::after {
   translate: 1px 1px;
 }
 
@@ -712,9 +710,6 @@ button.win2k-listbox-item {
 .win2k-expandlist-item[aria-selected="true"] > .win2k-expandlist-body {
   display: block;
 }
-.win2k-expandlist-item[aria-selected="true"] .win2k-button {
-  color: var(--sys-text);
-}
 
 /* ===== Media player bar ===== */
 
@@ -737,7 +732,6 @@ button.win2k-listbox-item {
   color: #0f0;
   font-family: var(--win2k-font-mono);
   white-space: nowrap;
-  forced-color-adjust: none;
 }
 .win2k-media-seek {
   flex: 1 1 110px;
@@ -768,14 +762,33 @@ button.win2k-listbox-item {
     border-color: GrayText;
   }
   .win2k-segmented,
-  .win2k-badge {
+  .win2k-badge,
+  .win2k-media-time {
     border-color: ButtonBorder;
+  }
+  .win2k-tab:is(:disabled, [aria-disabled="true"]) {
+    text-shadow: none;
+  }
+  .win2k-split-arrow:is(:disabled, [aria-disabled="true"])::after {
+    filter: none;
+  }
+  .win2k-spin-up:is(:disabled, [aria-disabled="true"]) {
+    --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+  }
+  .win2k-spin-down:is(:disabled, [aria-disabled="true"]) {
+    --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
   }
   .win2k-segment {
     border: 1px solid ButtonBorder;
   }
-  .win2k-segment:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], :has(> input:checked)),
-  .win2k-button.win2k-split-arrow[aria-expanded="true"] {
+  .win2k-segment:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  .win2k-segment:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], :has(> input:checked)):where(
+    :not(:disabled, [aria-disabled="true"], :has(> input:disabled))
+  ),
+  .win2k-button.win2k-split-arrow[aria-expanded="true"]:where(:not(:disabled, [aria-disabled="true"])) {
     background: Highlight;
     color: HighlightText;
     text-shadow: none;

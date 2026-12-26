@@ -35,6 +35,9 @@
   --_label: initial;
   --_ink: initial;
 }
+.win2k-icon:focus:is([aria-pressed="false"], [aria-selected="false"]) > .win2k-icon-label {
+  outline-color: currentColor;
+}
 
 /* ===== Balloon over the tray ===== */
 
@@ -42,14 +45,15 @@
   position: fixed;
   inset: auto;
   max-width: min(300px, 100vw - 8px);
+  min-height: calc(var(--win2k-target) + 10px);
   margin: 0;
-  padding-right: 28px;
+  padding-right: max(28px, var(--win2k-target) + 12px);
   overflow: visible;
 }
 .win2k-balloon-over::before,
 .win2k-balloon-over::after {
   top: 100%;
-  left: calc(var(--_tail, 100% - 24px) - 25px);
+  left: clamp(5px, var(--_tail, 100% - 24px) - 25px, 100% - 20px);
   clip-path: polygon(0 0, 15px 0, 100% 100%);
 }
 .win2k-balloon-over::after {
@@ -104,6 +108,9 @@
 .win2k-switcher-icons > [aria-current] {
   outline: 2px solid var(--sys-sel);
   outline-offset: -2px;
+}
+:where(.win2k-dark) .win2k-switcher-icons > [aria-current] {
+  outline-color: var(--sys-hot);
 }
 .win2k-switcher-icons img {
   display: block;
@@ -189,6 +196,9 @@
   padding-inline: 0 3px;
   background: var(--_to); /* there may be no filler */
 }
+:where(.win2k-accurate) .win2k-palette > .win2k-titlebar {
+  background: linear-gradient(90deg, var(--_from), var(--_to));
+}
 .win2k-palette > .win2k-titlebar > .win2k-titlebar-text {
   padding-top: 0;
 }
@@ -233,7 +243,7 @@
 /* ===== Personalized menus ===== */
 
 /* Rarely used items stay hidden until the menu expands via its bottom chevron. */
-.win2k-menu-more {
+.win2k-menu .win2k-menu-item.win2k-menu-more {
   justify-content: center;
   min-height: max(14px, var(--win2k-target));
   padding: 2px 0;
@@ -252,7 +262,8 @@
 .win2k-menu:not([data-expanded="true"]) > [data-rare] {
   display: none;
 }
-.win2k-menu[data-expanded="true"] .win2k-menu-more {
+.win2k-menu[data-expanded="true"] > li:has(> .win2k-menu-more),
+.win2k-menu[data-expanded="true"] > .win2k-menu-more {
   display: none;
 }
 
@@ -260,7 +271,7 @@
 
 .win2k-taskbar[data-rows] {
   align-items: flex-start;
-  height: calc(var(--win2k-taskbar-rows, 1) * 24px + 4px);
+  height: calc(var(--win2k-taskbar-rows, 1) * max(25px, var(--win2k-target) + 3px) + 3px);
 }
 .win2k-taskbar[data-rows] > .win2k-tasks {
   flex-wrap: wrap;

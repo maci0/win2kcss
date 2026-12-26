@@ -37,6 +37,17 @@ describe("Calculator engine", () => {
     expect(c.state().error).toBe(false);
     expect(c.state().display).toBe("0");
   });
+
+  test("preserves pending binary op after unary ops and clears error on CE", () => {
+    const c = createCalculator();
+    for (const k of ["5", "+", "9", "sqrt", "+", "2", "="]) c.press(k);
+    expect(c.state().display).toBe("10");
+    for (const k of ["5", "/", "0", "=", "CE"]) c.press(k);
+    expect(c.state().error).toBe(false);
+    expect(c.state().display).toBe("0");
+    for (const k of ["3", "+", "4", "="]) c.press(k);
+    expect(c.state().display).toBe("7");
+  });
 });
 
 describe("Solitaire engine", () => {
@@ -82,5 +93,13 @@ describe("Solitaire engine", () => {
     expect(game.undo()).toBe(true);
     expect(game.state().waste).toHaveLength(0);
     expect(game.state().stock).toHaveLength(24);
+  });
+
+  test("refuses multi-card moves from waste", () => {
+    const game = createSolitaire(() => 0.5);
+    game.setDrawCount(3);
+    game.deal();
+    game.draw();
+    expect(game.move("waste", 0, "t0")).toBe(false);
   });
 });

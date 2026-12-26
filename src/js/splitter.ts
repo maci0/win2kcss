@@ -11,36 +11,50 @@ const MIN = 40;
 export function splitter(bar: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
   const pane = bar.previousElementSibling;
   const box = bar.parentElement;
-  if (!(pane instanceof HTMLElement) || !box) return;
+  if (!(pane instanceof HTMLElement) || !box || signal?.aborted) return;
 
-  const width = () => pane.getBoundingClientRect().width;
-  const report = () => bar.setAttribute("aria-valuenow", String(Math.round((100 * width()) / box.clientWidth) || 0));
+  const horizontal = bar.getAttribute("aria-orientation") === "horizontal";
+  const prop = horizontal ? "height" : "width";
+  const size = () => pane.getBoundingClientRect()[prop];
+  const total = () => (horizontal ? box.clientHeight : box.clientWidth);
+  const barSize = () => (horizontal ? bar.offsetHeight : bar.offsetWidth);
+  const report = () => {
+    const t = total();
+    bar.setAttribute("aria-valuenow", String(t > 0 ? Math.round((100 * size()) / t) : 0));
+  };
   const set = (next: number) => {
-    pane.style.width = `${Math.max(MIN, Math.min(next, box.clientWidth - bar.offsetWidth - MIN))}px`;
+    const max = Math.max(MIN, total() - barSize() - MIN);
+    pane.style[prop] = `${Math.max(MIN, Math.min(next, max))}px`;
     report();
   };
   const done = () =>
-    bar.dispatchEvent(new CustomEvent("win2k:resize", { bubbles: true, detail: { width: Math.round(width()) } }));
+    bar.dispatchEvent(
+      new CustomEvent("win2k:resize", {
+        bubbles: true,
+        detail: horizontal ? { height: Math.round(size()) } : { width: Math.round(size()) },
+      }),
+    );
 
   bar.tabIndex = 0;
   bar.setAttribute("role", "separator");
-  bar.setAttribute("aria-orientation", "vertical");
+  if (!bar.hasAttribute("aria-orientation")) bar.setAttribute("aria-orientation", "vertical");
   if (!bar.hasAttribute("aria-label")) bar.setAttribute("aria-label", "Resize panes");
   report();
   bar.addEventListener(
     "pointerdown",
     (event) => {
       if (event.button !== 0) return;
-      const [start, before] = [width(), pane.style.width];
+      const [start, before] = [size(), pane.style[prop]];
       track(
         bar,
         event,
-        (dx) => set(start + dx),
+        (dx, dy) => set(start + (horizontal ? dy : dx)),
         (keep) => {
           if (keep) return done();
-          pane.style.width = before;
+          pane.style[prop] = before;
           report();
         },
+        signal,
       );
     },
     { signal },
@@ -48,8 +62,12 @@ export function splitter(bar: HTMLElement, { signal }: { signal?: AbortSignal } 
   bar.addEventListener(
     "keydown",
     (event) => {
+      if (event.altKey || event.metaKey) return;
       const step = event.ctrlKey ? 1 : 10;
-      const next = { ArrowLeft: width() - step, ArrowRight: width() + step, Home: 0, End: box.clientWidth }[event.key];
+      const cur = size();
+      const next = horizontal
+        ? { ArrowUp: cur - step, ArrowDown: cur + step, Home: 0, End: total() }[event.key]
+        : { ArrowLeft: cur - step, ArrowRight: cur + step, Home: 0, End: total() }[event.key];
       if (next === undefined) return;
       event.preventDefault();
       set(next);

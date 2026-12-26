@@ -242,6 +242,7 @@ export function screenSaver(
 
   const start = () => {
     stop();
+    if (signal?.aborted) return;
     draw = createRenderer(canvas, mode);
     last = 0;
     draw(0);
@@ -250,16 +251,24 @@ export function screenSaver(
     raf = requestAnimationFrame(loop);
   };
 
+  let previewing = false;
   /** Launches a fullscreen preview that closes on pointer movement, click, or key press. */
   const preview = () => {
-    if (mode === "none") return;
+    if (mode === "none" || signal?.aborted || previewing) return;
+    previewing = true;
     const full = el("canvas", {
       class: "win2k-screensaver",
       width: window.innerWidth,
       height: window.innerHeight,
       "aria-label": "Screen saver preview",
     });
+    full.popover = "manual";
     document.body.append(full);
+    try {
+      full.showPopover();
+    } catch {
+      // Fallback to fixed z-index when popover is unsupported.
+    }
     const ac = new AbortController();
     const renderFull = createRenderer(full, mode);
     let fullRaf = 0;
@@ -276,14 +285,22 @@ export function screenSaver(
 
     let startX = -1;
     let startY = -1;
+    let armTimer = 0;
     const close = () => {
       if (ac.signal.aborted) return;
       ac.abort();
+      previewing = false;
+      clearTimeout(armTimer);
       cancelAnimationFrame(fullRaf);
       full.remove();
       emit(canvas, "close", { kind: mode });
     };
-    window.setTimeout(() => {
+    const dismiss = (event: Event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      close();
+    };
+    armTimer = window.setTimeout(() => {
       window.addEventListener(
         "pointermove",
         (event) => {
@@ -296,14 +313,14 @@ export function screenSaver(
         },
         { signal: ac.signal },
       );
-      window.addEventListener("pointerdown", close, { signal: ac.signal });
-      window.addEventListener("keydown", close, { signal: ac.signal });
+      window.addEventListener("pointerdown", dismiss, { signal: ac.signal, capture: true });
+      window.addEventListener("keydown", dismiss, { signal: ac.signal, capture: true });
     }, 150);
-    signal?.addEventListener("abort", close);
+    signal?.addEventListener("abort", close, { signal: ac.signal });
     emit(canvas, "open", { kind: mode });
   };
 
-  start();
+  if (!signal?.aborted) start();
   signal?.addEventListener("abort", stop);
 
   return {

@@ -164,7 +164,7 @@ test.describe("date field", () => {
 });
 
 test.describe("combo box", () => {
-  const input = (page: Page) => page.locator("#ex-open");
+  const input = (page: Page) => page.locator("#ex-combo-open");
   const list = (page: Page) => page.locator(".win2k-popup:popover-open");
   const marked = (page: Page) => list(page).locator('[aria-selected="true"]');
   test.beforeEach(async ({ page }) => {
@@ -229,16 +229,16 @@ test.describe("combo box", () => {
 
 test("an aborted combo box is the browser's again", async ({ page }) => {
   await show(page, plain(example("combo-list")));
-  const before = await page.locator("#ex-open").evaluate((el) => el.outerHTML);
+  const before = await page.locator("#ex-combo-open").evaluate((el) => el.outerHTML);
   await page.evaluate(async () => {
     const { combo } = await import(`${location.origin}/js/combo.js`);
     const controller = new AbortController();
-    combo(document.querySelector("#ex-open"), { signal: controller.signal });
+    combo(document.querySelector("#ex-combo-open"), { signal: controller.signal });
     controller.abort();
   });
   const attributes = (html: string) =>
     (html.match(/[\w-]+="[^"]*"/g) ?? []).filter((a) => a !== 'autocomplete=""').sort();
-  expect(attributes(await page.locator("#ex-open").evaluate((el) => el.outerHTML))).toEqual(attributes(before));
+  expect(attributes(await page.locator("#ex-combo-open").evaluate((el) => el.outerHTML))).toEqual(attributes(before));
   await expect(page.locator(".win2k-popup")).toHaveCount(0);
 });
 

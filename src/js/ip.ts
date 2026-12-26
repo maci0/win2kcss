@@ -11,22 +11,32 @@ import { emit } from "./dom.js";
  */
 export function ipAddress(root: HTMLElement, { signal }: { signal?: AbortSignal } = {}) {
   const parts = [...root.querySelectorAll("input")];
-  for (const part of parts) {
-    part.inputMode = "decimal";
-    part.maxLength = 3;
-    part.autocomplete = "off";
-  }
   const read = () => (parts.every((part) => part.value) ? parts.map((part) => part.value).join(".") : "");
+  const clean = (text: string) => {
+    const digits = text.replace(/\D/g, "").slice(0, 3);
+    return digits && String(Math.min(255, Number(digits)));
+  };
   const write = (text: string) => {
     const numbers = text.trim().split(".");
     parts.forEach((part, i) => {
       part.value = clean(numbers[i] ?? "");
     });
   };
-  const clean = (text: string) => {
-    const digits = text.replace(/\D/g, "").slice(0, 3);
-    return digits && String(Math.min(255, Number(digits)));
-  };
+  if (signal?.aborted) {
+    return {
+      get value() {
+        return read();
+      },
+      set value(address) {
+        write(address);
+      },
+    };
+  }
+  for (const part of parts) {
+    part.inputMode = "decimal";
+    part.maxLength = 3;
+    part.autocomplete = "off";
+  }
   const go = (i: number, caret?: number) => {
     const part = parts[i];
     part?.focus();
@@ -41,14 +51,17 @@ export function ipAddress(root: HTMLElement, { signal }: { signal?: AbortSignal 
       const i = parts.indexOf(event.target as HTMLInputElement);
       const part = parts[i];
       if (!part) return;
-      const next = /[.\s]$/.test(part.value) && part.value.length > 1; // phones do not name the key they press
-      const caret = part.selectionStart;
-      const value = clean(part.value);
-      if (value !== part.value) {
+      const raw = part.value;
+      const caret = part.selectionStart ?? raw.length;
+      const value = clean(raw);
+      const next = /[.\s]$/.test(raw) && value.length > 0; // phones do not name the key they press
+      if (value !== raw) {
+        const before = raw.slice(0, caret).replace(/\D/g, "").length;
+        const pos = Math.min(value.length, before);
         part.value = value;
-        part.setSelectionRange(caret, caret);
+        part.setSelectionRange(pos, pos);
       }
-      if (next || (value.length === 3 && caret === 3)) go(i + 1);
+      if (next || (value.length === 3 && (part.selectionStart ?? 0) === 3)) go(i + 1);
     },
     { signal },
   );
@@ -63,9 +76,9 @@ export function ipAddress(root: HTMLElement, { signal }: { signal?: AbortSignal 
       if ((key === "." || key === " ") && part.value) go(i + 1);
       else if (key === "." || key === " ") {
         // An empty number stays where it is.
-      } else if (key === "ArrowLeft" && to === 0 && i > 0) go(i - 1, 3);
-      else if (key === "Backspace" && to === 0 && i > 0) go(i - 1, 3);
-      else if (key === "ArrowRight" && from === part.value.length && i < 3) go(i + 1, 0);
+      } else if (key === "ArrowLeft" && !event.shiftKey && to === 0 && i > 0) go(i - 1, 3);
+      else if (key === "Backspace" && from === 0 && to === 0 && i > 0) go(i - 1, 3);
+      else if (key === "ArrowRight" && !event.shiftKey && from === part.value.length && i < 3) go(i + 1, 0);
       else return;
       event.preventDefault();
     },
@@ -74,6 +87,7 @@ export function ipAddress(root: HTMLElement, { signal }: { signal?: AbortSignal 
   root.addEventListener(
     "paste",
     (event) => {
+      if (parts.some((part) => part.disabled || part.readOnly)) return;
       const text = event.clipboardData?.getData("text") ?? "";
       if (!/^\s*\d{1,3}(\.\d{1,3}){3}\s*$/.test(text)) return;
       event.preventDefault();
