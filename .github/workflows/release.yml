@@ -34,7 +34,7 @@ jobs:
           bun -e '
             const ver = process.argv[1];
             const text = await Bun.file("CHANGELOG.md").text();
-            const re = new RegExp(`^## ${ver.replaceAll(".", "\\.")}[^\\n]*\\n([\\s\\S]*?)(?=^## |$)`, "m");
+            const re = new RegExp(`^## ${ver.replaceAll(".", "\\.")}[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, "m");
             const notes = text.match(re)?.[1]?.trim() ?? `Release v${ver}.`;
             await Bun.write("release/NOTES.md", notes + "\n");
           ' "$VERSION"
