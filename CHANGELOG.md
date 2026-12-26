@@ -4,6 +4,8 @@ Notable changes to this project.
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-26
+
 ### Added
 
 - Public `--win2k-ititlebar` (in `tokens.css`), `--win2k-select`, `--win2k-select-focus`, `--win2k-select-disabled` (in `core.css`), `--win2k-tab`, and `--win2k-progress` (in `controls.css`) custom properties so theme bridges and custom markup can draw inactive title bars, combo-box controls, chamfered tabs, and whole-block progress fills without reading private `--_*` variables.
