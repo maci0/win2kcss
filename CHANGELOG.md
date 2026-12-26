@@ -2,6 +2,14 @@
 
 Notable changes to this project.
 
+## 0.4.1 - 2026-12-26
+
+### Fixed
+
+- Removed the browser default `:focus` outline on `.win2k-window:focus` when windows receive programmatic focus on open (such as the Welcome window on page load).
+- Styled `.win2k-select` drop-down popups (`::picker(select)` and `option`) under `@supports (appearance: base-select)` so supported browsers render a sharp Windows 2000 drop-down list instead of an unstyled native OS popup menu, with `overflow-clip-margin: content-box` to prevent text overflow over the arrow button.
+- Hid the non-selectable `Custom` option in the demo Display Properties scheme picker whenever a named color scheme is active.
+
 ## 0.4.0 - 2026-12-26
 
 ### Changed

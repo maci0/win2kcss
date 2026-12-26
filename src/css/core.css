@@ -113,6 +113,10 @@
   position: fixed;
 }
 
+.win2k-window:focus {
+  outline: 0;
+}
+
 /* Three-part gradient keeps title text over a readable color regardless of length. */
 .win2k-titlebar {
   --_from: var(--sys-title);
@@ -838,6 +842,48 @@ textarea.win2k-edit {
     --_value: linear-gradient(var(--sys-sel) 0 0);
     outline: 0;
     color: var(--sys-sel-text);
+  }
+
+  /* Style the drop-down popup itself where customizable select is supported. */
+  @supports (appearance: base-select) {
+    .win2k-select,
+    .win2k-select::picker(select) {
+      appearance: base-select;
+    }
+    .win2k-select {
+      align-items: center;
+      overflow: clip;
+      overflow-clip-margin: content-box;
+      white-space: nowrap;
+    }
+    .win2k-select::picker-icon,
+    .win2k-select option::checkmark {
+      display: none;
+    }
+    .win2k-select::picker(select) {
+      margin: 0;
+      padding: 0;
+      border: var(--win2k-px) solid var(--sys-frame);
+      border-radius: 0;
+      background: var(--sys-window);
+      color: var(--sys-window-text);
+      font: inherit;
+    }
+    .win2k-select option {
+      min-height: max(15px, var(--win2k-target));
+      padding: 1px 4px;
+      background: none;
+      color: inherit;
+    }
+    .win2k-select option:is(:hover, :focus, :checked) {
+      outline: 0;
+      background: var(--sys-sel);
+      color: var(--sys-sel-text);
+    }
+    .win2k-select:has(option:hover) option:checked:not(:hover) {
+      background: none;
+      color: inherit;
+    }
   }
 
   /* Concentric 12/10/8px rings (shadow side, then ::after lit side); --_aa smooths HiDPI. */

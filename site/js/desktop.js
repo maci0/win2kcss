@@ -175,6 +175,7 @@ function paint() {
   for (const [name, value] of Object.entries(colors)) root.style.setProperty(name, value);
   root.classList.toggle("win2k-accessible", contrast.checked);
   const same = Object.entries(schemes).find(([, other]) => pack(other) === pack(seeds));
+  custom.hidden = Boolean(same);
   scheme.value = same?.[0] ?? "Custom";
   for (const input of pickers)
     input.value = seeds[/** @type {keyof import("./schemes.js").Seeds} */ (input.dataset.seed)];
@@ -186,7 +187,9 @@ function change() {
   save({ ...load(), seeds, accessible: contrast.checked, outline: !drag.checked, colors: paint() });
 }
 
-scheme.append(...[...Object.keys(schemes), "Custom"].map((name) => new Option(name)));
+const custom = new Option("Custom");
+custom.disabled = true;
+scheme.append(...Object.keys(schemes).map((name) => new Option(name)), custom);
 scheme.addEventListener("change", () => {
   seeds = schemes[scheme.value] ?? seeds;
   change();
