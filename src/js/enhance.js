@@ -1,8 +1,13 @@
 /** One call that finds the markup below an element and gives it its behavior. */
 import { arrange } from "./arrange.js";
+import { calendar, dateField } from "./calendar.js";
+import { combo } from "./combo.js";
 import { clock, desktop } from "./desktop.js";
+import { fileField } from "./file.js";
+import { ipAddress } from "./ip.js";
 import { icons, listbox } from "./list.js";
 import { menuButton, menubar } from "./menu.js";
+import { overflow } from "./overflow.js";
 import { spinner } from "./spinner.js";
 import { splitter } from "./splitter.js";
 import { sortable } from "./table.js";
@@ -33,11 +38,18 @@ export function enhance(root = document, options = {}) {
     if (button instanceof HTMLElement) volume(button, el, options);
   });
   each(".win2k-spinner", (el) => spinner(el, options));
+  each(".win2k-calendar:empty", (el) => calendar(el, options));
+  each(".win2k-datefield", (el) => dateField(el, options));
+  each("input.win2k-combo[list]", (el) => combo(/** @type {HTMLInputElement} */ (el), options));
+  each(".win2k-ip", (el) => ipAddress(el, options));
+  each(".win2k-file, .win2k-drop", (el) => fileField(el, options));
+  each(".win2k-overflow", (el) => overflow(el, options));
   each(".win2k-splitter", (el) => splitter(el, options));
   each(".win2k-table:has(th > button)", (el) => sortable(/** @type {HTMLTableElement} */ (el), options));
   each(".win2k-clock", (el) => clock(el, options));
   each(".win2k-desktop", (el) =>
     desktop(el, { ...options, tasks: el.parentElement?.querySelector(".win2k-tasks") ?? null }),
   );
+  each(".win2k-mdi", (el) => desktop(el, options));
   if (root === document) tooltips(document.body, options);
 }

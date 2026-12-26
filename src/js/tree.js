@@ -1,5 +1,9 @@
 /** A tree view with the keys of the tree in Explorer. */
+import { emit } from "./dom.js";
 import { typeahead } from "./list.js";
+
+/** Width of a check box and the gap after it, in explorer.css. */
+const CHECK = 16;
 
 /**
  * Runs a `.win2k-tree` (`role="tree"`). Items are `<li role="treeitem">` with
@@ -7,9 +11,16 @@ import { typeahead } from "./list.js";
  *
  * Fires `win2k:change` on selection move, `win2k:toggle` on branch expand/collapse,
  * and `win2k:activate` on Enter/double-click. `<details>` trees need no script.
- * @param {HTMLElement} root @param {{ signal?: AbortSignal }} [options]
+ *
+ * Items with `aria-checked` have a check box: Space or a click on it changes the
+ * attribute and fires `win2k:check`.
+ * @param {HTMLElement} root
+ * @param {object} [options]
+ * @param {boolean} [options.cascade] A check box also changes those below it, and the ones above
+ * show a gray tick (`aria-checked="mixed"`) while their items differ.
+ * @param {AbortSignal} [options.signal]
  */
-export function tree(root, { signal } = {}) {
+export function tree(root, { cascade = false, signal } = {}) {
   const items = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[role="treeitem"]')]);
   const visible = () => items().filter((item) => !item.parentElement?.closest('[aria-expanded="false"]'));
   const find = typeahead();
@@ -35,6 +46,24 @@ export function tree(root, { signal } = {}) {
     item.dispatchEvent(new CustomEvent("win2k:toggle", { bubbles: true, detail: { open } }));
   };
 
+  /** @param {HTMLElement} item */
+  const check = (item) => {
+    if (item.getAttribute("aria-disabled") === "true") return;
+    const checked = item.getAttribute("aria-checked") !== "true";
+    item.setAttribute("aria-checked", String(checked));
+    if (cascade) {
+      const below = (/** @type {Element} */ of) => [...of.querySelectorAll('[role="treeitem"][aria-checked]')];
+      for (const other of below(item)) other.setAttribute("aria-checked", String(checked));
+      let above = item.parentElement?.closest('[role="treeitem"]');
+      for (; above; above = above.parentElement?.closest('[role="treeitem"]')) {
+        if (!above.hasAttribute("aria-checked")) continue;
+        const [state, ...others] = new Set(below(above).map((other) => other.getAttribute("aria-checked")));
+        above.setAttribute("aria-checked", others.length ? "mixed" : String(state));
+      }
+    }
+    emit(item, "check", { checked });
+  };
+
   select(items().find((item) => item.getAttribute("aria-selected") === "true") ?? items()[0], false);
 
   /** @param {MouseEvent} event @returns {{ label: Element, item: HTMLElement } | undefined} */
@@ -48,9 +77,11 @@ export function tree(root, { signal } = {}) {
     (event) => {
       const on = hit(event);
       if (!on) return;
-      // The box is drawn left of the label, so a click on it lands outside.
-      if (event.clientX < on.label.getBoundingClientRect().left) toggle(on.item);
-      else select(on.item);
+      // Both boxes are drawn left of the label, so a click on them lands outside.
+      const beside = on.label.getBoundingClientRect().left - event.clientX;
+      if (beside <= 0) select(on.item);
+      else if (beside <= CHECK && on.item.hasAttribute("aria-checked")) check(on.item);
+      else toggle(on.item);
     },
     { signal },
   );
@@ -82,6 +113,7 @@ export function tree(root, { signal } = {}) {
       else if (key === "ArrowRight" && state === "true") select(shown[at + 1]);
       else if (key === "ArrowLeft" && state === "true") toggle(item, false);
       else if (key === "ArrowLeft") select(item.parentElement?.closest('[role="treeitem"]'));
+      else if (key === " " && item.hasAttribute("aria-checked")) check(item);
       else if (key === "+" || key === "-") toggle(item, key === "+");
       else if (key === "*") {
         for (const branch of [item, ...item.querySelectorAll('[role="treeitem"]')]) {

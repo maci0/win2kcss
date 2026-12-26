@@ -12,16 +12,16 @@ const dist = `${root}dist`;
 /** Order of the bundle. Each sheet may rely on the ones before it. */
 export const sheets = [
   ...["tokens", "core", "shell", "controls", "explorer", "listview", "dialogs"],
-  ...["displays", "extras", "cursors"],
+  ...["pickers", "displays", "screens", "extras", "cursors"],
 ];
 
 /** Themes, loaded after the bundle and not part of it. */
 export const themes = ["xp", "dark"];
 
-/** Classic IIFE bundles extending global `win2k` (all-in-one or split shell/controls). */
+/** Classic IIFE bundles extending global `win2k` (all-in-one, or split into shell, controls and extras). */
 const globals: Record<string, string> = {
   global: 'export * from "./index.js";',
-  "global-shell": `export * from "./window.js";
+  "global-shell": `export { clamp, draggable, isMaximized, moveWithKeys, resizable, toggleMaximize, zoomTitle } from "./window.js";
 export * from "./desktop.js";
 export * from "./dialog.js";
 export * from "./menu.js";
@@ -30,7 +30,6 @@ export { tooltips } from "./tooltip.js";`,
   "global-controls": `export { listbox } from "./list.js";
 export * from "./arrange.js";
 export * from "./balloon.js";
-export * from "./graph.js";
 export * from "./listview.js";
 export * from "./spinner.js";
 export * from "./splitter.js";
@@ -39,6 +38,16 @@ export * from "./table.js";
 export * from "./tabs.js";
 export { tree } from "./tree.js";
 export * from "./volume.js";`,
+  "global-extras": `export * from "./calendar.js";
+export * from "./combo.js";
+export * from "./diskmap.js";
+export * from "./file.js";
+export * from "./graph.js";
+export * from "./ip.js";
+export * from "./overflow.js";
+export * from "./rename.js";
+export * from "./shortcut.js";
+export * from "./tile.js";`,
 };
 
 async function classic(name: string, exports: string, banner: string): Promise<void> {

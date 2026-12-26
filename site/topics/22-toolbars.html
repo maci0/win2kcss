@@ -12,6 +12,21 @@
 <dt><code>win2k-statusbar-pane</code></dt><dd>A sunken field. The first one takes the free space.</dd>
 <dt><code>win2k-grip</code></dt><dd>The ribbed corner of a window that can be sized, after the last pane.</dd>
 </dl>
+<h2>Buttons that do not fit</h2>
+<p>A toolbar wraps. With <code>win2k-overflow</code> and the module it stays in one line, and a &raquo; button at the end shows the rest in a menu:</p>
+<x-example name="overflow"></x-example>
+<x-code lang="js">import { overflow } from "win2kcss/js/overflow.js";
+
+overflow(document.querySelector(".win2k-overflow"));</x-code>
+<h2>Information pane</h2>
+<p>Explorer's left side, with the details of what is selected. Fill it when the list fires <code>win2k:change</code>; <code>aria-live="polite"</code> reads out the new text.</p>
+<x-example name="infopane"></x-example>
+<dl class="reference">
+<dt><code>win2k-overflow</code></dt><dd>On a toolbar that must not wrap.</dd>
+<dt><code>win2k-chevron</code></dt><dd>The &raquo; button. The module adds it.</dd>
+<dt><code>win2k-infopane</code></dt><dd>The pane, 184px wide. A picture at its start gets a colored background.</dd>
+<dt><code>win2k-infopane-title</code></dt><dd>The name of the folder, with a line below.</dd>
+</dl>
 <h2>Module</h2>
 <x-code lang="js">import { splitter } from "win2kcss/js/splitter.js";
 

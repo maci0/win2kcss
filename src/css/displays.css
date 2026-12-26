@@ -1,5 +1,5 @@
 /*
- * win2kcss displays: gauge and history graph.
+ * win2kcss displays: gauge, history graph, and pictures of disks (pie, stripes, partitions).
  * Needs core.css.
  */
 
@@ -95,4 +95,142 @@
 }
 .win2k-graph > svg > * {
   vector-effect: non-scaling-stroke;
+}
+
+/* ===== Kinds of space ===== */
+
+/* What a disk holds, in the same colors in every scheme. Blue is used space and logical drives. */
+[data-kind="unused"] {
+  --_kind: #f0f;
+}
+[data-kind="fragmented"] {
+  --_kind: #e00000;
+}
+[data-kind="contiguous"] {
+  --_kind: #0000dc;
+}
+[data-kind="system"] {
+  --_kind: #00e000;
+}
+[data-kind="free"] {
+  --_kind: #fff;
+}
+[data-kind="primary"] {
+  --_kind: #000080;
+}
+[data-kind="extended"] {
+  --_kind: #008000;
+}
+[data-kind="unallocated"] {
+  --_kind: #000;
+}
+
+.win2k-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 11px;
+  margin: 0;
+  padding: 0;
+  color: var(--sys-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  list-style: none;
+}
+.win2k-legend > li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.win2k-legend > li::before {
+  width: 13px;
+  height: 11px;
+  border: var(--win2k-px) solid var(--sys-text);
+  background: var(--_kind, #00f);
+  forced-color-adjust: none;
+  content: "";
+}
+
+/* ===== Pie ===== */
+
+/* A flat cylinder: --win2k-used, from 0 to 1, starts at the right and goes on over the front. */
+.win2k-pie {
+  position: relative;
+  width: 140px;
+  height: 66px;
+  border: 1px solid #000;
+  border-radius: 50% / 28px;
+  background: linear-gradient(90deg, #800080 calc(50% + 50% * cos(min(var(--win2k-used, 0), 0.5) * 360deg)), #000080 0);
+  forced-color-adjust: none;
+  overflow: hidden;
+}
+/* Circles become ellipses last, so that the angles stay true. */
+.win2k-pie::before {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: conic-gradient(from 90deg, #00f calc(var(--win2k-used, 0) * 360deg), #f0f 0);
+  scale: 1 0.4;
+  transform-origin: 0 0;
+  content: "";
+}
+.win2k-pie::after {
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 56px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  content: "";
+}
+
+/* ===== Stripes of a disk ===== */
+
+.win2k-diskmap {
+  display: block;
+  width: 100%;
+  height: 43px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-app-workspace);
+  shape-rendering: crispEdges;
+  forced-color-adjust: none;
+}
+.win2k-diskmap > [data-kind] {
+  fill: var(--_kind, #00f);
+}
+
+/* ===== Partitions ===== */
+
+/* A disk as a row of volumes. Give them their share with `flex-grow`. */
+.win2k-partitions {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  color: var(--sys-window-text);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font);
+  list-style: none;
+}
+.win2k-partition {
+  flex: 1 1 70px;
+  min-width: 0;
+  min-height: 65px;
+  padding: 14px 4px 4px;
+  overflow: hidden;
+  border: var(--win2k-px) solid var(--sys-frame);
+  background:
+    linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% 10px no-repeat,
+    var(--sys-window);
+  overflow-wrap: anywhere;
+  forced-color-adjust: none;
+}
+.win2k-partition[aria-selected="true"] {
+  background:
+    linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% 10px no-repeat,
+    repeating-linear-gradient(135deg, #0000 0 4.95px, var(--sys-light) 0 5.65px),
+    var(--sys-window);
+}
+.win2k-partition:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -3px;
 }

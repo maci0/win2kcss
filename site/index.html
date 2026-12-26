@@ -21,7 +21,9 @@
 <link rel="stylesheet" href="dist/css/controls.min.css?v={{version}}" data-size="{{size:css/controls}}">
 <link rel="stylesheet" href="dist/css/explorer.min.css?v={{version}}" data-size="{{size:css/explorer}}">
 <link rel="stylesheet" href="dist/css/dialogs.min.css?v={{version}}" data-size="{{size:css/dialogs}}">
+<link rel="stylesheet" href="dist/css/pickers.min.css?v={{version}}" data-size="{{size:css/pickers}}">
 <link rel="stylesheet" href="dist/css/displays.min.css?v={{version}}" data-size="{{size:css/displays}}">
+<link rel="stylesheet" href="dist/css/extras.min.css?v={{version}}" data-size="{{size:css/extras}}">
 <link rel="stylesheet" href="dist/css/cursors.min.css?v={{version}}" data-size="{{size:css/cursors}}">
 <link rel="stylesheet" href="dist/css/xp.min.css?v={{version}}" data-size="{{size:css/xp}}">
 <link rel="stylesheet" href="css/desktop.css?v={{version}}">
@@ -36,6 +38,7 @@
     <button type="button" class="win2k-icon" data-open="notepad"><img src="dist/icons/text.svg" alt=""><span class="win2k-icon-label">install.txt</span></button>
     <button type="button" class="win2k-icon" data-open="display"><img src="dist/icons/display.svg" alt=""><span class="win2k-icon-label">Display</span></button>
     <button type="button" class="win2k-icon" data-open="tasks"><img src="dist/icons/monitor-graph.svg" alt=""><span class="win2k-icon-label">Task Manager</span></button>
+    <button type="button" class="win2k-icon" data-open="defrag"><img src="dist/icons/defrag.svg" alt=""><span class="win2k-icon-label">Disk Defragmenter</span></button>
     <button type="button" class="win2k-icon" data-open="mines"><img src="icons/mine.svg" alt=""><span class="win2k-icon-label">Mines</span></button>
     <a class="win2k-icon" href="https://github.com/maci0/win2kcss"><img src="dist/icons/globe.svg" alt=""><span class="win2k-icon-label">Source code</span></a>
     <button type="button" class="win2k-icon" data-open="trash"><img src="dist/icons/trash-full.svg" alt="" id="trash-icon"><span class="win2k-icon-label">Trash</span></button>
@@ -292,6 +295,51 @@ Bundlers and themes for existing sites: see Help.
     </div>
   </section>
 
+  <section class="win2k-window" id="defrag" data-icon="dist/icons/defrag.svg" aria-labelledby="defrag-title" hidden>
+    <div class="win2k-titlebar">
+      <img src="dist/icons/defrag.svg" width="16" height="16" alt="">
+      <h2 class="win2k-titlebar-text" id="defrag-title">Disk Defragmenter</h2>
+      <div class="win2k-titlebar-buttons">
+        <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-maximize" aria-label="Maximize"></button>
+        <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="win2k-listview" id="defrag-volumes" tabindex="0" role="region" aria-label="Volumes">
+      <table class="win2k-table">
+        <thead><tr><th scope="col">Volume</th><th scope="col">Session Status</th><th scope="col">File System</th><th scope="col">Capacity</th><th scope="col">Free Space</th><th scope="col">% Free Space</th></tr></thead>
+        <tbody>
+          <tr aria-selected="true"><td><img src="dist/icons/drive.svg" alt=""><span class="win2k-listview-label"></span></td><td></td><td>NTFS</td><td></td><td></td><td></td></tr>
+          <tr aria-selected="false"><td><img src="dist/icons/drive.svg" alt=""><span class="win2k-listview-label"></span></td><td></td><td>FAT32</td><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="win2k-content">
+      <p aria-hidden="true">Analysis display:</p>
+      <svg class="win2k-diskmap" id="defrag-before" role="img" aria-label="Analysis display"></svg>
+      <p aria-hidden="true">Defragmentation display:</p>
+      <svg class="win2k-diskmap" id="defrag-after" role="img" aria-label="Defragmentation display"></svg>
+      <div class="win2k-buttons">
+        <button type="button" class="win2k-button" id="defrag-analyze">Analyze</button>
+        <button type="button" class="win2k-button" id="defrag-start">Defragment</button>
+        <button type="button" class="win2k-button" id="defrag-pause">Pause</button>
+        <button type="button" class="win2k-button" id="defrag-stop">Stop</button>
+        <button type="button" class="win2k-button" id="defrag-view">View Report</button>
+      </div>
+      <ul class="win2k-legend">
+        <li data-kind="fragmented">Fragmented files</li>
+        <li data-kind="contiguous">Contiguous files</li>
+        <li data-kind="system">System files</li>
+        <li data-kind="free">Free space</li>
+      </ul>
+    </div>
+    <div class="win2k-statusbar">
+      <span class="win2k-statusbar-pane" role="status" id="defrag-status">Only this page has these disks. Yours are left alone.</span>
+      <span class="win2k-statusbar-pane" id="defrag-percent"></span>
+      <span class="win2k-grip"></span>
+    </div>
+  </section>
+
   <section class="win2k-window win2k-dialog" id="mines" data-icon="icons/mine.svg" aria-labelledby="mines-title" hidden>
     <div class="win2k-titlebar">
       <img src="icons/mine.svg" width="16" height="16" alt="">
@@ -342,6 +390,18 @@ Bundlers and themes for existing sites: see Help.
       <span class="win2k-grip"></span>
     </div>
   </section>
+
+  <section class="win2k-window" id="date" data-icon="dist/icons/date-time.svg" aria-labelledby="date-title" hidden>
+    <div class="win2k-titlebar">
+      <h2 class="win2k-titlebar-text" id="date-title">Date/Time Properties</h2>
+      <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+    </div>
+    <div class="win2k-content">
+      <div class="win2k-calendar"></div>
+      <p>Current time zone:<br><span id="time-zone"></span></p>
+      <div class="win2k-buttons"><button type="button" class="win2k-button win2k-default" id="date-close">OK</button></div>
+    </div>
+  </section>
 </main>
 
 <div class="win2k-taskbar" role="region" aria-label="Taskbar">
@@ -352,6 +412,7 @@ Bundlers and themes for existing sites: see Help.
       <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/programs.svg" alt=""><span><u>P</u>rograms</span></button>
       <ul class="win2k-menu" role="menu" aria-label="Programs">
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="components"><img src="dist/icons/computer.svg" alt=""><span><u>C</u>omponents</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="defrag"><img src="dist/icons/defrag.svg" alt=""><span><u>D</u>isk Defragmenter</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" alt=""><span><u>M</u>ines</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/notepad.svg" alt=""><span><u>N</u>otepad</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/monitor-graph.svg" alt=""><span><u>T</u>ask Manager</span></button></li>
@@ -377,7 +438,7 @@ Bundlers and themes for existing sites: see Help.
   <div class="win2k-tasks" role="group" aria-label="Open windows"></div>
   <div class="win2k-tray">
     <button type="button" class="win2k-tray-icon" data-open="display" aria-label="Display Properties" data-tooltip="Colors and contrast"><img src="dist/icons/display.svg" width="16" height="16" alt=""></button>
-    <time class="win2k-clock"></time>
+    <time class="win2k-clock" id="clock"></time>
   </div>
 </div>
 
@@ -390,13 +451,34 @@ Bundlers and themes for existing sites: see Help.
     <div class="win2k-msgbox-text"><img src="dist/icons/run.svg" alt=""><span>Type the name of a program or of a help topic. Try mines, or tabs.</span></div>
     <div class="win2k-fields">
       <label for="run-name">Open:</label>
-      <input class="win2k-edit" id="run-name" list="run-names" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
+      <input class="win2k-edit win2k-combo" id="run-name" list="run-names" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
     </div>
     <datalist id="run-names"></datalist>
     <div class="win2k-buttons">
       <button type="submit" class="win2k-button win2k-default" value="ok">OK</button>
       <button type="submit" class="win2k-button" value="">Cancel</button>
     </div>
+  </form>
+</dialog>
+
+<dialog class="win2k-window win2k-dialog" id="report" aria-labelledby="report-title">
+  <div class="win2k-titlebar">
+    <h2 class="win2k-titlebar-text" id="report-title">Analysis Report</h2>
+    <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
+  </div>
+  <form class="win2k-content" method="dialog">
+    <fieldset class="win2k-groupbox">
+      <legend>Volume information</legend>
+      <dl id="report-volume"></dl>
+    </fieldset>
+    <p id="report-files-label">Most fragmented files:</p>
+    <div class="win2k-listview" id="report-files" tabindex="0" role="region" aria-labelledby="report-files-label">
+      <table class="win2k-table">
+        <thead><tr><th scope="col">Fragments</th><th scope="col">File Size</th><th scope="col">File Name</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="win2k-buttons"><button type="submit" class="win2k-button win2k-default" autofocus>Close</button></div>
   </form>
 </dialog>
 

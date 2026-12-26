@@ -18,6 +18,9 @@ const titleBar = (win) => win.querySelector(":scope > .win2k-titlebar");
 /** @param {HTMLElement} win @param {string} selector */
 const inTitle = (win, selector) => titleBar(win)?.querySelector(selector) ?? null;
 
+/** Width of a minimized window in a `.win2k-mdi`. */
+const BAR = 160;
+
 /**
  * Manages child `.win2k-window` elements of `root`: dragging, stacking, sizing
  * (when a maximize button exists), and `win2k-inactive` on background windows.
@@ -25,6 +28,8 @@ const inTitle = (win, selector) => titleBar(win)?.querySelector(selector) ?? nul
  * Fires `win2k:open` on show and cancelable `win2k:close` before hide. Title
  * bars animate to/from taskbar buttons over `--win2k-zoom`. Optional `data-icon`
  * and `data-title` customize the taskbar button.
+ *
+ * In a `.win2k-mdi`, minimized windows stay as title bars at the bottom.
  * @param {HTMLElement} root @param {DesktopOptions} [options]
  */
 export function desktop(root, { signal, tasks, outline } = {}) {
@@ -35,7 +40,32 @@ export function desktop(root, { signal, tasks, outline } = {}) {
   /** @type {WeakSet<HTMLElement>} */
   const minimized = new WeakSet();
 
+  /** Minimized windows on show as title bars, with what they were before. @type {Map<HTMLElement, { css: string, slot: number }>} */
+  const bars = new Map();
+  const keepsBars = root.matches(".win2k-mdi");
+
   const visible = () => stack.filter((win) => !win.hidden);
+
+  /** Turns a window into a title bar in the first free place at the bottom, or back. @param {HTMLElement} win @param {boolean} on */
+  const setBar = (win, on) => {
+    const button = on ? inTitle(win, ".win2k-minimize") : inTitle(win, ".win2k-restore");
+    if (on) {
+      const taken = [...bars.values()].map(({ slot }) => slot);
+      const slot = Array.from({ length: taken.length + 1 }, (_, i) => i).find((i) => !taken.includes(i)) ?? 0;
+      const row = Math.max(1, Math.floor(root.clientWidth / BAR));
+      bars.set(win, { css: win.style.cssText, slot });
+      win.classList.add("win2k-minimized");
+      win.style.cssText = `inset: auto auto 0 ${(slot % row) * BAR}px; width: ${BAR}px; height: auto`;
+      win.style.bottom = `${Math.floor(slot / row) * win.offsetHeight}px`;
+    } else {
+      win.style.cssText = bars.get(win)?.css ?? "";
+      bars.delete(win);
+      win.classList.remove("win2k-minimized");
+    }
+    button?.classList.toggle("win2k-minimize", !on);
+    button?.classList.toggle("win2k-restore", on);
+    button?.setAttribute("aria-label", on ? "Restore" : "Minimize");
+  };
 
   const paint = () => {
     const top = visible().at(-1);
@@ -61,7 +91,9 @@ export function desktop(root, { signal, tasks, outline } = {}) {
   const open = (win) => {
     adopt(win);
     const shown = win.hidden;
-    const from = minimized.has(win) ? buttons.get(win)?.getBoundingClientRect() : undefined;
+    const small = bars.has(win) ? titleBar(win) : minimized.has(win) ? buttons.get(win) : undefined;
+    const from = small?.getBoundingClientRect();
+    if (bars.has(win)) setBar(win, false);
     minimized.delete(win);
     win.hidden = false;
     raise(win);
@@ -80,38 +112,62 @@ export function desktop(root, { signal, tasks, outline } = {}) {
     if (hadFocus) visible().at(-1)?.focus({ preventScroll: true });
   };
 
-  /** Hides a window and keeps its taskbar button. @param {HTMLElement} win */
+  /** Hides a window and keeps its taskbar button, or its title bar. @param {HTMLElement} win */
   const minimize = (win) => {
     const from = titleBar(win)?.getBoundingClientRect();
-    minimized.add(win);
-    hide(win);
-    zoomTitle(from, buttons.get(win)?.getBoundingClientRect());
+    if (keepsBars) {
+      if (bars.has(win)) return;
+      const hadFocus = win.contains(document.activeElement);
+      setBar(win, true);
+      stack.unshift(...stack.splice(stack.indexOf(win), 1)); // The next window becomes the active one.
+      paint();
+      if (hadFocus) visible().at(-1)?.focus({ preventScroll: true });
+    } else {
+      minimized.add(win);
+      hide(win);
+    }
+    zoomTitle(from, (keepsBars ? titleBar(win) : buttons.get(win))?.getBoundingClientRect());
   };
 
   /** Hides a window, unless a `win2k:close` listener prevents it. @param {HTMLElement} win */
   const close = (win) => {
     if (!emit(win, "close", undefined, true)) return;
+    if (bars.has(win)) setBar(win, false);
     minimized.delete(win);
     hide(win);
+  };
+
+  /** @param {HTMLElement} win */
+  const maximize = (win) => {
+    if (bars.has(win)) open(win);
+    toggleMaximize(win, true);
   };
 
   /** Restore, Move, Size and the rest: the way to do it all without dragging. @param {HTMLElement} win */
   const systemMenu = (win) => {
     const sizes = inTitle(win, ":is(.win2k-maximize, .win2k-restore)") !== null;
     const menu = createMenu([
-      { label: "&Restore", action: () => toggleMaximize(win, false) },
+      { label: "&Restore", action: () => (bars.has(win) ? open(win) : toggleMaximize(win, false)) },
       { label: "&Move", action: () => void moveWithKeys(win, "move", { outline }) },
       { label: "&Size", action: () => void moveWithKeys(win, "size", { outline }) },
       { label: "Mi&nimize", action: () => minimize(win) },
-      { label: "Ma&ximize", action: () => toggleMaximize(win, true) },
+      { label: "Ma&ximize", action: () => maximize(win) },
       "-",
       { label: "&Close", action: () => close(win) },
     ]);
     menu.setAttribute("aria-label", "System");
     const items = [...menu.querySelectorAll(".win2k-menu-item")];
     const update = () => {
-      const max = isMaximized(win);
-      const off = [!max, max, max || !sizes, !inTitle(win, ".win2k-minimize"), max || !sizes, false];
+      const bar = bars.has(win);
+      const max = isMaximized(win) && !bar;
+      const off = [
+        !max && !bar,
+        max,
+        max || bar || !sizes,
+        bar || !inTitle(win, ".win2k-minimize"),
+        max || !sizes,
+        false,
+      ];
       items.forEach((item, i) => {
         item.setAttribute("aria-disabled", String(off[i]));
       });
@@ -155,10 +211,21 @@ export function desktop(root, { signal, tasks, outline } = {}) {
         const button = closest(event, ".win2k-titlebar-btn");
         if (!button || button.closest(".win2k-window") !== win) return;
         if (button.matches(".win2k-close")) close(win);
+        else if (bars.has(win))
+          button.matches(".win2k-maximize, .win2k-restore ~ .win2k-restore") ? maximize(win) : open(win);
         else if (button.matches(".win2k-minimize")) minimize(win);
         else if (button.matches(".win2k-maximize, .win2k-restore")) toggleMaximize(win);
       },
       { signal },
+    );
+    win.addEventListener(
+      "dblclick",
+      (event) => {
+        if (!bars.has(win) || closest(event, "button")) return;
+        event.stopPropagation(); // It would maximize.
+        open(win);
+      },
+      { signal, capture: true },
     );
     if (tasks) {
       const button = taskButton(win);
@@ -171,7 +238,13 @@ export function desktop(root, { signal, tasks, outline } = {}) {
 
   for (const win of root.querySelectorAll(":scope > .win2k-window:not(dialog)"))
     adopt(/** @type {HTMLElement} */ (win));
-  window.addEventListener("resize", () => visible().forEach(clamp), { signal });
+  window.addEventListener(
+    "resize",
+    () => {
+      for (const win of visible()) if (!bars.has(win)) clamp(win);
+    },
+    { signal },
+  );
 
   return {
     open,

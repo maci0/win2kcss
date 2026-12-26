@@ -3,6 +3,19 @@
 <x-example name="window"></x-example>
 <p>Only the window in use has the blue title. The others get <code>win2k-inactive</code>; the <a href="../desktop/">desktop module</a> does that for you.</p>
 <x-example name="window-inactive"></x-example>
+<h2>Windows in a window</h2>
+<p><a href="../desktop/"><code>desktop()</code></a> also runs the windows inside a <code>win2k-mdi</code>. Minimized, they stay as title bars at the bottom.</p>
+<x-example name="mdi"></x-example>
+<p><code>cascade()</code> and <code>tile()</code> arrange them, or the windows of a desktop:</p>
+<x-code lang="js">import { desktop } from "win2kcss/js/desktop.js";
+import { cascade, tile } from "win2kcss/js/tile.js";
+
+const inner = desktop(document.querySelector(".win2k-mdi"));
+cascade(inner.windows());
+tile(inner.windows(), "vertical");</x-code>
+<h2>Palettes</h2>
+<p>A small window for tools, with a lower title bar:</p>
+<x-example name="palette"></x-example>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-window</code></dt><dd>The frame. A flex column with <code>position: relative</code>.</dd>
@@ -18,6 +31,9 @@
 <dt><code>win2k-help</code></dt><dd>Glyph.</dd>
 <dt><code>win2k-content</code></dt><dd>Fills the rest of the window, with the usual margin, and scrolls.</dd>
 <dt><code>win2k-resize</code></dt><dd>A sizing handle. <code>resizable()</code> adds the eight of them.</dd>
+<dt><code>win2k-mdi</code></dt><dd>The area for windows in a window. Fills what is left of it.</dd>
+<dt><code>win2k-minimized</code></dt><dd>On a window that is a title bar at the bottom of a <code>win2k-mdi</code>. The module adds it.</dd>
+<dt><code>win2k-palette</code></dt><dd>With <code>win2k-window</code>: a title bar of 15px and a close button of 11px.</dd>
 <dt><code>win2k-zoom</code></dt><dd>The title bar that flies when a window is minimized, restored or maximized. The modules add it.</dd>
 <dt><code>win2k-drag-frame</code></dt><dd>The dotted frame of an outline drag. The modules add it.</dd>
 </dl>

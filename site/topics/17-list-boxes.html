@@ -11,4 +11,5 @@ const list = listbox(box);
 box.addEventListener("win2k:change", (event) => show(event.detail.items));
 box.addEventListener("win2k:activate", (event) => open(event.target));</x-code>
 <p>Arrow keys, Page Up, Page Down, Home and End move, typing jumps to a name, and Enter or a double click activates. With <code>aria-multiselectable="true"</code>, Shift and Ctrl select several rows and Ctrl+A all of them. You can replace the rows at any time.</p>
+<p><code>aria-checked</code> on a row adds <a href="../trees/#check-boxes">a check box</a>, and F2 can <a href="../trees/#renaming">rename</a> it.</p>
 <p>The module also runs a <a href="../list-views/">list view</a>. It returns <code>select(row)</code> and <code>selected()</code>.</p>

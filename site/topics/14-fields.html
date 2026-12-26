@@ -5,11 +5,18 @@
 <h2>Combo box</h2>
 <p>A field with a <code>&lt;datalist&gt;</code> gets the drop-down button. Type, or choose from the list.</p>
 <x-example name="combo"></x-example>
+<p>The browser draws that list. With <code>win2k-combo</code> and <code>combo()</code>, the field gets a list like those of Windows from the same <code>&lt;datalist&gt;</code>. Typing keeps what starts with the text; Down, Alt+Down, F4 or the button open it.</p>
+<x-example name="combo-list"></x-example>
+<x-code lang="js">import { combo } from "win2kcss/js/combo.js";
+
+combo(document.querySelector(".win2k-combo"));</x-code>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-edit</code></dt><dd>An <code>&lt;input&gt;</code> or <code>&lt;textarea&gt;</code>. <code>aria-invalid="true"</code> draws it in <code>--sys-error</code>, and a <code>list</code> attribute makes it a combo box.</dd>
+<dt><code>win2k-combo</code></dt><dd>With <code>win2k-edit</code> and a <code>list</code> attribute: a combo box with a list of its own.</dd>
 <dt><code>win2k-select</code></dt><dd>A <code>&lt;select&gt;</code> with the drop-down button. The browser draws the open list.</dd>
 <dt><code>win2k-fields</code></dt><dd>A grid with labels on the left and fields on the right. Put a push button in each row and it becomes a third column.</dd>
 <dt><code>win2k-error</code></dt><dd>The text of an error message.</dd>
 </dl>
-<p><code>win2k-fields</code> is in <code>dialogs.css</code>.</p>
+<p><code>win2k-fields</code> is in <code>dialogs.css</code>. The list needs <code>controls.css</code> and <code>pickers.css</code>.</p>
+<p>See also <a href="../dates-and-files/">dates, files and addresses</a>.</p>

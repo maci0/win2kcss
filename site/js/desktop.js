@@ -1,5 +1,19 @@
 /** The programs of the demo desktop. Windows, menus and lists come from the library. */
-import { clamp, desktop, enhance, isMaximized, messageBox, openDialog, toggleMaximize } from "win2kcss";
+import {
+  cascade,
+  clamp,
+  contextMenu,
+  createMenu,
+  desktop,
+  enhance,
+  isMaximized,
+  messageBox,
+  openDialog,
+  renamable,
+  tile,
+  toggleMaximize,
+} from "win2kcss";
+import { defragmenter } from "./defrag.js";
 import { mines } from "./mines.js";
 import { performancePage } from "./performance.js";
 import { derive, pack, schemes, unpack } from "./schemes.js";
@@ -74,6 +88,31 @@ area.addEventListener("win2k:activate", (event) => {
   const icon = event.target instanceof Element ? event.target.closest(".win2k-icon[data-open]") : null;
   if (icon instanceof HTMLElement) open(icon.dataset.open ?? "");
 });
+
+renamable($("#desktop > .win2k-icons"), { allow: (icon) => icon.dataset.open !== "trash" });
+
+/* ===== Taskbar ===== */
+
+const showing = () => shell.windows().filter((win) => !win.hidden);
+const taskbarMenu = createMenu([
+  { label: "&Adjust Date/Time", action: () => open("date") },
+  "-",
+  { label: "Ca&scade Windows", action: () => cascade(showing()) },
+  { label: "Tile Windows &Horizontally", action: () => tile(showing()) },
+  { label: "Tile Windows V&ertically", action: () => tile(showing(), "vertical") },
+  "-",
+  { label: "&Minimize All Windows", action: () => showing().forEach(shell.minimize) },
+  "-",
+  { label: "Task Mana&ger...", action: () => open("tasks") },
+]);
+taskbarMenu.setAttribute("aria-label", "Taskbar");
+contextMenu([startBtn, $(".win2k-tasks"), $(".win2k-tray")], taskbarMenu);
+
+$("#clock").addEventListener("dblclick", () => open("date"));
+onClick("#date-close", () => shell.close($("#date")));
+$("#time-zone").textContent =
+  new Intl.DateTimeFormat([], { timeZoneName: "long" }).formatToParts().find((part) => part.type === "timeZoneName")
+    ?.value ?? "";
 
 /** Copies, or says why not. @param {string} text @param {string} what */
 async function copy(text, what) {
@@ -383,7 +422,9 @@ performancePage($("#tasks-performance"), {
   windows: () => shell.windows().filter((win) => !win.hidden).length,
 });
 
-/* ===== Mines, Trash ===== */
+/* ===== Disk Defragmenter, Mines, Trash ===== */
+
+defragmenter($("#defrag"), find("#report", HTMLDialogElement));
 
 mines({
   field: $("#mines-field"),
@@ -417,7 +458,15 @@ emptyTrashBtn.addEventListener("click", async () => {
 /* ===== Run ===== */
 
 /** Names besides the ids of the windows. @type {Record<string, string>} */
-const aliases = { explorer: "components", taskmgr: "tasks", winmine: "mines", control: "display", desk: "display" };
+const aliases = {
+  explorer: "components",
+  taskmgr: "tasks",
+  winmine: "mines",
+  control: "display",
+  desk: "display",
+  timedate: "date",
+  dfrg: "defrag",
+};
 const topics = new Map(
   [...list.querySelectorAll("a")].map((link) => [new URL(link.href).pathname.split("/").at(-2) ?? "", link.href]),
 );

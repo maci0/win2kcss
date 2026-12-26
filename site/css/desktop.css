@@ -56,9 +56,21 @@ body {
   width: 400px;
   height: 388px;
 }
+#defrag {
+  top: 50px;
+  left: 140px;
+  width: 560px;
+}
 #mines {
   top: 60px;
   left: 260px;
+}
+#date {
+  right: 24px;
+  bottom: 24px;
+}
+#date .win2k-calendar {
+  margin: 0 auto;
 }
 #trash {
   top: 110px;
@@ -218,13 +230,15 @@ body {
 #tasks-performance > .two > * {
   flex: 1;
 }
-#tasks dl {
+#tasks dl,
+#report-volume {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 2px 8px;
   margin: 0;
 }
-#tasks dd {
+#tasks dd,
+#report-volume dd {
   margin: 0;
   text-align: right;
 }
@@ -232,6 +246,44 @@ body {
 #trash-list {
   flex: 1;
   min-height: 0;
+}
+
+/* ===== Disk Defragmenter ===== */
+
+#defrag-volumes {
+  flex: 1 0 58px;
+  overflow-y: auto;
+  white-space: nowrap;
+}
+#defrag > .win2k-content {
+  flex: none;
+}
+#defrag p {
+  margin: 0 0 4px;
+}
+#defrag .win2k-diskmap {
+  margin-bottom: 11px;
+}
+#defrag .win2k-diskmap > [data-kind="unknown"] {
+  fill: none;
+}
+#defrag .win2k-buttons {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin: 0 0 12px;
+}
+#defrag-percent {
+  flex: 0 0 50px;
+}
+#report {
+  width: 380px;
+}
+#report p {
+  margin: 11px 0 4px;
+}
+#report-files {
+  height: 130px;
+  margin-bottom: 11px;
 }
 
 #run {
@@ -484,6 +536,7 @@ body {
   #components,
   #display,
   #tasks,
+  #defrag,
   #trash {
     top: 4px;
   }

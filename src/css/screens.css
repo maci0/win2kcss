@@ -1,0 +1,176 @@
+/*
+ * win2kcss screens: banner of the logon dialogs, startup screen, blue screen, and
+ * the flying paper of file copies. Needs core.css; startup also needs controls.css.
+ */
+
+/* ===== Logon banner ===== */
+
+.win2k-banner,
+.win2k-startup {
+  --_strip: linear-gradient(90deg, #013755, #025889 20%, #60a8d9 40%, #9ec0da 50%, #60a8d9 60%, #025889 80%, #013755);
+  background: #fff;
+  color: #000;
+  font: 22px / 1.2 var(--win2k-font);
+  forced-color-adjust: none;
+}
+
+/* White, above the contents of a dialog, and closed by a blue strip. */
+.win2k-banner {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  min-height: 93px;
+  padding: 0 20px 5px;
+}
+.win2k-banner > img {
+  width: 48px;
+  height: 48px;
+}
+
+/* The light runs through the strip while something goes on. */
+.win2k-banner::after,
+.win2k-startup-foot::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: var(--_strip) 0 0 / 100% 100%;
+  content: "";
+}
+@media (prefers-reduced-motion: no-preference) {
+  .win2k-banner[aria-busy="true"]::after,
+  .win2k-startup-foot::before {
+    animation: win2k-glide 3s linear infinite;
+  }
+}
+@keyframes win2k-glide {
+  to {
+    background-position-x: 100vw;
+  }
+}
+
+/* ===== Startup ===== */
+
+.win2k-startup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  max-width: 640px;
+  overflow: hidden;
+}
+.win2k-startup > img {
+  width: 96px;
+  height: 96px;
+  margin-top: auto;
+}
+.win2k-startup-foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: stretch;
+  min-height: 22%;
+  margin-top: auto;
+  padding: 18px 12px 8px;
+  background: #c3c3c3;
+  font-size: var(--win2k-font-size);
+}
+.win2k-startup-foot::before {
+  inset: 0 0 auto;
+  height: 10px;
+}
+.win2k-startup-foot > .win2k-progress {
+  width: min(300px, 100%);
+}
+
+/* ===== Blue screen ===== */
+
+.win2k-stop {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 24px;
+  overflow: auto;
+  border: 0;
+  background: #0000a8;
+  color: #fff;
+  font: 16px / 1.25 var(--win2k-font-mono);
+  forced-color-adjust: none;
+}
+.win2k-stop > :is(h1, h2, p) {
+  max-width: 76ch;
+  margin: 0 0 1.25em;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.win2k-stop :any-link {
+  color: inherit;
+}
+.win2k-stop :focus-visible {
+  outline: 2px solid;
+}
+
+/* Over the whole page, as a popover. */
+.win2k-stop[popover] {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+}
+
+/* ===== Copying ===== */
+
+/* A sheet of paper flies from the first picture to the last. */
+.win2k-copying {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 60px;
+  padding: 0 24px;
+  overflow: hidden;
+}
+.win2k-copying > img {
+  width: 32px;
+  height: 32px;
+}
+.win2k-copying > img:nth-child(2) {
+  position: absolute;
+  left: calc(50% - 8px);
+  bottom: 28px;
+  width: 16px;
+  height: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .win2k-copying > img:nth-child(2) {
+    animation:
+      win2k-fly 1.6s steps(16) infinite,
+      win2k-rise 0.8s steps(8) infinite alternate;
+  }
+}
+@keyframes win2k-fly {
+  from {
+    left: 36px;
+    rotate: 0deg;
+  }
+  to {
+    left: calc(100% - 52px);
+    rotate: 360deg;
+  }
+}
+@keyframes win2k-rise {
+  from {
+    bottom: 12px;
+  }
+  to {
+    bottom: 40px;
+  }
+}

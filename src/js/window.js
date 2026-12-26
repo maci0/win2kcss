@@ -31,10 +31,10 @@ const normal = new WeakMap();
 const titlebar = (win) => /** @type {HTMLElement | null} */ (win.querySelector(":scope > .win2k-titlebar"));
 
 /**
- * The area a window lives in, in the coordinates `left` and `top` use.
+ * The area a window lives in, in the coordinates `left` and `top` use. For tile.js.
  * @param {HTMLElement} win
  */
-function area(win) {
+export function area(win) {
   const parent = win.offsetParent;
   const page = document.documentElement;
   if (!parent || getComputedStyle(win).position === "fixed") {
@@ -60,8 +60,8 @@ function rectOf(win) {
   return { left: box.left - x, top: box.top - y, width: box.width, height: box.height };
 }
 
-/** @param {HTMLElement} win @param {Partial<Rect>} rect */
-function place(win, rect) {
+/** For tile.js. @param {HTMLElement} win @param {Partial<Rect>} rect */
+export function place(win, rect) {
   const { style } = win;
   // Centered dialogs have auto margins and opposite insets that fight left/top.
   style.margin = "0";

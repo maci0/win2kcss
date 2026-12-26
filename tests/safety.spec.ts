@@ -152,7 +152,7 @@ test("custom properties recolor a subtree that carries the class", async ({ page
 const clickable = "button, input, select, textarea, summary, [role=option], a[class]";
 
 /** WCAG 2.5.8 exceptions: spin buttons, whose field does the same, and parts with 24px of room around them. */
-const exempt = ".win2k-spinner > *, input[type=range]";
+const exempt = ".win2k-spinner > *, .win2k-ip > *, input[type=range]";
 
 test("win2k-accessible makes everything clickable at least 24 pixels", async ({ page }) => {
   await show(page, examples.map((name) => example(name)).join("<br>"), { mode: "win2k win2k-accessible" });
@@ -208,14 +208,16 @@ for (const mode of ["win2k", "win2k win2k-accessible"]) {
     const missed = await page.evaluate((all) => {
       const out: string[] = [];
       for (const el of document.querySelectorAll(all)) {
-        if (!el.checkVisibility() || el.closest("[inert]")) continue;
+        // Windows in the background lie under others.
+        if (!el.checkVisibility() || el.closest("[inert], .win2k-mdi > .win2k-inactive")) continue;
         el.scrollIntoView({ block: "center" });
         const { left, right, top, bottom } = el.getBoundingClientRect();
         for (const x of [left + 1, right - 1]) {
           for (const y of [top + 1, bottom - 1]) {
             const hit = document.elementFromPoint(x, y);
-            // The selected tab lies 2px over its neighbors, a splitter takes 4px of them.
-            const over = "[role=tab][aria-selected=true], .win2k-splitter";
+            // The selected tab lies 2px over its neighbors, a splitter takes 4px of them. Buttons cover
+            // those of the browser in its date and time fields.
+            const over = "[role=tab][aria-selected=true], .win2k-splitter, :is([type=date], [type=time]) ~ button";
             if (!hit || el.contains(hit) || hit.contains(el) || hit.matches(over)) continue;
             out.push(`${el.className} at ${x - left},${y - top}: ${hit.className}`);
           }

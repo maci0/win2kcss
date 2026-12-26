@@ -20,7 +20,16 @@ const order: Record<string, string> = {
   balloon: "Balloons",
   switcher: "Alt+Tab",
   volume: "Volume control",
+  calendar: "Calendars and date fields",
+  combo: "Combo boxes",
+  ip: "IP address fields",
+  shortcut: "Shortcut key fields",
+  file: "File fields",
+  rename: "Renaming in place",
+  overflow: "Toolbar overflow",
+  tile: "Cascade and Tile",
   graph: "History graphs",
+  diskmap: "Disk maps",
 };
 
 /** A doc comment as HTML, without its tags. An indented block is an example. */

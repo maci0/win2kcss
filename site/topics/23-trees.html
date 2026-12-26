@@ -12,3 +12,15 @@
 
 tree(document.querySelector(".win2k-tree"));</x-code>
 <p>Left and Right close and open a branch or move a level, <kbd>*</kbd> opens everything below, and typing jumps to a name. The tree fires <code>win2k:change</code>, <code>win2k:toggle</code> and <code>win2k:activate</code>.</p>
+<h2>Check boxes</h2>
+<p><code>aria-checked</code> on an item adds a check box, in trees and in <a href="../list-boxes/">list boxes</a>. Space or a click on the box changes it and fires <code>win2k:check</code> on the item.</p>
+<x-example name="checks"></x-example>
+<p>By default each box is on its own. With <code>cascade</code>, a box also changes those below it, and the ones above show a gray tick while their items differ:</p>
+<x-code lang="js">tree(document.querySelector(".win2k-tree"), { cascade: true });</x-code>
+<h2>Renaming</h2>
+<p>F2, or a second slow click on the selected item, puts a field over its name. Enter keeps the new name, Escape the old one. It works for trees, list boxes, list views and desktop icons.</p>
+<x-example name="rename" script></x-example>
+<p><code>win2k:rename</code> fires on the item with <code>name</code> and <code>old</code>. Prevent it to refuse the name, or change the text yourself once a server agrees. <code>allow</code> says which items have a name to change, and <code>rename(label)</code> starts from a menu item of yours.</p>
+<dl class="reference">
+<dt><code>win2k-rename</code></dt><dd>The field over a name. The module adds it.</dd>
+</dl>

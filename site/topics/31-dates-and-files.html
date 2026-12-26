@@ -1,0 +1,33 @@
+<!-- title: Dates, files and addresses | section: Components | description: Calendar, date field, file field, drop area, IP address and shortcut key. -->
+<h2>Calendar</h2>
+<p><code>calendar()</code> fills an empty box with the month, in the language and with the first weekday of the reader:</p>
+<x-example name="calendar"></x-example>
+<x-code lang="js">import { calendar } from "win2kcss/js/calendar.js";
+
+const box = document.querySelector(".win2k-calendar");
+const days = calendar(box, { value: "2000-02-17", min: "2000-01-01" });
+box.addEventListener("win2k:activate", (event) => plan(event.detail.value));</x-code>
+<p>Arrow keys move by day and week, Home and End to the ends of the month, Page Up and Page Down by month, and with Ctrl by year. Each move fires <code>win2k:change</code>; Enter or a click fires <code>win2k:activate</code>. The returned object has <code>value</code>, <code>min</code> and <code>max</code>, all as <code>YYYY-MM-DD</code>.</p>
+<h2>Date and time</h2>
+<p>A native date input with a button that drops the calendar. It also opens with Alt+Down or F4, and keeps to the <code>min</code> and <code>max</code> of the input, which fires its own events. For a time, put a native input in a <a href="../spinners/">spinner</a>.</p>
+<x-example name="datefield"></x-example>
+<h2>Files</h2>
+<p>The browser's file input lies unseen over both of these, so clicks, keys, dropped files, forms and screen readers work without a script. <code>fileField()</code> shows the names of the files, and outlines the drop area while files are over it. <code>accept</code> does not hold for dropped files; check them.</p>
+<x-example name="file"></x-example>
+<h2>IP address and shortcut key</h2>
+<x-example name="ip" script></x-example>
+<p><code>ipAddress()</code> moves on after three digits, a dot or a space, takes a pasted address, and fires <code>win2k:change</code> with the whole address. The object it returns has a <code>value</code>.</p>
+<p><code>shortcutKey()</code> records keys. A letter alone becomes Ctrl+Alt+letter; Backspace leaves "None". Compare <code>shortcutOf(event)</code> with the value to act on the keys. Combinations that the browser or the system uses may never reach the page.</p>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-calendar</code></dt><dd>The month. Empty, unless the server fills it.</dd>
+<dt><code>win2k-calendar-title</code></dt><dd>The month's name between two buttons. The module adds it.</dd>
+<dt><code>win2k-calendar-today</code></dt><dd>The button with today's date at the bottom. The module adds it.</dd>
+<dt><code>win2k-datefield</code></dt><dd>Around a <code>win2k-edit</code> date input and its button.</dd>
+<dt><code>win2k-popup</code></dt><dd>The calendar or list that drops from a field. The modules add it.</dd>
+<dt><code>win2k-file</code></dt><dd>A <code>win2k-edit</code> and a <code>win2k-button</code>, both plain <code>&lt;span&gt;</code>s, below a file input.</dd>
+<dt><code>win2k-drop</code></dt><dd>The drop area: a picture, a <code>&lt;span&gt;</code> and a file input.</dd>
+<dt><code>win2k-over</code></dt><dd>On the drop area while files are over it.</dd>
+<dt><code>win2k-ip</code></dt><dd>Four inputs with dots between them. Give each a name.</dd>
+</dl>
+<p>All of these are in <code>pickers.css</code>.</p>

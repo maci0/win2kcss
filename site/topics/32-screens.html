@@ -1,0 +1,21 @@
+<!-- title: Copying, logon and other screens | section: Components | description: Flying paper, the logon banner, a startup screen and the blue screen. -->
+<h2>Copying files</h2>
+<p>The second picture flies from the first to the third. With <code>prefers-reduced-motion</code> it stands between them.</p>
+<x-example name="copying"></x-example>
+<h2>Logon</h2>
+<p>A dialog with a banner. While <code>aria-busy="true"</code> is on the banner, light runs through its strip.</p>
+<x-example name="logon"></x-example>
+<h2>Startup</h2>
+<x-example name="startup"></x-example>
+<h2>Blue screen</h2>
+<p>For an error that ends everything. With <code>popover="manual"</code> on it, <code>showPopover()</code> covers the page.</p>
+<x-example name="stop"></x-example>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-copying</code></dt><dd>Three pictures: from, what, and to.</dd>
+<dt><code>win2k-banner</code></dt><dd>White, with a picture and a name, between title bar and content.</dd>
+<dt><code>win2k-startup</code></dt><dd>A 4:3 screen, up to 640px wide, with a picture, a name and a foot.</dd>
+<dt><code>win2k-startup-foot</code></dt><dd>The gray lower part, for a text and a progress bar.</dd>
+<dt><code>win2k-stop</code></dt><dd>White text on blue.</dd>
+</dl>
+<p>All of these are in <code>screens.css</code>, and none needs a script. The colors are the same in every color scheme.</p>

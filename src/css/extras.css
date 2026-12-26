@@ -1,6 +1,6 @@
 /*
  * win2kcss extras: arrange.js rubber band/drag ghost, balloon.js, Alt+Tab switcher,
- * and volume flyout. Needs core.css, shell.css, and controls.css.
+ * volume flyout, windows in a window, palettes. Needs core.css, shell.css, and controls.css.
  */
 
 /* ===== Desktop icons ===== */
@@ -153,4 +153,51 @@
 }
 .win2k-volume-scale > .win2k-trackbar {
   height: 66px;
+}
+
+/* ===== Windows in a window ===== */
+
+.win2k-mdi {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip; /* focus outside the edge must not scroll it */
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-app-workspace);
+  isolation: isolate;
+}
+.win2k-mdi > .win2k-window {
+  position: absolute;
+}
+
+/* A title bar at the bottom, 24px high; desktop.js gives it its width and place. */
+.win2k-minimized {
+  padding: 1px;
+}
+.win2k-minimized > .win2k-titlebar {
+  margin-bottom: 0;
+}
+.win2k-minimized > :not(.win2k-titlebar) {
+  display: none;
+}
+
+/* ===== Palette ===== */
+
+/* The small window of tools: a title bar of 15px and a close button of 11px. */
+.win2k-palette > .win2k-titlebar {
+  min-height: max(15px, var(--win2k-target));
+  padding-inline: 0 3px;
+  background: var(--_to); /* there may be no filler */
+}
+.win2k-palette > .win2k-titlebar > .win2k-titlebar-text {
+  padding-top: 0;
+}
+.win2k-palette .win2k-titlebar-btn {
+  flex-shrink: 0;
+  width: max(11px, var(--win2k-target));
+  height: max(11px, var(--win2k-target) - 8px);
+}
+/* As high as the title bar: tools start right below it. */
+.win2k-palette .win2k-titlebar-btn::before {
+  inset-block: clamp(-6px, 18px - var(--win2k-target), -4px);
 }

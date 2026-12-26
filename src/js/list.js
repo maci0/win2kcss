@@ -3,16 +3,9 @@
  * desktop icons.
  */
 
-import { closest, emit } from "./dom.js";
+import { closest, emit, idOf } from "./dom.js";
 
 /** @typedef {{ signal?: AbortSignal }} Options Aborting `signal` removes every listener the call added. */
-
-let ids = 0;
-/** @param {Element} el */
-const idOf = (el) => {
-  el.id ||= `win2k-${++ids}`;
-  return el.id;
-};
 
 /** How long typed letters count as one word. */
 const TYPING = 1000;
@@ -45,6 +38,10 @@ export function typeahead() {
  *
  * Fires `win2k:change` on selection change and `win2k:activate` on the row for
  * Enter/double-click. Rows are queried dynamically so DOM updates work anytime.
+ *
+ * Options with `aria-checked` have a check box: Space or a click on it changes the
+ * attribute and fires `win2k:check`. In a table, Space clicks the
+ * `<input type="checkbox" tabindex="-1">` of the row, which fires its own `change`.
  * @param {HTMLElement} box @param {Options} [options]
  */
 export function listbox(box, { signal } = {}) {
@@ -87,6 +84,16 @@ export function listbox(box, { signal } = {}) {
     }
   };
   const activate = (/** @type {HTMLElement | undefined} */ item) => item && emit(item, "activate");
+  /** Changes the check box of an item, if it has one. @param {HTMLElement | undefined} item */
+  const check = (item) => {
+    const input = /** @type {HTMLElement | null | undefined} */ (item?.querySelector('input[type="checkbox"]'));
+    if (input) input.click();
+    if (input || !item?.hasAttribute("aria-checked")) return Boolean(input);
+    const checked = item.getAttribute("aria-checked") !== "true";
+    item.setAttribute("aria-checked", String(checked));
+    emit(item, "check", { checked });
+    return true;
+  };
 
   /** @param {Event} event */
   const hit = (event) => {
@@ -94,13 +101,30 @@ export function listbox(box, { signal } = {}) {
     return target instanceof Element ? items().find((item) => item.contains(target)) : undefined;
   };
 
+  /** Whether a click is on the check box, which is drawn left of the item. @param {MouseEvent} event @param {HTMLElement} [item] */
+  const beside = (event, item) =>
+    item?.hasAttribute("aria-checked") === true && event.clientX < item.getBoundingClientRect().left;
+
   if (!box.hasAttribute("tabindex")) box.tabIndex = 0;
   box.addEventListener(
     "click",
-    (event) => select(hit(event), event.shiftKey ? "range" : event.ctrlKey || event.metaKey ? "toggle" : "only"),
+    (event) => {
+      const item = hit(event);
+      if (closest(event, 'input[type="checkbox"]')) {
+        if (event.detail) box.focus({ preventScroll: true }); // The keys belong to the list.
+      } else if (beside(event, item)) check(item);
+      else select(item, event.shiftKey ? "range" : event.ctrlKey || event.metaKey ? "toggle" : "only");
+    },
     { signal },
   );
-  box.addEventListener("dblclick", (event) => activate(hit(event)), { signal });
+  box.addEventListener(
+    "dblclick",
+    (event) => {
+      const item = hit(event);
+      if (!beside(event, item) && !closest(event, 'input[type="checkbox"]')) activate(item);
+    },
+    { signal },
+  );
   box.addEventListener(
     "focus",
     () => {
@@ -127,7 +151,7 @@ export function listbox(box, { signal } = {}) {
         PageUp: Math.max(at - page, 0),
       }[key];
       if (to !== undefined) select(all[to], event.shiftKey ? "range" : event.ctrlKey ? "none" : "only");
-      else if (key === " ") select(now, multiple() ? "toggle" : "only");
+      else if (key === " ") check(now) || select(now, multiple() ? "toggle" : "only");
       else if (key === "Enter") {
         if (!now) return;
         activate(now);

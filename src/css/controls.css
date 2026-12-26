@@ -340,9 +340,11 @@ button.win2k-listbox-item {
   forced-color-adjust: none;
 }
 .win2k-spin-up {
+  grid-row: 1;
   --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
 }
 .win2k-spin-down {
+  grid-row: 2;
   --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
 }
 .win2k-spinner:has(> .win2k-edit:disabled) {

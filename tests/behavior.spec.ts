@@ -706,7 +706,9 @@ test("tooltips appear on hover and on focus", async ({ page }) => {
 });
 
 test("classic scripts share one global and find the icons", async ({ page }) => {
-  const files = ["global-shell", "global-controls"].map((name) => `<script src="/js/${name}.min.js"></script>`);
+  const files = ["global-shell", "global-controls", "global-extras"].map(
+    (name) => `<script src="/js/${name}.min.js"></script>`,
+  );
   await show(page, "", { csp: strict, head: files.join("") });
   const names = await page.evaluate(() => Object.keys((window as unknown as { win2k: object }).win2k).sort());
   const all = await page.evaluate(async () => Object.keys(await import(`${location.origin}/js/index.js`)).sort());

@@ -203,7 +203,7 @@ article > .win2k-listview td code {
   line-height: 1.182;
 }
 /* Menus open over the markup below. */
-.demo:has(> .win2k-menubar) {
+.demo:has(> :is(.win2k-menubar, .win2k-overflow)) {
   overflow: visible;
 }
 .example > .demo > * {

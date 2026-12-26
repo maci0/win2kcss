@@ -24,8 +24,8 @@ Windows 2000 UI for the web: CSS components, optional small modules, and origina
 
 ## Contents
 
-- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css`. `xp.css` adds the Windows XP Classic look on top, `dark.css` a dark color scheme. Each has a minified `.min.css`; `win2k.min.css` is 64 KB, 12.3 KB gzipped.
-- **Optional modules**: zero-dependency ES modules (with `.d.ts`) for windows, desktop, menus, dialogs, tabs, trees, list boxes, virtualized list views, icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher, and volume control. Classic scripts share `window.win2k`: `global.min.js`, or `global-shell.min.js` + `global-controls.min.js` (<8 KB gzip each).
+- **Stylesheets**: `tokens`, `core`, `shell`, `controls`, `explorer`, `listview`, `dialogs`, `pickers`, `displays`, `screens`, `extras`, `cursors`, generated `native.css` (plain HTML without classes), and combined `win2k.css`. `xp.css` adds the Windows XP Classic look on top, `dark.css` a dark color scheme. Each has a minified `.min.css`; `win2k.min.css` is 89 KB, 16.5 KB gzipped.
+- **Optional modules**: zero-dependency ES modules (with `.d.ts`) for windows, desktop, menus, dialogs, tabs, trees, list boxes, virtualized list views, icon arranging, spinners, splitters, sortable tables, tooltips, balloons, Alt+Tab switcher, volume control, history graphs, calendars and date fields, combo boxes, file, IP address and shortcut key fields, renaming, toolbar overflow, disk maps, and cascading or tiling windows. Classic scripts share `window.win2k`: `global.min.js`, or `global-shell.min.js` + `global-controls.min.js` + `global-extras.min.js` (<9.1 KB gzip each).
 - **Icons**: 174 original 32x32 SVG icons: desktop, files, folders, drives, network, printing, settings, actions and overlays.
 - **Modes**: period colors/heights by default; `.win2k-accessible` (4.5:1 contrast, 24/44 px targets); `.win2k-accurate` (1999 values); `.win2k-xp` ([Windows XP with the Windows Classic theme](https://maci0.github.io/win2kcss/docs/xp/), needs `xp.css`; the page lists every difference from Windows 2000); `.win2k-dark` (needs `dark.css`). Honors `prefers-contrast`, `forced-colors`, `prefers-reduced-motion`, coarse pointers, and CSP `default-src 'self'; img-src 'self' data:` (no `unsafe-inline`).
 
@@ -44,7 +44,7 @@ Download the [latest release](https://github.com/maci0/win2kcss/releases/latest)
 <button type="button" class="win2k-button">OK</button>
 ```
 
-Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js` + `global-controls.min.js`) for `window.win2k`.
+Without ES modules, load `dist/js/global.min.js` (or `global-shell.min.js`, `global-controls.min.js`, and `global-extras.min.js`, as needed) for `window.win2k`.
 
 ### Bundler
 

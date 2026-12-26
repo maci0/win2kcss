@@ -25,16 +25,18 @@ Nothing may come from Windows (no fonts, bitmaps, icons, cursors, sounds, or tra
 | `core`     | First-paint UI: windows, menus, dialogs, buttons, fields, check boxes, scroll bars |
 | `shell`    | Desktop, icons, taskbar, Start menu                                                |
 | `controls` | Tabs, list boxes, progress bars, trackbars, spinners, balloons, console text       |
-| `explorer` | Toolbars, panes, trees, list views, status bars                                    |
+| `explorer` | Toolbars, panes, trees, list views, information pane, rename field, status bars    |
 | `dialogs`  | Common dialog layouts                                                              |
 | `listview` | Virtualized list view additions to `win2k-listview`                                |
-| `displays` | Gauge and history graph; same colors in every scheme                               |
-| `extras`   | Rubber band, balloon parts, Alt+Tab switcher, volume popup                         |
+| `pickers`  | Calendar, date field, combo box list, IP address, file field, drop area            |
+| `displays` | Gauge, history graph, pie, disk stripes, partitions; same colors in every scheme   |
+| `screens`  | Logon banner, startup and blue screens, flying paper                               |
+| `extras`   | Rubber band, balloon parts, Alt+Tab switcher, volume popup, MDI, palettes          |
 | `cursors`  | Pointers                                                                           |
 | `xp`       | Windows XP Classic differences under `win2k-xp`; not in the bundle                 |
 
 - Classes start with `win2k-`; parts repeat the component name (`win2k-listview-label`). Private custom properties start with `--_`.
-- Derive state from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never extra classes, except `win2k-inactive`, `win2k-default`, `win2k-flip`, and `win2k-flash` (no ARIA equivalents).
+- Derive state from native attributes and ARIA (`disabled`, `aria-selected`, `aria-pressed`, `aria-expanded`, `aria-checked`), never extra classes, except `win2k-inactive`, `win2k-minimized`, `win2k-default`, `win2k-flip`, `win2k-over`, and `win2k-flash` (no ARIA equivalents).
 - Draw edges with a transparent border and `background: var(--win2k-raised), var(--sys-face)`, never `box-shadow` (covers content/scrollbars and blurs at 125% zoom).
 - Use `--sys-*` for all colors. Pointer-target heights must be `max(period height, var(--win2k-target))`.
 - Sheets must be self-contained; glyphs use gradients or `data:` URIs.

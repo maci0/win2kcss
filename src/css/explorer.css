@@ -1,6 +1,6 @@
 /*
  * win2kcss explorer: the parts of an Explorer window. Toolbar, tree view, list
- * view with column headers, and status bar. Needs core.css.
+ * view with column headers, information pane, and status bar. Needs core.css.
  */
 
 .win2k-listview,
@@ -8,6 +8,8 @@
 .win2k-disclosure,
 .win2k-header-item,
 .win2k-table,
+.win2k-infopane,
+.win2k-rename,
 .win2k-statusbar {
   color: var(--sys-text);
   font: var(--win2k-font-size) / 1.182 var(--win2k-font);
@@ -76,6 +78,41 @@
 }
 .win2k-splitter:focus-visible {
   outline: 1px dotted var(--sys-text);
+}
+
+/* ===== Toolbar overflow ===== */
+
+/* One line; overflow.js moves what does not fit into the menu of the last button. */
+.win2k-overflow:has(> .win2k-chevron) {
+  position: relative;
+  flex-wrap: nowrap;
+}
+.win2k-overflow:has(> .win2k-chevron) > * {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+.win2k-chevron {
+  --_pl: 1px;
+  --_pr: 1px;
+  align-items: flex-start;
+  align-self: stretch;
+  min-width: max(12px, var(--win2k-target));
+  margin-left: auto;
+}
+.win2k-chevron + .win2k-menu {
+  right: 0;
+  left: auto;
+}
+.win2k-chevron::before {
+  width: 8px;
+  height: 5px;
+  margin-top: 3px;
+  background: currentColor;
+  -webkit-mask: var(--_chevron);
+  mask: var(--_chevron);
+  forced-color-adjust: none;
+  --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h1v1h1v1H3v1H2v1H0V4h1V3h1V2H1V1H0zm4 0h2v1h1v1h1v1H7v1H6v1H4V4h1V3h1V2H5V1H4z'/%3E%3C/svg%3E");
+  content: "";
 }
 
 /* ===== List view and tree view ===== */
@@ -340,6 +377,62 @@
   display: none;
 }
 
+/* ===== Check boxes in trees and lists ===== */
+
+/* Flat, and left of what the selection covers. */
+.win2k-tree :where([aria-checked]) > .win2k-tree-label {
+  margin-left: 16px;
+}
+.win2k-listbox-item[aria-checked] {
+  position: relative;
+  min-height: max(17px, var(--win2k-target));
+  margin-left: 18px;
+  padding-inline: 2px;
+}
+.win2k-listview .win2k-checkbox,
+.win2k-listbox-item[aria-checked]::before,
+.win2k-tree [aria-checked] > .win2k-tree-label::after {
+  background:
+    linear-gradient(var(--_tick, var(--sys-window)) 0 0) center / 7px 7px no-repeat border-box,
+    linear-gradient(var(--sys-window) 0 0) center / 9px 9px no-repeat border-box,
+    linear-gradient(var(--sys-light) 0 0) center / 11px 11px no-repeat border-box,
+    var(--sys-gray-text);
+}
+.win2k-listbox-item[aria-checked]::before,
+.win2k-tree [aria-checked] > .win2k-tree-label::after {
+  position: absolute;
+  top: calc(50% - 6.5px);
+  left: -14px;
+  width: 13px;
+  height: 13px;
+  forced-color-adjust: none;
+  content: "";
+}
+.win2k-tree [aria-checked] > .win2k-tree-label::after {
+  top: calc(var(--_mid) - 6px);
+  left: 21px;
+}
+.win2k-listview .win2k-checkbox {
+  margin-right: 1px;
+  vertical-align: middle;
+}
+.win2k-table td:has(> .win2k-checkbox) {
+  padding: 0 0 0 4px;
+}
+/* The mask leaves the tick and what is outside of its square. */
+.win2k-listbox-item[aria-checked="true"]::before,
+.win2k-tree :is([aria-checked="true"], [aria-checked="mixed"]) > .win2k-tree-label::after {
+  --_tick: var(--sys-window-text);
+  mask:
+    var(--win2k-tick) center / 7px 7px no-repeat,
+    linear-gradient(#000 0 0) center / 7px 7px no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: add, exclude;
+}
+.win2k-tree [aria-checked="mixed"] > .win2k-tree-label::after {
+  --_tick: var(--sys-gray-text);
+}
+
 /* ===== Selection ===== */
 
 /* Highlight label only when present (Explorer style); else highlight full row. */
@@ -395,6 +488,59 @@
 .win2k-tree [role="treeitem"],
 .win2k-listview[aria-activedescendant] {
   outline: 0;
+}
+
+/* ===== Rename ===== */
+
+/* The field of rename.js, over the name it changes. */
+.win2k-rename {
+  position: fixed;
+  inset: auto;
+  height: max(17px, var(--win2k-target));
+  margin: 0;
+  padding: 0 2px;
+  border: var(--win2k-px) solid var(--sys-frame);
+  border-radius: 0;
+  outline: 0;
+  overflow: hidden;
+  background: var(--sys-window);
+  color: var(--sys-window-text);
+}
+
+/* ===== Information pane ===== */
+
+/* Name and details of the selected item, left of the files. */
+.win2k-infopane {
+  flex: none;
+  width: 184px;
+  padding: 0 12px 12px;
+  overflow: auto;
+  background: var(--sys-window);
+  color: var(--sys-window-text);
+  overflow-wrap: anywhere;
+}
+/* The picture fades to the right, and the title has a line below it. */
+.win2k-infopane > img:first-child {
+  display: block;
+  box-sizing: content-box;
+  width: 32px;
+  height: 32px;
+  margin: 0 -12px;
+  padding: 8px calc(100% - 20px) 6px 12px;
+  background: linear-gradient(100deg, color-mix(in srgb, #69c 45%, var(--sys-window)), #0000 75%);
+}
+.win2k-infopane-title {
+  margin: 0 -12px 12px;
+  padding: 4px 12px;
+  background: linear-gradient(90deg, #69c, #0000) 0 100% / 100% 2px no-repeat;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.18;
+}
+.win2k-infopane > :is(p, ul) {
+  margin: 0 0 13px;
+  padding: 0;
+  list-style: none;
 }
 
 /* ===== Status bar ===== */
@@ -456,9 +602,13 @@
   /* Lines are not disabled text. */
   .win2k-tree,
   .win2k-disclosure,
+  .win2k-listbox-item::before,
   .win2k-header-item,
   .win2k-table th {
     --sys-gray-text: ButtonText;
+  }
+  .win2k-tree [aria-checked="mixed"] > .win2k-tree-label::after {
+    --_tick: GrayText;
   }
   /* The gray of an unfocused selection is lost. */
   .win2k-tree :where([aria-selected="true"]) > .win2k-tree-label,
@@ -466,5 +616,8 @@
   .win2k-listview [aria-selected="true"] .win2k-listview-label {
     outline: 1px solid Highlight;
     outline-offset: -1px;
+  }
+  .win2k-infopane {
+    border-inline-end: 1px solid;
   }
 }

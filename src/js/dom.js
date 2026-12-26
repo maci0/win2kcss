@@ -22,6 +22,13 @@ export function el(tag, props, ...children) {
   return node;
 }
 
+let ids = 0;
+/** The id of an element, which gets one if it has none. @param {Element} node */
+export const idOf = (node) => {
+  node.id ||= `win2k-${++ids}`;
+  return node.id;
+};
+
 /**
  * Dispatches a bubbling `win2k:*` CustomEvent.
  * @param {EventTarget} target @param {string} name @param {unknown} [detail] @param {boolean} [cancelable]

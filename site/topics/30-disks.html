@@ -1,0 +1,27 @@
+<!-- title: Disks | section: Components | description: Used and free space as a pie, the stripes of Disk Defragmenter, and partitions. -->
+<h2>Used and free space</h2>
+<x-example name="pie"></x-example>
+<p><code>--win2k-used</code> goes from 0 to 1. Under a strict policy, set it with <code>pie.style.setProperty()</code>. Name the picture with <code>role="img"</code> and <code>aria-label</code>.</p>
+<h2>Fragmentation</h2>
+<x-example name="diskmap"></x-example>
+<p><code>diskMap()</code> draws the paths from runs of clusters, in one path per kind:</p>
+<x-code lang="js">import { diskMap } from "win2kcss/js/diskmap.js";
+
+diskMap(document.querySelector(".win2k-diskmap"), [
+  ["system", 1200],
+  ["contiguous", 48000],
+  ["fragmented", 310],
+  ["free", 21000],
+]);</x-code>
+<p>Call it again to show a change. Disk Defragmenter on the <a href="../../">desktop</a> does so 25 times a second.</p>
+<h2>Partitions</h2>
+<x-example name="partitions"></x-example>
+<h2>Classes</h2>
+<dl class="reference">
+<dt><code>win2k-pie</code></dt><dd>The pie of a drive's properties, 140 by 66 pixels.</dd>
+<dt><code>win2k-diskmap</code></dt><dd>On an <code>&lt;svg&gt;</code>: the sunken display with stripes. Without any it is empty and gray, as before an analysis.</dd>
+<dt><code>win2k-partitions</code></dt><dd>A disk: its volumes in a row.</dd>
+<dt><code>win2k-partition</code></dt><dd>A volume, with a strip in the color of its kind. <code>flex-grow</code> is its share of the disk, and <code>aria-selected="true"</code> hatches it.</dd>
+<dt><code>win2k-legend</code></dt><dd>A list that explains the colors.</dd>
+</dl>
+<p><code>data-kind</code> gives a stripe, a volume or a line of the legend its color: <code>used</code>, <code>unused</code>, <code>fragmented</code>, <code>contiguous</code>, <code>system</code>, <code>free</code>, <code>primary</code>, <code>extended</code>, <code>logical</code> or <code>unallocated</code>. The colors are the same in every color scheme, so name the kinds in text as well. Styles are in <code>displays.css</code>.</p>

@@ -6,10 +6,26 @@ Notable changes to this project.
 
 ### Added
 
-- `win2k-gauge` and `win2k-graph` in the new `displays.css`: the displays of Task Manager's Performance page, a `<meter>` of ten segments and a history graph on a grid. `graph()` adds values and scrolls the graph; it is in `global-controls.min.js` too.
+- `pickers.css`:
+  - `win2k-calendar` and `win2k-datefield`: a month calendar with keyboard control, and a date field that drops one. `calendar()` and `dateField()` follow the first weekday and the names of the reader's language.
+  - `win2k-combo`: a text field with a list of suggestions from its `<datalist>`, drawn like the lists of Windows. `combo()` runs it.
+  - `win2k-file` and `win2k-drop`: a file field with "Browse..." and an area to drop files on. `fileField()` shows the names.
+  - `win2k-ip`: an IP address field with four numbers. `ipAddress()` runs it, and `shortcutKey()` records key combinations in a text field.
+  - Time fields in a `win2k-spinner`.
+- `displays.css`:
+  - `win2k-gauge` and `win2k-graph`: the displays of Task Manager's Performance page, a `<meter>` of ten segments and a history graph on a grid. `graph()` adds values and scrolls the graph.
+  - `win2k-pie`, `win2k-diskmap`, `win2k-partitions` and `win2k-legend`: the used space of a disk, the stripes of Disk Defragmenter, and the bars of Disk Management. `diskMap()` draws the stripes from numbers.
+- `screens.css`: `win2k-copying` (paper that flies between two folders), `win2k-banner` (the top of a log on dialog), `win2k-startup`, and `win2k-stop` (a blue screen).
+- `explorer.css`:
+  - Check boxes in trees and lists: `aria-checked` on an item draws one, `tree()` and `listbox()` toggle it with a click or Space and fire `win2k:check`. The tree option `cascade` also changes the items below.
+  - `win2k-infopane`: the pane at the left of an Explorer window.
+  - `win2k-overflow` and `overflow()`: a toolbar on one line that moves what does not fit into a menu.
+- `rename()` and `renamable()`: rename icons and items of trees and lists in place, with F2 or a slow second click.
+- `extras.css`: `win2k-mdi`, windows inside a window, which minimize to title bars at its bottom, and `win2k-palette`, a small tool window. `cascade()` and `tile()` arrange the windows of a desktop or of a window.
+- `global-extras.min.js`: the classic script of the new modules, beside `global-shell.min.js` and `global-controls.min.js`.
 - `--win2k-menu-slide`: how long a submenu slides out from its parent, as in Windows 2000. The default is `0s`, and `prefers-reduced-motion` turns it off.
 - `--win2k-menu-delay`: how long a pointer rests before a submenu opens. The default stays `0.4s`.
-- Demo: Task Manager has a Performance page that measures the page itself.
+- Demo: Task Manager has a Performance page that measures the page itself. Disk Defragmenter analyzes and defragments two made up disks. The Run dialog lists its programs, the clock opens a calendar, a menu on the taskbar cascades and tiles windows, and F2 renames desktop icons.
 
 ### Changed
 
