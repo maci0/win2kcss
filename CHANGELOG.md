@@ -2,6 +2,22 @@
 
 Notable changes to this project.
 
+## 0.14.0 - 2026-12-27
+
+### Changed
+
+- Performance:
+  - `list.ts` and `listview.ts`: lazy `typeahead()` scanning without intermediate array copies and per-`setItems` row label caching on virtualized list views.
+  - `arrange.ts`: snapshotted icon bounding rects on rubber-band `pointerdown` and `Set`-based diffed selection updates.
+  - `window.ts`: cached window bounds and bar dimensions on `draggable()` `pointerdown` to avoid per-move layout reads.
+  - Demo desktop: scanline `Uint32Array`/`Int32Array` flood fill in Paint, deferred DOM initialization for hidden programs (`calc`, `charmap`, `defrag`, `mines`, `paint`, `solitaire`), `DocumentFragment` batching and O(1) selection in Character Map, and `loading="lazy"` on hidden window, Start menu, and closed dialog icons.
+  - Build and test loop: pre-filtered unmapped rules in `scripts/native.ts`, parallelized non-bundler file I/O in `scripts/build.ts` and `scripts/site.ts`, cached CSS reads in `scripts/site.ts`, and scaled local Playwright worker/CPU allocation via `os.availableParallelism()` while keeping CI at 2 workers.
+- Condensed repository Markdown documentation and code comments; added deterministic performance regression tests (`tests/unit/perf.test.ts` and browser work-counter assertions).
+
+### Fixed
+
+- Demo Task Manager: pre-populated `Totals` and `Loaded (K)` rows, populated stats immediately when opening the Performance tab, aligned `.win2k-gauge` height with `.win2k-graph`, and applied `tabular-nums` to eliminate layout shift on tab switch and live ticks.
+
 ## 0.13.0 - 2026-12-27
 
 ### Added

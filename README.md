@@ -49,7 +49,7 @@ For the smaller core baseline, use `dist/css/win2k-core.min.css` and `dist/js/au
 ### Bundler
 
 ```sh
-bun add https://github.com/maci0/win2kcss/releases/download/v0.13.0/win2kcss-0.13.0.tar.gz
+bun add https://github.com/maci0/win2kcss/releases/download/v0.14.0/win2kcss-0.14.0.tar.gz
 ```
 
 ```js
