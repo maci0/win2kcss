@@ -31,12 +31,15 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
   const chosen = (icon: HTMLElement) => icon.getAttribute(state(icon)) === "true";
   const selected = () => all().filter(chosen);
 
-  const select = (list: HTMLElement[]) => {
+  const select = (list: HTMLElement[], icons = all()) => {
+    const want = new Set(list);
     let changed = false;
-    for (const icon of all()) {
-      const on = list.includes(icon);
-      changed ||= on !== chosen(icon);
-      icon.setAttribute(state(icon), String(on));
+    for (const icon of icons) {
+      const on = want.has(icon);
+      if (on !== chosen(icon)) {
+        changed = true;
+        icon.setAttribute(state(icon), String(on));
+      }
     }
     if (changed) root.dispatchEvent(new CustomEvent("win2k:change", { bubbles: true, detail: { items: list } }));
   };
@@ -136,11 +139,17 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
 
   const band = (down: PointerEvent) => {
     const box = root.getBoundingClientRect();
+    const ox = box.left + root.clientLeft - root.scrollLeft;
+    const oy = box.top + root.clientTop - root.scrollTop;
+    const items = all();
+    const rects = items.map((icon) => icon.getBoundingClientRect());
     const el = document.createElement("div");
     el.className = "win2k-rubber-band";
     const keep = down.ctrlKey || down.metaKey ? selected() : [];
+    const keepSet = new Set(keep);
     const before = selected();
-    if (!keep.length) select([]);
+    if (!keep.length) select([], items);
+    let focused = root.contains(document.activeElement);
     track(
       root,
       down,
@@ -150,23 +159,27 @@ export function arrange(root: HTMLElement, { signal }: { signal?: AbortSignal } 
         const top = Math.max(down.clientY + Math.min(dy, 0), box.top);
         const right = Math.min(down.clientX + Math.max(dx, 0), box.right);
         const bottom = Math.min(down.clientY + Math.max(dy, 0), box.bottom);
-        el.style.left = `${left - box.left - root.clientLeft + root.scrollLeft}px`;
-        el.style.top = `${top - box.top - root.clientTop + root.scrollTop}px`;
+        el.style.left = `${left - ox}px`;
+        el.style.top = `${top - oy}px`;
         el.style.width = `${right - left}px`;
         el.style.height = `${bottom - top}px`;
-        select(
-          all().filter((icon) => {
-            const rect = icon.getBoundingClientRect();
-            const hit = rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top;
-            return hit || keep.includes(icon);
-          }),
-        );
+        const next: HTMLElement[] = [];
+        for (let i = 0; i < items.length; i++) {
+          const icon = items[i] as HTMLElement;
+          const rect = rects[i] as DOMRect;
+          const hit = rect.left < right && rect.right > left && rect.top < bottom && rect.bottom > top;
+          if (hit || keepSet.has(icon)) next.push(icon);
+        }
+        select(next, items);
         // Focusing one turns selection blue and anchors keyboard navigation.
-        if (!root.contains(document.activeElement)) selected()[0]?.focus({ preventScroll: true });
+        if (!focused && next[0]) {
+          next[0].focus({ preventScroll: true });
+          focused = true;
+        }
       },
       (done) => {
         el.remove();
-        if (!done) select(before);
+        if (!done) select(before, items);
         const first = selected()[0];
         if (first) first.focus({ preventScroll: true });
         else if (document.activeElement instanceof HTMLElement && root.contains(document.activeElement)) {

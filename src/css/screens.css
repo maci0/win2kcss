@@ -1,7 +1,4 @@
-/*
- * win2kcss screens: banner of the logon dialogs, startup screen, blue screen, and
- * the flying paper of file copies. Needs core.css; startup also needs controls.css.
- */
+/* win2kcss screens: logon banner, startup screen, blue screen, and copying animation. Needs core.css (startup also needs controls.css). */
 
 /* ===== Logon banner ===== */
 

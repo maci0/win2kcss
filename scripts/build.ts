@@ -104,32 +104,46 @@ export function crisp(icon: string): string {
 
 export async function build(): Promise<void> {
   await rm(dist, { recursive: true, force: true });
-  await mkdir(`${dist}/css`, { recursive: true });
+  await Promise.all([
+    mkdir(`${dist}/css`, { recursive: true }),
+    mkdir(`${dist}/icons`, { recursive: true }),
+    mkdir(`${dist}/js`, { recursive: true }),
+  ]);
 
   const source = (name: string) => Bun.file(`${root}src/css/${name}.css`).text();
-  const sources = await Promise.all(sheets.map(source));
+  const [{ version }, sources, themeSources, iconFiles, jsFiles] = await Promise.all([
+    Bun.file(`${root}package.json`).json(),
+    Promise.all(sheets.map(source)),
+    Promise.all(themes.map(source)),
+    readdir(`${root}src/icons`),
+    readdir(`${root}src/js`),
+  ]);
   const files = new Map(sheets.map((name, i) => [name, sources[i] as string]));
   files.set("native", nativeSheet(files));
   files.set("win2k-core", coreSheets.map((name) => files.get(name) ?? "").join("\n"));
   files.set("win2k", sources.join("\n"));
-  for (const name of themes) files.set(name, await source(name));
+  themes.forEach((name, i) => {
+    files.set(name, themeSources[i] as string);
+  });
 
-  const { version } = await Bun.file(`${root}package.json`).json();
   const banner = `/*! win2kcss ${version} | MIT | https://github.com/maci0/win2kcss */\n`;
-  for (const [name, css] of files) {
-    await Bun.write(`${dist}/css/${name}.css`, banner + css);
-    await Bun.write(`${dist}/css/${name}.min.css`, banner + minify(name, css));
-  }
-
-  for (const file of await readdir(`${root}src/icons`)) {
-    await Bun.write(`${dist}/icons/${file}`, crisp(await Bun.file(`${root}src/icons/${file}`).text()));
-  }
   const transpiler = new Bun.Transpiler({ loader: "ts" });
-  const modules = (await readdir(`${root}src/js`)).filter((file) => file.endsWith(".ts"));
-  for (const file of modules) {
-    const js = transpiler.transformSync(await Bun.file(`${root}src/js/${file}`).text());
-    await Bun.write(`${dist}/js/${file.replace(/\.ts$/, ".js")}`, js);
-  }
+  const modules = jsFiles.filter((file) => file.endsWith(".ts"));
+  await Promise.all([
+    ...Array.from(files, ([name, css]) => [
+      Bun.write(`${dist}/css/${name}.css`, banner + css),
+      Bun.write(`${dist}/css/${name}.min.css`, banner + minify(name, css)),
+    ]).flat(),
+    ...iconFiles.map(async (file) =>
+      Bun.write(`${dist}/icons/${file}`, crisp(await Bun.file(`${root}src/icons/${file}`).text())),
+    ),
+    ...modules.map(async (file) => {
+      const js = transpiler.transformSync(await Bun.file(`${root}src/js/${file}`).text());
+      return Bun.write(`${dist}/js/${file.replace(/\.ts$/, ".js")}`, js);
+    }),
+    Bun.write(`${dist}/LICENSE`, Bun.file(`${root}LICENSE`)),
+  ]);
+
   const declarations = await Bun.build({
     entrypoints: modules.map((file) => `${root}src/js/${file}`),
     root: `${root}src/js`,
@@ -137,9 +151,11 @@ export async function build(): Promise<void> {
     dts: true,
   });
   if (!declarations.success) throw new AggregateError(declarations.logs, "declarations failed");
-  for (const output of declarations.outputs) {
-    if (output.kind === "declaration") await Bun.write(`${dist}/js/${output.path}`, output);
-  }
+  await Promise.all(
+    declarations.outputs
+      .filter((output) => output.kind === "declaration")
+      .map((output) => Bun.write(`${dist}/js/${output.path}`, output)),
+  );
   const bundle = await Bun.build({
     entrypoints: [
       `${root}src/js/index.ts`,
@@ -154,7 +170,6 @@ export async function build(): Promise<void> {
   });
   if (!bundle.success) throw new AggregateError(bundle.logs, "bundling failed");
   await Promise.all(Object.entries(globals).map(([name, exports]) => classic(name, exports, banner)));
-  await Bun.write(`${dist}/LICENSE`, Bun.file(`${root}LICENSE`));
 }
 
 if (import.meta.main) await build();

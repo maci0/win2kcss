@@ -11,14 +11,14 @@ export type Options = { signal?: AbortSignal };
 const TYPING = 1000;
 
 /** Finds the next item that starts with the letters typed so far. */
-export function typeahead<T extends { textContent: string | null } = HTMLElement>(): (
-  key: string,
-  items: T[],
-  from: number,
-) => T | undefined {
+export function typeahead<T = HTMLElement>(
+  textOf: (item: T) => string | null | undefined = (item) => (item as { textContent?: string | null }).textContent,
+): (key: string, items: readonly T[], from: number) => T | undefined {
   let typed = "";
   let at = 0;
   return (key, items, from) => {
+    const n = items.length;
+    if (!n) return undefined;
     const now = performance.now();
     const low = key.toLowerCase();
     typed = now - at > TYPING ? low : typed + low;
@@ -26,10 +26,12 @@ export function typeahead<T extends { textContent: string | null } = HTMLElement
     // Repeated single letter cycles through matching items.
     const same = [...typed].every((c) => c === typed[0]);
     const want = same ? low : typed;
-    const base = Math.max(0, from);
-    const start = same ? (from >= 0 ? (from + 1) % (items.length || 1) : 0) : base;
-    const order = [...items.slice(start), ...items.slice(0, start)];
-    return order.find((item) => item.textContent?.trim().toLowerCase().startsWith(want));
+    const start = same ? (from >= 0 ? (from + 1) % n : 0) : Math.max(0, from);
+    for (let k = 0; k < n; k++) {
+      const item = items[(start + k) % n] as T;
+      if (textOf(item)?.trim().toLowerCase().startsWith(want)) return item;
+    }
+    return undefined;
   };
 }
 

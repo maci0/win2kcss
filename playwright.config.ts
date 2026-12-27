@@ -21,7 +21,7 @@ export default defineConfig({
   outputDir: `test-results/${process.env.TEST_PART ?? "all"}`,
   snapshotPathTemplate: "tests/baselines/{projectName}/{arg}{ext}",
   fullyParallel: true,
-  workers: 2,
+  workers: Number(process.env.PLAYWRIGHT_WORKERS) || 2,
   timeout: 20_000,
   forbidOnly: !!process.env.CI,
   reporter: [["list"]],

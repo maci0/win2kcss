@@ -70,6 +70,44 @@ test.describe("desktop icons", () => {
     expect(await pressed(page)).toEqual([]);
   });
 
+  test("rubber-band drag caches icon rects and skips redundant aria-pressed writes", async ({ page }) => {
+    const { x, y } = await middle(page, "#desk");
+    await page.mouse.move(x, y + 40);
+    await page.mouse.down();
+    // Spy on icon rects and aria-pressed writes after pointerdown.
+    await page.evaluate(() => {
+      const root = document.querySelector("#desk .win2k-icons") as HTMLElement;
+      let rectReads = 0;
+      let ariaMutations = 0;
+      for (const icon of root.querySelectorAll<HTMLElement>(".win2k-icon")) {
+        const orig = icon.getBoundingClientRect.bind(icon);
+        icon.getBoundingClientRect = () => {
+          rectReads++;
+          return orig();
+        };
+      }
+      const mo = new MutationObserver((list) => {
+        ariaMutations += list.length;
+      });
+      mo.observe(root, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+      Object.assign(window, {
+        dragStats: () => {
+          ariaMutations += mo.takeRecords().length;
+          return { rectReads, ariaMutations };
+        },
+      });
+    });
+    await page.mouse.move(20, 100, { steps: 20 });
+    await page.mouse.up();
+    const stats = await page.evaluate(() =>
+      (window as unknown as { dragStats(): { rectReads: number; ariaMutations: number } }).dragStats(),
+    );
+    expect(stats.rectReads).toBe(0);
+    // Each selected icon mutates aria-pressed once, not 20 * 5 times.
+    expect(stats.ariaMutations).toBeLessThanOrEqual(names.length);
+    expect(await pressed(page)).toEqual(["Trash", "Documents"]);
+  });
+
   test("Escape during a rubber band brings the selection back", async ({ page }) => {
     await page.click("#Computer");
     const { x, y } = await middle(page, "#desk");

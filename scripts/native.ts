@@ -25,37 +25,31 @@ export const elements: Record<string, string> = {
   "win2k-table": "table",
 };
 
-/** Transforms a synthetic style rule through lightningcss. */
-const transformSelector = (selector: string, style: (rule: { value: { selectors: Selector[] } }) => unknown) =>
+/** Parses every selector in a list with one lightningcss transform call. */
+function parseAll(selectors: string[]): Selector[] {
+  let found: Selector[] = [];
   transform({
     filename: "selector.css",
-    code: Buffer.from(`${selector}{color:red}`),
-    visitor: { Rule: { style: style as never } },
+    code: Buffer.from(`${selectors.join(",")}{color:red}`),
+    visitor: {
+      Rule: {
+        style(rule) {
+          found = rule.value.selectors;
+        },
+      },
+    },
   });
-
-/** Lets lightningcss parse a selector into its syntax tree. */
-function parse(selector: string): Selector {
-  let found: Selector | undefined;
-  transformSelector(selector, (rule) => {
-    found ??= rule.value.selectors[0];
-  });
-  if (!found) throw new Error(`no selector in ${selector}`);
+  if (found.length !== selectors.length) throw new Error("selector count mismatch");
   return found;
 }
 
-const targets = new Map(
-  Object.entries(elements).map(([name, list]) => [
-    name,
-    parse(`:where(${scope} :is(${list}):not([class*="win2k-"]))`)[0] as SelectorComponent,
-  ]),
-);
-
-const innerTargets = new Map(
-  Object.entries(elements).map(([name, list]) => [
-    name,
-    parse(`:where(:is(${list}):not([class*="win2k-"]))`)[0] as SelectorComponent,
-  ]),
-);
+const entries = Object.entries(elements);
+const parsed = parseAll([
+  ...entries.map(([, list]) => `:where(${scope} :is(${list}):not([class*="win2k-"]))`),
+  ...entries.map(([, list]) => `:where(:is(${list}):not([class*="win2k-"]))`),
+]);
+const targets = new Map(entries.map(([name], i) => [name, parsed[i]?.[0] as SelectorComponent]));
+const innerTargets = new Map(entries.map(([name], i) => [name, parsed[entries.length + i]?.[0] as SelectorComponent]));
 
 type Result = { selector: Selector; mapped: boolean } | undefined;
 
@@ -99,18 +93,32 @@ function zeroWeight(selector: Selector): Selector {
   return [{ type: "pseudo-class", kind: "where", selectors: [head] } as SelectorComponent, ...tail];
 }
 
+const mappedClass = new RegExp(`\\.(?:${Object.keys(elements).join("|")})(?![\\w-])`);
+
 /** The selector list after retargeting, or undefined when nothing is left. */
 function retargetList(selectors: string): string | undefined {
+  if (!mappedClass.test(selectors)) return;
   let kept = 0;
-  const { code } = transformSelector(selectors, (rule) => {
-    const results = rule.value.selectors.map((s) => retarget(s)).filter((r) => r?.mapped);
-    kept = results.length;
-    return kept
-      ? {
-          ...rule,
-          value: { ...rule.value, selectors: results.map((r) => zeroWeight((r as { selector: Selector }).selector)) },
-        }
-      : [];
+  const { code } = transform({
+    filename: "selector.css",
+    code: Buffer.from(`${selectors}{color:red}`),
+    visitor: {
+      Rule: {
+        style(rule) {
+          const results = rule.value.selectors.map((s) => retarget(s)).filter((r) => r?.mapped);
+          kept = results.length;
+          return kept
+            ? {
+                ...rule,
+                value: {
+                  ...rule.value,
+                  selectors: results.map((r) => zeroWeight((r as { selector: Selector }).selector)),
+                },
+              }
+            : [];
+        },
+      },
+    },
   });
   if (kept > 0) return code.toString().replace(/\s*\{[^{}]*\}\s*$/, "");
 }

@@ -1,6 +1,4 @@
-/** Behavior tests for dialogs with Details, transfer lists, permissions, What's This?,
- *  reordering, expanding rows, media bar, thumbnails, personalized menus, tips,
- *  analog clock / time zone map, taskbar resize/auto-hide, and screen savers. */
+/** Behavior tests for extended widgets: Details, transfer, permissions, What's This?, reorder, expandlist, media, thumbnails, personalized menus, tips, clock/tzmap, taskbar, and screen savers. */
 import { expect, test } from "@playwright/test";
 import { example, show, strict } from "./page.ts";
 

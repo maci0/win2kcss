@@ -239,6 +239,12 @@ body {
   gap: 8px 12px;
   overflow: auto;
 }
+#tasks-performance .win2k-gauge {
+  height: 100%;
+  min-height: 62px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
 #tasks-performance .win2k-graph {
   height: 100%;
   min-height: 62px;
@@ -261,6 +267,7 @@ body {
 #report-volume dd {
   margin: 0;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 #tasks-list,
 #trash-list {

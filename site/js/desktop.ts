@@ -538,47 +538,61 @@ performancePage($("#tasks-performance"), {
 
 /* ===== Disk Defragmenter, Mines, Trash, Calculator, Paint, Character Map, Solitaire ===== */
 
-defragmenter($("#defrag"), find("#report", HTMLDialogElement));
+const lazyOpen = (id: string, init: (win: HTMLElement) => void) => {
+  const win = $(id);
+  if (!win.hidden) init(win);
+  else win.addEventListener("win2k:open", () => init(win), { once: true });
+};
 
-calculator($("#calc"), {
-  copy,
-  about: () =>
-    messageBox({
-      title: "About Calculator",
-      text: "Calculator for win2kcss\nStandard mode with memory and keyboard input.",
-      icon: new URL("../dist/icons/calculator.svg", import.meta.url).href,
-    }),
-});
+lazyOpen("#defrag", (win) => defragmenter(win, find("#report", HTMLDialogElement)));
 
-paintApp($("#paint"), {
-  close: () => shell.close($("#paint")),
-  about: () =>
-    messageBox({
-      title: "About Paint",
-      text: "Paint for win2kcss\nPixel tools, 28 colors, and PNG export.",
-      icon: new URL("../dist/icons/paint.svg", import.meta.url).href,
-    }),
-});
+lazyOpen("#calc", (win) =>
+  calculator(win, {
+    copy,
+    about: () =>
+      messageBox({
+        title: "About Calculator",
+        text: "Calculator for win2kcss\nStandard mode with memory and keyboard input.",
+        icon: new URL("../dist/icons/calculator.svg", import.meta.url).href,
+      }),
+  }),
+);
 
-charMap($("#charmap"), { copy });
+lazyOpen("#paint", (win) =>
+  paintApp(win, {
+    close: () => shell.close(win),
+    about: () =>
+      messageBox({
+        title: "About Paint",
+        text: "Paint for win2kcss\nPixel tools, 28 colors, and PNG export.",
+        icon: new URL("../dist/icons/paint.svg", import.meta.url).href,
+      }),
+  }),
+);
 
-solitaire($("#solitaire"), {
-  close: () => shell.close($("#solitaire")),
-  about: () =>
-    messageBox({
-      title: "About Solitaire",
-      text: "Klondike Solitaire for win2kcss\nClick to move, double-click to send to a foundation.",
-      icon: new URL("../dist/icons/program.svg", import.meta.url).href,
-    }),
-});
+lazyOpen("#charmap", (win) => charMap(win, { copy }));
 
-mines({
-  field: $("#mines-field"),
-  left: $("#mines-left"),
-  time: $("#mines-time"),
-  again: $("#mines-new"),
-  status: $("#mines-status"),
-});
+lazyOpen("#solitaire", (win) =>
+  solitaire(win, {
+    close: () => shell.close(win),
+    about: () =>
+      messageBox({
+        title: "About Solitaire",
+        text: "Klondike Solitaire for win2kcss\nClick to move, double-click to send to a foundation.",
+        icon: new URL("../dist/icons/program.svg", import.meta.url).href,
+      }),
+  }),
+);
+
+lazyOpen("#mines", () =>
+  mines({
+    field: $("#mines-field"),
+    left: $("#mines-left"),
+    time: $("#mines-time"),
+    again: $("#mines-new"),
+    status: $("#mines-status"),
+  }),
+);
 
 const trashList = $("#trash-list");
 const trashStatus = $("#trash-status");

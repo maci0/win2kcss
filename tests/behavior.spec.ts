@@ -1,6 +1,7 @@
 /** The modules, driven the way a person would, on the documented examples. */
+import { extname } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
-import { example, show, strict } from "./page.ts";
+import { example, origin, show, strict } from "./page.ts";
 
 const auto = { auto: true, csp: strict };
 
@@ -977,4 +978,95 @@ test("title bars and groupbox legends scale with --win2k-font-size, and toolbar 
     }),
   ).toEqual(["0px", "rgb(212, 208, 200)"]);
   expect(await page.locator("#sp").evaluate((el) => getComputedStyle(el).marginTop)).toBe("0px");
+});
+
+test("dragging a window caches dimensions on pointerdown and avoids per-move offsetWidth reads", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-desktop" style="position:fixed;inset:0">
+  <section class="win2k-window" id="w" style="position:absolute;left:80px;top:60px;width:240px;height:140px">
+    <div class="win2k-titlebar" id="bar"><span class="win2k-titlebar-text">Drag</span></div>
+    <div class="win2k-content">Body</div>
+  </section>
+</div>`,
+  );
+  await page.evaluate(async () => {
+    const { draggable } = await import(`${location.origin}/js/window.js`);
+    draggable(document.querySelector("#w") as HTMLElement);
+  });
+  const box = await page.locator("#bar").boundingBox();
+  if (!box) throw new Error("no bar");
+  const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(cx, cy);
+  await page.mouse.down();
+  await page.evaluate(() => {
+    const win = document.querySelector("#w") as HTMLElement;
+    const desc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth") as PropertyDescriptor;
+    let reads = 0;
+    Object.defineProperty(win, "offsetWidth", {
+      configurable: true,
+      get() {
+        reads++;
+        return desc.get?.call(this);
+      },
+    });
+    Object.assign(window, { offsetWidthReads: () => reads });
+  });
+  await page.mouse.move(cx + 120, cy + 80, { steps: 15 });
+  await page.mouse.up();
+  const reads = await page.evaluate(() => (window as unknown as { offsetWidthReads(): number }).offsetWidthReads());
+  expect(reads).toBe(0);
+  const left = await page.locator("#w").evaluate((el) => Number.parseInt((el as HTMLElement).style.left, 10));
+  expect(left).toBe(200);
+});
+
+test("desktop defers hidden program DOM until first open", async ({ page }) => {
+  const siteRoot = new URL("../_site", import.meta.url).pathname;
+  const mime: Record<string, string> = {
+    ".css": "text/css",
+    ".js": "text/javascript",
+    ".svg": "image/svg+xml",
+    ".html": "text/html",
+  };
+  await page.route("**/*", (route) => {
+    const { pathname, origin: from } = new URL(route.request().url());
+    if (from !== origin) return route.abort();
+    const rel = pathname === "/" ? "/index.html" : pathname;
+    return route.fulfill({ path: `${siteRoot}${rel}`, contentType: mime[extname(rel)] });
+  });
+  await page.goto(`${origin}/`);
+  await expect(page.locator("#welcome")).toBeVisible();
+  // Hidden programs defer DOM build until opened.
+  await expect(page.locator("#charmap-grid button")).toHaveCount(0);
+  await expect(page.locator("#mines-field button")).toHaveCount(0);
+  // Opening Mines builds its 9x9 grid on demand.
+  await page.locator('.win2k-icons [data-open="mines"]').dblclick();
+  await expect(page.locator("#mines")).toBeVisible();
+  await expect(page.locator("#mines-field button")).toHaveCount(81);
+
+  // Task Manager Performance keeps a stable layout from open through live ticks.
+  await page.locator('.win2k-icons [data-open="tasks"]').dblclick();
+  await expect(page.locator("#tasks")).toBeVisible();
+  await page.locator("#tasks-tab-2").click();
+  await expect(page.locator("#tasks-performance")).toBeVisible();
+  const boxes = () =>
+    page.evaluate(() =>
+      [
+        "#tasks-performance fieldset:nth-of-type(1)",
+        "#tasks-performance fieldset:nth-of-type(2)",
+        "#tasks-performance fieldset:nth-of-type(3)",
+        "#tasks-performance fieldset:nth-of-type(4)",
+        "#tasks-performance .two",
+        "#tasks-performance .win2k-gauge",
+        "#tasks-performance .win2k-graph",
+      ].map((sel) => {
+        const b = (document.querySelector(sel) as HTMLElement).getBoundingClientRect();
+        return [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)];
+      }),
+    );
+  const atOpen = await boxes();
+  await expect.poll(() => page.locator("#tasks-totals dd").first().textContent()).not.toBe("0");
+  const afterTick = await boxes();
+  expect(afterTick).toEqual(atOpen);
+  expect(atOpen[5]?.[3]).toBe(atOpen[6]?.[3]);
 });

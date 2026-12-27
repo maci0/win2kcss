@@ -77,7 +77,7 @@
 
   <section class="win2k-window" id="notepad" data-icon="dist/icons/notepad.svg" aria-labelledby="notepad-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/notepad.svg" width="16" height="16" alt="">
+      <img src="dist/icons/notepad.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="notepad-title">install.txt - Notepad</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -143,7 +143,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window" id="components" data-icon="dist/icons/computer.svg" aria-labelledby="components-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/computer.svg" width="16" height="16" alt="">
+      <img src="dist/icons/computer.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="components-title">Components</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -152,18 +152,18 @@ Bundlers and themes for existing sites: see Help.
       </div>
     </div>
     <div class="win2k-toolbar" role="toolbar" aria-label="Components">
-      <button type="button" class="win2k-tool" id="components-open"><img src="dist/icons/folder-open.svg" alt=""> Open</button>
+      <button type="button" class="win2k-tool" id="components-open"><img src="dist/icons/folder-open.svg" loading="lazy" decoding="async" alt=""> Open</button>
       <span class="win2k-separator"></span>
-      <button type="button" class="win2k-tool" id="components-folders" aria-pressed="true"><img src="dist/icons/folder.svg" alt=""> Folders</button>
+      <button type="button" class="win2k-tool" id="components-folders" aria-pressed="true"><img src="dist/icons/folder.svg" loading="lazy" decoding="async" alt=""> Folders</button>
     </div>
     <div class="win2k-panes explorer">
       <ul class="win2k-tree" id="components-tree" role="tree" aria-label="Folders">
         <li role="treeitem" aria-expanded="true" aria-selected="false">
-          <span class="win2k-tree-label"><img src="dist/icons/help.svg" width="16" height="16" alt=""> win2kcss</span>
+          <span class="win2k-tree-label"><img src="dist/icons/help.svg" width="16" height="16" loading="lazy" decoding="async" alt=""> win2kcss</span>
           <ul role="group">
-            <li role="treeitem" aria-selected="false" data-section="Getting started"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" alt=""> Getting started</span></li>
-            <li role="treeitem" aria-selected="true" data-section="Components"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" alt=""> Components</span></li>
-            <li role="treeitem" aria-selected="false" data-section="Reference"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" alt=""> Reference</span></li>
+            <li role="treeitem" aria-selected="false" data-section="Getting started"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" loading="lazy" decoding="async" alt=""> Getting started</span></li>
+            <li role="treeitem" aria-selected="true" data-section="Components"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" loading="lazy" decoding="async" alt=""> Components</span></li>
+            <li role="treeitem" aria-selected="false" data-section="Reference"><span class="win2k-tree-label"><img src="dist/icons/folder.svg" width="16" height="16" loading="lazy" decoding="async" alt=""> Reference</span></li>
           </ul>
         </li>
       </ul>
@@ -269,7 +269,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window" id="tasks" data-icon="dist/icons/monitor-graph.svg" aria-labelledby="tasks-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/monitor-graph.svg" width="16" height="16" alt="">
+      <img src="dist/icons/monitor-graph.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="tasks-title">Task Manager</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -311,11 +311,11 @@ Bundlers and themes for existing sites: see Help.
         <div class="two">
           <fieldset class="win2k-groupbox">
             <legend>Totals</legend>
-            <dl id="tasks-totals"></dl>
+            <dl id="tasks-totals"><dt>Elements</dt><dd>0</dd><dt>Windows</dt><dd>0</dd><dt>Files</dt><dd>0</dd></dl>
           </fieldset>
           <fieldset class="win2k-groupbox">
             <legend>Loaded (K)</legend>
-            <dl id="tasks-loaded"></dl>
+            <dl id="tasks-loaded"><dt>Styles</dt><dd>0</dd><dt>Scripts</dt><dd>0</dd><dt>Pictures</dt><dd>0</dd></dl>
           </fieldset>
         </div>
       </div>
@@ -330,7 +330,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window" id="defrag" data-icon="dist/icons/defrag.svg" aria-labelledby="defrag-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/defrag.svg" width="16" height="16" alt="">
+      <img src="dist/icons/defrag.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="defrag-title">Disk Defragmenter</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -342,8 +342,8 @@ Bundlers and themes for existing sites: see Help.
       <table class="win2k-table">
         <thead><tr><th scope="col">Volume</th><th scope="col">Session Status</th><th scope="col">File System</th><th scope="col">Capacity</th><th scope="col">Free Space</th><th scope="col">% Free Space</th></tr></thead>
         <tbody>
-          <tr aria-selected="true"><td><img src="dist/icons/drive.svg" alt=""><span class="win2k-listview-label"></span></td><td></td><td>NTFS</td><td></td><td></td><td></td></tr>
-          <tr aria-selected="false"><td><img src="dist/icons/drive.svg" alt=""><span class="win2k-listview-label"></span></td><td></td><td>FAT32</td><td></td><td></td><td></td></tr>
+          <tr aria-selected="true"><td><img src="dist/icons/drive.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label"></span></td><td></td><td>NTFS</td><td></td><td></td><td></td></tr>
+          <tr aria-selected="false"><td><img src="dist/icons/drive.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label"></span></td><td></td><td>FAT32</td><td></td><td></td><td></td></tr>
         </tbody>
       </table>
     </div>
@@ -375,7 +375,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window win2k-dialog" id="mines" data-icon="icons/mine.svg" aria-labelledby="mines-title" hidden>
     <div class="win2k-titlebar">
-      <img src="icons/mine.svg" width="16" height="16" alt="">
+      <img src="icons/mine.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="mines-title">Mines</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -385,7 +385,7 @@ Bundlers and themes for existing sites: see Help.
     <div class="win2k-raised mines">
       <div class="win2k-sunken score">
         <output class="counter" id="mines-left" aria-label="Mines left"></output>
-        <button type="button" class="win2k-button" id="mines-new" aria-label="New game"><img src="icons/face-play.svg" width="17" height="17" alt=""></button>
+        <button type="button" class="win2k-button" id="mines-new" aria-label="New game"><img src="icons/face-play.svg" width="17" height="17" loading="lazy" decoding="async" alt=""></button>
         <output class="counter" id="mines-time" aria-label="Seconds"></output>
       </div>
       <div class="win2k-sunken field" id="mines-field" role="group" aria-label="Minefield, 9 by 9"></div>
@@ -395,7 +395,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window" id="trash" data-icon="dist/icons/trash.svg" aria-labelledby="trash-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/trash.svg" width="16" height="16" alt="">
+      <img src="dist/icons/trash.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="trash-title">Trash</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -404,17 +404,17 @@ Bundlers and themes for existing sites: see Help.
       </div>
     </div>
     <div class="win2k-toolbar" role="toolbar" aria-label="Trash">
-      <button type="button" class="win2k-tool" id="empty-trash"><img src="dist/icons/delete.svg" alt=""> Empty Trash</button>
+      <button type="button" class="win2k-tool" id="empty-trash"><img src="dist/icons/delete.svg" loading="lazy" decoding="async" alt=""> Empty Trash</button>
     </div>
     <div class="win2k-listview" id="trash-list" tabindex="0" role="region" aria-label="Deleted files">
       <table class="win2k-table">
         <thead><tr><th scope="col">Name</th><th scope="col">Original location</th><th scope="col">Size</th></tr></thead>
         <tbody>
-          <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">corner-top-left.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">corner-top-left-hover.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/image.svg" alt=""><span class="win2k-listview-label">spacer.gif</span></td><td>everywhere</td><td>43 bytes</td></tr>
-          <tr><td><img src="dist/icons/script.svg" alt=""><span class="win2k-listview-label">border-radius.htc</span></td><td>hacks</td><td>12 KB</td></tr>
-          <tr><td><img src="dist/icons/folder.svg" alt=""><span class="win2k-listview-label">node_modules</span></td><td>of the consumer</td><td>412 MB</td></tr>
+          <tr><td><img src="dist/icons/image.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label">corner-top-left.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/image.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label">corner-top-left-hover.gif</span></td><td>buttons</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/image.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label">spacer.gif</span></td><td>everywhere</td><td>43 bytes</td></tr>
+          <tr><td><img src="dist/icons/script.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label">border-radius.htc</span></td><td>hacks</td><td>12 KB</td></tr>
+          <tr><td><img src="dist/icons/folder.svg" loading="lazy" decoding="async" alt=""><span class="win2k-listview-label">node_modules</span></td><td>of the consumer</td><td>412 MB</td></tr>
         </tbody>
       </table>
     </div>
@@ -461,7 +461,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window win2k-dialog" id="calc" data-icon="dist/icons/calculator.svg" aria-labelledby="calc-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/calculator.svg" width="16" height="16" alt="">
+      <img src="dist/icons/calculator.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="calc-title">Calculator</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -528,7 +528,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window" id="paint" data-icon="dist/icons/paint.svg" aria-labelledby="paint-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/paint.svg" width="16" height="16" alt="">
+      <img src="dist/icons/paint.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="paint-title">untitled - Paint</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -603,7 +603,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window win2k-dialog" id="charmap" data-icon="dist/icons/fonts.svg" aria-labelledby="charmap-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/fonts.svg" width="16" height="16" alt="">
+      <img src="dist/icons/fonts.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="charmap-title">Character Map</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -637,7 +637,7 @@ Bundlers and themes for existing sites: see Help.
 
   <section class="win2k-window" id="solitaire" data-icon="dist/icons/program.svg" aria-labelledby="sol-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/program.svg" width="16" height="16" alt="">
+      <img src="dist/icons/program.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="sol-title">Solitaire</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -679,36 +679,36 @@ Bundlers and themes for existing sites: see Help.
   <ul class="win2k-menu win2k-start-menu" role="menu" aria-label="Start">
     <li class="win2k-start-banner" role="none">win2kcss</li>
     <li role="none">
-      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/programs.svg" alt=""><span><u>P</u>rograms</span></button>
+      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/programs.svg" loading="lazy" decoding="async" alt=""><span><u>P</u>rograms</span></button>
       <ul class="win2k-menu" role="menu" aria-label="Programs">
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="calc"><img src="dist/icons/calculator.svg" alt=""><span>C<u>a</u>lculator</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="components"><img src="dist/icons/computer.svg" alt=""><span><u>C</u>omponents</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" alt=""><span><u>M</u>ines</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/notepad.svg" alt=""><span><u>N</u>otepad</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="paint"><img src="dist/icons/paint.svg" alt=""><span><u>P</u>aint</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="solitaire"><img src="dist/icons/program.svg" alt=""><span><u>S</u>olitaire</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/monitor-graph.svg" alt=""><span><u>T</u>ask Manager</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="charmap" data-rare><img src="dist/icons/fonts.svg" alt=""><span>Character <u>M</u>ap</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="defrag" data-rare><img src="dist/icons/defrag.svg" alt=""><span><u>D</u>isk Defragmenter</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="welcome" data-rare><img src="dist/icons/logo.svg" alt=""><span><u>W</u>elcome</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="calc"><img src="dist/icons/calculator.svg" loading="lazy" decoding="async" alt=""><span>C<u>a</u>lculator</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="components"><img src="dist/icons/computer.svg" loading="lazy" decoding="async" alt=""><span><u>C</u>omponents</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" loading="lazy" decoding="async" alt=""><span><u>M</u>ines</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/notepad.svg" loading="lazy" decoding="async" alt=""><span><u>N</u>otepad</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="paint"><img src="dist/icons/paint.svg" loading="lazy" decoding="async" alt=""><span><u>P</u>aint</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="solitaire"><img src="dist/icons/program.svg" loading="lazy" decoding="async" alt=""><span><u>S</u>olitaire</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/monitor-graph.svg" loading="lazy" decoding="async" alt=""><span><u>T</u>ask Manager</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="charmap" data-rare><img src="dist/icons/fonts.svg" loading="lazy" decoding="async" alt=""><span>Character <u>M</u>ap</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="defrag" data-rare><img src="dist/icons/defrag.svg" loading="lazy" decoding="async" alt=""><span><u>D</u>isk Defragmenter</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="welcome" data-rare><img src="dist/icons/logo.svg" loading="lazy" decoding="async" alt=""><span><u>W</u>elcome</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item win2k-menu-more" role="menuitem" aria-label="Show more programs"></button></li>
       </ul>
     </li>
     <li role="none">
-      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/documents.svg" alt=""><span><u>D</u>ocuments</span></button>
+      <button type="button" class="win2k-menu-item" role="menuitem" aria-haspopup="menu" aria-expanded="false"><img src="dist/icons/documents.svg" loading="lazy" decoding="async" alt=""><span><u>D</u>ocuments</span></button>
       <ul class="win2k-menu" role="menu" aria-label="Documents">
-        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/install/"><img src="dist/icons/text.svg" alt=""><span><u>I</u>nstalling</span></a></li>
-        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/existing/"><img src="dist/icons/text.svg" alt=""><span>In an <u>e</u>xisting page</span></a></li>
-        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/classes/"><img src="dist/icons/text.svg" alt=""><span><u>C</u>lasses</span></a></li>
-        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/properties/"><img src="dist/icons/text.svg" alt=""><span>Custom <u>p</u>roperties</span></a></li>
-        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/modules/"><img src="dist/icons/text.svg" alt=""><span><u>M</u>odules</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/install/"><img src="dist/icons/text.svg" loading="lazy" decoding="async" alt=""><span><u>I</u>nstalling</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/existing/"><img src="dist/icons/text.svg" loading="lazy" decoding="async" alt=""><span>In an <u>e</u>xisting page</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/classes/"><img src="dist/icons/text.svg" loading="lazy" decoding="async" alt=""><span><u>C</u>lasses</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/properties/"><img src="dist/icons/text.svg" loading="lazy" decoding="async" alt=""><span>Custom <u>p</u>roperties</span></a></li>
+        <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/modules/"><img src="dist/icons/text.svg" loading="lazy" decoding="async" alt=""><span><u>M</u>odules</span></a></li>
       </ul>
     </li>
-    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="display"><img src="dist/icons/display.svg" alt=""><span>Di<u>s</u>play</span></button></li>
-    <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/overview/"><img src="dist/icons/help.svg" alt=""><span><u>H</u>elp</span></a></li>
-    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" id="start-run"><img src="dist/icons/run.svg" alt=""><span><u>R</u>un...</span></button></li>
+    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="display"><img src="dist/icons/display.svg" loading="lazy" decoding="async" alt=""><span>Di<u>s</u>play</span></button></li>
+    <li role="none"><a class="win2k-menu-item" role="menuitem" href="docs/overview/"><img src="dist/icons/help.svg" loading="lazy" decoding="async" alt=""><span><u>H</u>elp</span></a></li>
+    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" id="start-run"><img src="dist/icons/run.svg" loading="lazy" decoding="async" alt=""><span><u>R</u>un...</span></button></li>
     <li class="win2k-separator" role="separator"></li>
-    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" id="start-shutdown"><img src="dist/icons/power.svg" alt=""><span>Sh<u>u</u>t Down...</span></button></li>
+    <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" id="start-shutdown"><img src="dist/icons/power.svg" loading="lazy" decoding="async" alt=""><span>Sh<u>u</u>t Down...</span></button></li>
   </ul>
   <div class="win2k-tasks" role="group" aria-label="Open windows"></div>
   <div class="win2k-tray">
@@ -723,7 +723,7 @@ Bundlers and themes for existing sites: see Help.
     <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
   </div>
   <form class="win2k-content" method="dialog">
-    <div class="win2k-msgbox-text"><img src="dist/icons/run.svg" alt=""><span>Type the name of a program or of a help topic. Try mines, or tabs.</span></div>
+    <div class="win2k-msgbox-text"><img src="dist/icons/run.svg" loading="lazy" decoding="async" alt=""><span>Type the name of a program or of a help topic. Try mines, or tabs.</span></div>
     <div class="win2k-fields">
       <label for="run-name">Open:</label>
       <input class="win2k-edit win2k-combo" id="run-name" list="run-names" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus>
@@ -763,7 +763,7 @@ Bundlers and themes for existing sites: see Help.
     <button type="button" class="win2k-titlebar-btn win2k-close" aria-label="Close"></button>
   </div>
   <form class="win2k-content" method="dialog">
-    <div class="win2k-msgbox-text"><img src="dist/icons/power.svg" alt=""><label for="shutdown-what">What do you want the page to do?</label></div>
+    <div class="win2k-msgbox-text"><img src="dist/icons/power.svg" loading="lazy" decoding="async" alt=""><label for="shutdown-what">What do you want the page to do?</label></div>
     <select class="win2k-select" id="shutdown-what" autofocus>
       <option value="off">Shut down</option>
       <option value="restart">Restart</option>

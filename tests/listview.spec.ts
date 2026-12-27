@@ -207,3 +207,46 @@ test("aborting the signal removes what the call added", async ({ page }) => {
   await page.evaluate(() => (window as unknown as { stop: AbortController }).stop.abort());
   await expect(page.locator("#list > *")).toHaveCount(0);
 });
+
+test("typeahead evaluates and caches row labels lazily on a 10,000-row list", async ({ page }) => {
+  await show(page, `<div class="win2k-listview" id="list" aria-label="Files"></div>`, { csp: strict });
+  const initialCalls = await page.evaluate(async () => {
+    const { listview } = await import(`${location.origin}/js/listview.js`);
+    const el = document.querySelector("#list") as HTMLElement;
+    Object.assign(el.style, { width: "500px", height: "200px" });
+    let calls = 0;
+    const list = listview(el, {
+      columns: [
+        {
+          id: "name",
+          label: "Name",
+          width: 240,
+          cell: (i: Item) => {
+            calls++;
+            const span = document.createElement("span");
+            span.textContent = i.name;
+            return span;
+          },
+        },
+        { id: "size", label: "Size", width: 80, cell: (i: Item) => `${i.size} KB` },
+      ],
+    });
+    const items = Array.from({ length: 10_000 }, (_, i) => ({
+      name: `${String.fromCharCode(97 + (i % 26))}-file-${i}`,
+      size: i,
+    }));
+    list.setItems(items);
+    Object.assign(window, { getCalls: () => calls });
+    return calls;
+  });
+  await box(page).focus();
+  // 'b' matches row 1 lazily (<60 cells, not 10,000).
+  await page.keyboard.press("b");
+  const afterHit = await page.evaluate(() => (window as unknown as { getCalls(): number }).getCalls());
+  expect(afterHit - initialCalls).toBeLessThan(60);
+
+  // Subsequent misses reuse cached labels (<=1 eval/item across all 4 keys).
+  for (const key of ["x", "y", "z", "q"]) await page.keyboard.press(key);
+  const afterMisses = await page.evaluate(() => (window as unknown as { getCalls(): number }).getCalls());
+  expect(afterMisses - afterHit).toBeLessThanOrEqual(10_050);
+});

@@ -31,19 +31,24 @@ export function charMap(win: HTMLElement, helpers: { copy: (text: string, what: 
   }
 
   const cells: HTMLButtonElement[] = [];
+  let selected: HTMLButtonElement | null = null;
   let current = "!";
 
   const pick = (cell: HTMLButtonElement) => {
-    for (const other of cells) {
-      other.setAttribute("aria-selected", String(other === cell));
-      other.tabIndex = other === cell ? 0 : -1;
+    if (selected && selected !== cell) {
+      selected.setAttribute("aria-selected", "false");
+      selected.tabIndex = -1;
     }
+    selected = cell;
+    cell.setAttribute("aria-selected", "true");
+    cell.tabIndex = 0;
     current = cell.textContent ?? "";
     const code = current.codePointAt(0) ?? 0;
     preview.textContent = current;
     status.textContent = `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
   };
 
+  const frag = document.createDocumentFragment();
   for (const [from = 0, to = 0] of RANGES) {
     for (let cp = from; cp <= to; cp++) {
       const ch = String.fromCodePoint(cp);
@@ -52,12 +57,14 @@ export function charMap(win: HTMLElement, helpers: { copy: (text: string, what: 
       cell.className = "charmap-cell";
       cell.setAttribute("role", "option");
       cell.setAttribute("aria-selected", "false");
+      cell.tabIndex = -1;
       cell.setAttribute("aria-label", `U+${cp.toString(16).toUpperCase().padStart(4, "0")} ${ch}`);
       cell.textContent = ch;
       cells.push(cell);
-      grid.append(cell);
+      frag.append(cell);
     }
   }
+  grid.append(frag);
   if (cells[0]) pick(cells[0]);
 
   const applyFont = () => {

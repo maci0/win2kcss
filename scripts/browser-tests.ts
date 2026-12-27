@@ -4,6 +4,7 @@
  * Forwards args (`--update-snapshots`); `--project=NAME` filters engines.
  */
 import { existsSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -33,12 +34,31 @@ if (
   if (pull.exitCode !== 0) process.exit(pull.exitCode ?? 1);
 }
 
+const light = new Set(["chromium-125", "chromium-150"]);
+const hostCpus = availableParallelism();
+const heavyParts = parts.filter((part) => !light.has(part)).length;
+const reservedLight = (parts.length - heavyParts) * 2;
+const heavyWorkers = process.env.CI
+  ? 2
+  : Math.max(2, Math.min(8, Math.floor(Math.max(2, hostCpus - reservedLight) / Math.max(1, heavyParts))));
+const workersFor = (part: string) => Number(process.env.PLAYWRIGHT_WORKERS) || (light.has(part) ? 2 : heavyWorkers);
+
 const command = (part: string) => {
+  const workers = workersFor(part);
   const test = ["node", "node_modules/@playwright/test/cli.js", "test", `--project=${part}`, ...args];
   if (inImage) return test;
   return [
-    ...["docker", "run", "--rm", "--init", "--ipc=host", "--network=none", "--cpus=2"],
-    ...["--user", `${process.getuid?.()}:${process.getgid?.()}`, "--env", "HOME=/tmp", "--env", `TEST_PART=${part}`],
+    ...["docker", "run", "--rm", "--init", "--ipc=host", "--network=none", `--cpus=${workers}`],
+    ...[
+      "--user",
+      `${process.getuid?.()}:${process.getgid?.()}`,
+      "--env",
+      "HOME=/tmp",
+      "--env",
+      `TEST_PART=${part}`,
+      "--env",
+      `PLAYWRIGHT_WORKERS=${workers}`,
+    ],
     ...(process.env.CI ? ["--env", `CI=${process.env.CI}`] : []),
     ...["--volume", `${root}:/work`, "--workdir", "/work"],
     image,
@@ -50,7 +70,7 @@ const results = await Promise.all(
   parts.map(async (part) => {
     const proc = Bun.spawn(command(part), {
       cwd: root,
-      env: { ...process.env, TEST_PART: part },
+      env: { ...process.env, TEST_PART: part, PLAYWRIGHT_WORKERS: String(workersFor(part)) },
       stdout: "pipe",
       stderr: "pipe",
     });

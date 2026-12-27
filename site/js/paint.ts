@@ -36,31 +36,67 @@ function hexToRgba(hex: string) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
 }
 
+/** Scanline flood fill over a flat RGBA pixel buffer (exported for tests). */
+export function floodFillBuffer(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  sx: number,
+  sy: number,
+  fillHex: string,
+) {
+  if (sx < 0 || sx >= width || sy < 0 || sy >= height) return;
+  const px = new Uint32Array(data.buffer, data.byteOffset, width * height);
+  const [fr = 0, fg = 0, fb = 0, fa = 255] = hexToRgba(fillHex);
+  const target = px[sy * width + sx];
+  // Match host endianness via a 1-pixel probe.
+  const tmp = new Uint8ClampedArray([fr, fg, fb, fa]);
+  const fill = new Uint32Array(tmp.buffer)[0] ?? 0;
+  if (target === fill) return;
+
+  // Flat typed stack of (x, y) seed pairs avoids per-pixel array allocations.
+  let stack = new Int32Array(Math.max(256, width * 2));
+  let top = 0;
+  const push = (x: number, y: number) => {
+    if (top + 2 > stack.length) {
+      const grown = new Int32Array(stack.length * 2);
+      grown.set(stack);
+      stack = grown;
+    }
+    stack[top++] = x;
+    stack[top++] = y;
+  };
+  push(sx, sy);
+
+  while (top > 0) {
+    const y = stack[--top] as number;
+    let x = stack[--top] as number;
+    const row = y * width;
+    if (px[row + x] !== target) continue;
+    while (x > 0 && px[row + x - 1] === target) x--;
+    let up = false;
+    let down = false;
+    while (x < width && px[row + x] === target) {
+      px[row + x] = fill;
+      if (y > 0) {
+        const match = px[row - width + x] === target;
+        if (match && !up) push(x, y - 1);
+        up = match;
+      }
+      if (y + 1 < height) {
+        const match = px[row + width + x] === target;
+        if (match && !down) push(x, y + 1);
+        down = match;
+      }
+      x++;
+    }
+  }
+}
+
 function floodFill(ctx: CanvasRenderingContext2D, sx: number, sy: number, fillHex: string) {
   const { width, height } = ctx.canvas;
   const img = ctx.getImageData(0, 0, width, height);
-  const data = img.data;
-  const start = (sy * width + sx) * 4;
-  const sr = data[start] ?? 0;
-  const sg = data[start + 1] ?? 0;
-  const sb = data[start + 2] ?? 0;
-  const sa = data[start + 3] ?? 255;
-  const [fr = 0, fg = 0, fb = 0, fa = 255] = hexToRgba(fillHex);
-  if (sr === fr && sg === fg && sb === fb && sa === fa) return;
-  const stack = [[sx, sy]];
-  while (stack.length) {
-    const pair = stack.pop();
-    if (!pair) break;
-    const [x = 0, y = 0] = pair;
-    if (x < 0 || x >= width || y < 0 || y >= height) continue;
-    const i = (y * width + x) * 4;
-    if (data[i] !== sr || data[i + 1] !== sg || data[i + 2] !== sb || data[i + 3] !== sa) continue;
-    data[i] = fr;
-    data[i + 1] = fg;
-    data[i + 2] = fb;
-    data[i + 3] = fa;
-    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-  }
+  floodFillBuffer(img.data, width, height, sx, sy, fillHex);
   ctx.putImageData(img, 0, 0);
 }
 

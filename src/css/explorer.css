@@ -1,7 +1,4 @@
-/*
- * win2kcss explorer: the parts of an Explorer window. Toolbar, tree view, list
- * view with column headers, information pane, and status bar. Needs core.css.
- */
+/* win2kcss explorer: toolbars, tree view, list view, column headers, info pane, and status bar. Needs core.css. */
 
 .win2k-listview,
 .win2k-tree,

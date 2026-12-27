@@ -42,6 +42,19 @@ export function performancePage(
   const cpu = display("cpu", "%");
   const fps = display("fps", " fps");
 
+  const updateStats = () => {
+    fill(totals, [
+      ["Elements", document.getElementsByTagName("*").length],
+      ["Windows", windows()],
+      ["Files", performance.getEntriesByType("resource").length],
+    ]);
+    fill(files, [
+      ["Styles", loaded(/\.css$/)],
+      ["Scripts", loaded(/\.js$/)],
+      ["Pictures", loaded(/\.(svg|png)$/)],
+    ]);
+  };
+
   let [frame, since, began, busy, frames] = [0, 0, 0, 0, 0];
   // Posted during rAF; delivered right after layout and paint complete.
   const { port1, port2 } = new MessageChannel();
@@ -56,16 +69,7 @@ export function performancePage(
     if (time >= EVERY) {
       cpu(Math.min(100, (busy / time) * 100));
       fps((frames / time) * 1000);
-      fill(totals, [
-        ["Elements", document.getElementsByTagName("*").length],
-        ["Windows", windows()],
-        ["Files", performance.getEntriesByType("resource").length],
-      ]);
-      fill(files, [
-        ["Styles", loaded(/\.css$/)],
-        ["Scripts", loaded(/\.js$/)],
-        ["Pictures", loaded(/\.(svg|png)$/)],
-      ]);
+      updateStats();
       [since, busy, frames] = [began, 0, 0];
     }
     frame = requestAnimationFrame(tick);
@@ -73,6 +77,7 @@ export function performancePage(
   new IntersectionObserver((entries) => {
     cancelAnimationFrame(frame);
     if (!entries.at(-1)?.isIntersecting) return;
+    updateStats();
     [since, busy, frames] = [performance.now(), 0, 0];
     frame = requestAnimationFrame(tick);
   }).observe(page);

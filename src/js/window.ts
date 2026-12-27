@@ -66,11 +66,16 @@ export function place(win: HTMLElement, rect: Partial<Rect>) {
 }
 
 /** The nearest position that keeps the title bar in reach. */
-function reachable(win: HTMLElement, left: number, top: number) {
-  const bounds = area(win);
-  const bar = titlebar(win)?.offsetHeight ?? 18;
+function reachable(
+  win: HTMLElement,
+  left: number,
+  top: number,
+  bounds = area(win),
+  width = win.offsetWidth,
+  bar = titlebar(win)?.offsetHeight ?? 18,
+) {
   return {
-    left: Math.min(Math.max(left, KEEP - win.offsetWidth), bounds.width - KEEP),
+    left: Math.min(Math.max(left, KEEP - width), bounds.width - KEEP),
     top: Math.min(Math.max(top, 0), Math.max(0, bounds.height - bar)),
   };
 }
@@ -146,7 +151,16 @@ export function draggable(win: HTMLElement, { signal, outline }: DragOptions = {
         return;
       }
       const { start, show, end } = change(win, "move", outline);
-      track(bar, event, (dx, dy) => show(reachable(win, start.left + dx, start.top + dy)), end, signal);
+      const bounds = area(win);
+      const width = win.offsetWidth;
+      const barH = bar.offsetHeight || 18;
+      track(
+        bar,
+        event,
+        (dx, dy) => show(reachable(win, start.left + dx, start.top + dy, bounds, width, barH)),
+        end,
+        signal,
+      );
     },
     { signal },
   );

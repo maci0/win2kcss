@@ -103,15 +103,25 @@ const sheetNotes: Record<string, string> = {
   dark: "A dark color scheme, after win2k.css",
 };
 
-const readCss = async (sheet: string) => (await read(`src/css/${sheet}.css`)).replace(/\/\*[\s\S]*?\*\//g, "");
+const cssCache = new Map<string, Promise<string>>();
+const readCss = (sheet: string) => {
+  let cached = cssCache.get(sheet);
+  if (!cached) {
+    cached = read(`src/css/${sheet}.css`).then((css) => css.replace(/\/\*[\s\S]*?\*\//g, ""));
+    cssCache.set(sheet, cached);
+  }
+  return cached;
+};
 
 /** Names in the stylesheets, with the first sheet where one of the patterns finds each; earlier patterns win. */
 async function defined(...patterns: RegExp[]): Promise<Map<string, string>> {
+  const names = [...sheets, ...themes];
+  const texts = await Promise.all(names.map(readCss));
   const found = new Map<string, string>();
   for (const pattern of patterns) {
-    for (const sheet of [...sheets, ...themes]) {
-      for (const [, name = ""] of (await readCss(sheet)).matchAll(pattern))
-        if (!found.has(name)) found.set(name, sheet);
+    for (let i = 0; i < names.length; i++) {
+      const sheet = names[i] as string;
+      for (const [, name = ""] of (texts[i] as string).matchAll(pattern)) if (!found.has(name)) found.set(name, sheet);
     }
   }
   return found;
@@ -258,7 +268,7 @@ export async function site(): Promise<void> {
           .filter(Boolean)
           .map(
             (name) =>
-              `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" decoding="async" alt=""><code>${name}</code></li>`,
+              `<li><img src="../../dist/icons/${name}.svg" width="32" height="32" loading="lazy" decoding="async" alt=""><code>${name}</code></li>`,
           )
           .join("")}</ul>`,
     ],
@@ -305,20 +315,45 @@ ${items
       .join("\n");
 
   await rm(out, { recursive: true, force: true });
-  await cp(`${root}dist`, `${out}/dist`, { recursive: true });
-  await cp(`${root}site/icons`, `${out}/icons`, { recursive: true });
-  await mkdir(`${out}/css`, { recursive: true });
-  for (const file of await readdir(`${root}site/css`)) {
-    if (!file.endsWith(".css")) continue;
-    const css = await read(`site/css/${file}`);
-    await Bun.write(`${out}/css/${file}`, minify(file.replace(/\.css$/, ""), css));
-  }
+  await Promise.all([
+    mkdir(`${out}/css`, { recursive: true }),
+    mkdir(`${out}/examples`, { recursive: true }),
+    mkdir(`${out}/js`, { recursive: true }),
+  ]);
+
+  const [siteCssFiles, exampleFiles, template, indexTpl, notFoundTpl, hasSocial] = await Promise.all([
+    readdir(`${root}site/css`),
+    readdir(`${root}site/examples`),
+    read("site/topic.html"),
+    read("site/index.html"),
+    read("site/404.html"),
+    Bun.file(`${root}site/social.png`).exists(),
+  ]);
+
+  const staticJobs: Promise<unknown>[] = [
+    cp(`${root}dist`, `${out}/dist`, { recursive: true }),
+    cp(`${root}site/icons`, `${out}/icons`, { recursive: true }),
+    ...siteCssFiles
+      .filter((file) => file.endsWith(".css"))
+      .map(async (file) => {
+        const css = await read(`site/css/${file}`);
+        return Bun.write(`${out}/css/${file}`, minify(file.replace(/\.css$/, ""), css));
+      }),
+    ...exampleFiles
+      .filter((file) => file.endsWith(".js"))
+      .map(async (file) => {
+        const js = await read(`site/examples/${file}`);
+        return Bun.write(`${out}/examples/${file}`, js.replaceAll('from "win2kcss"', 'from "../dist/js/index.min.js"'));
+      }),
+  ];
+  if (hasSocial) staticJobs.push(cp(`${root}site/social.png`, `${out}/social.png`));
 
   const toolLink = (topic: Topic | undefined, label: string, icon: string, rel: string) =>
     topic
       ? `<a class="win2k-tool" rel="${rel}" href="../${topic.slug}/" title="${escapeHtml(topic.title)}"><img src="../../dist/icons/${icon}.svg" alt=""> ${label}</a>`
       : "";
-  const template = await read("site/topic.html");
+  // Render sequentially for deterministic Styles class names (x1..xN), then write in parallel.
+  const topicWrites: Promise<number>[] = [];
   for (const [i, topic] of all.entries()) {
     const values: Record<string, string> = {
       version,
@@ -331,14 +366,16 @@ ${items
       next: toolLink(all[i + 1], "Next", "forward", "next"),
       body: await render(topic.body),
     };
-    await Bun.write(`${out}/docs/${topic.slug}/index.html`, fill(template, values));
+    topicWrites.push(Bun.write(`${out}/docs/${topic.slug}/index.html`, fill(template, values)));
   }
-  await Bun.write(`${out}/docs/demo.css`, styles.sheet());
   const first = all[0]?.slug;
-  await Bun.write(
-    `${out}/docs/index.html`,
-    `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>win2kcss Help</title>\n<meta http-equiv="refresh" content="0; url=${first}/">\n<link rel="canonical" href="${base}docs/${first}/">\n</head>\n<body><p><a href="${first}/">win2kcss Help</a></p></body>\n</html>\n`,
-  );
+  const pageWrites = [
+    Bun.write(`${out}/docs/demo.css`, styles.sheet()),
+    Bun.write(
+      `${out}/docs/index.html`,
+      `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>win2kcss Help</title>\n<meta http-equiv="refresh" content="0; url=${first}/">\n<link rel="canonical" href="${base}docs/${first}/">\n</head>\n<body><p><a href="${first}/">win2kcss Help</a></p></body>\n</html>\n`,
+    ),
+  ];
 
   const values: Record<string, string> = {
     version,
@@ -352,17 +389,26 @@ ${items
           `<tbody data-section="${section}">${items
             .map(
               (topic) =>
-                `<tr><td><img src="dist/icons/text.svg" alt=""><a class="win2k-listview-label" href="docs/${topic.slug}/">${topic.title}</a></td><td title="${escapeHtml(topic.description)}">${topic.description}</td></tr>`,
+                `<tr><td><img src="dist/icons/text.svg" loading="lazy" decoding="async" alt=""><a class="win2k-listview-label" href="docs/${topic.slug}/">${topic.title}</a></td><td title="${escapeHtml(topic.description)}">${topic.description}</td></tr>`,
             )
             .join("\n")}</tbody>`,
       )
       .join("\n"),
   };
-  for (const page of ["index.html", "404.html"]) {
-    await Bun.write(`${out}/${page}`, fill(await read(`site/${page}`), values));
-  }
+  const urls = [base, ...all.map((topic) => `${base}docs/${topic.slug}/`)];
+  await Promise.all([
+    ...staticJobs,
+    ...topicWrites,
+    ...pageWrites,
+    Bun.write(`${out}/index.html`, fill(indexTpl, values)),
+    Bun.write(`${out}/404.html`, fill(notFoundTpl, values)),
+    Bun.write(
+      `${out}/sitemap.xml`,
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`,
+    ),
+  ]);
 
-  /** Bundle & minify site scripts to eliminate module waterfalls; keep example scripts standalone. */
+  /** Bundle/minify site scripts after file writes to avoid Bun.build threadpool contention. */
   const bundleResult = await Bun.build({
     entrypoints: [`${root}site/js/desktop.ts`, `${root}site/js/docs.ts`, `${root}site/js/restore.ts`],
     outdir: `${out}/js`,
@@ -382,17 +428,6 @@ ${items
     ],
   });
   if (!bundleResult.success) throw new AggregateError(bundleResult.logs, "site js bundle failed");
-  for (const file of await readdir(`${root}site/examples`)) {
-    if (!file.endsWith(".js")) continue;
-    const js = await read(`site/examples/${file}`);
-    await Bun.write(`${out}/examples/${file}`, js.replaceAll('from "win2kcss"', 'from "../dist/js/index.min.js"'));
-  }
-  if (await Bun.file(`${root}site/social.png`).exists()) await cp(`${root}site/social.png`, `${out}/social.png`);
-  const urls = [base, ...all.map((topic) => `${base}docs/${topic.slug}/`)];
-  await Bun.write(
-    `${out}/sitemap.xml`,
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `<url><loc>${url}</loc></url>`).join("\n")}\n</urlset>\n`,
-  );
   console.log(
     `_site: ${all.length} topics, ${classes.size} classes, ${described.length} properties, ${icons.length} icons`,
   );

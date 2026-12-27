@@ -54,6 +54,7 @@ export function listview<T>(
     return { setItems: noop, sort: noop, select: noop, selected: () => undefined as T | undefined };
   }
   let items: T[] = [];
+  let labels: (string | undefined)[] = [];
   const rows: Map<number, HTMLElement> = new Map();
   let at = -1;
   let height = 0;
@@ -61,7 +62,17 @@ export function listview<T>(
   let touch = false;
   let order = sort;
   const widths = columns.map((column) => column.width);
-  const find: ReturnType<typeof typeahead<{ i: number; textContent: string | null }>> = typeahead();
+  const nameAt = (i: number): string => {
+    let text = labels[i];
+    if (text === undefined) {
+      const cell = columns[0]?.cell(items[i] as T) ?? "";
+      text = typeof cell === "string" ? cell : (cell.textContent ?? "");
+      labels[i] = text;
+    }
+    return text;
+  };
+  let indices: number[] = [];
+  const find = typeahead<number>(nameAt);
   const base = `win2k-lv-${Math.random().toString(36).slice(2, 8)}`;
 
   const head = el("div", { class: "win2k-header", role: "row", "aria-rowindex": "1" });
@@ -225,6 +236,8 @@ export function listview<T>(
     const compare = column?.compare;
     const tie = columns[0]?.compare;
     items = compare ? next.toSorted((a, b) => sign * compare(a, b) || (tie?.(a, b) ?? 0)) : [...next];
+    labels = new Array(items.length);
+    indices = Array.from({ length: items.length }, (_, i) => i);
     heads.forEach((cell, i) => {
       if (compare && columns[i] === column) {
         cell.setAttribute("aria-sort", order?.descending ? "descending" : "ascending");
@@ -295,12 +308,8 @@ export function listview<T>(
         if (at < 0) return;
         activate();
       } else if (key.length === 1) {
-        const names = items.map((item, i) => {
-          const name = columns[0]?.cell(item) ?? "";
-          return { i, textContent: typeof name === "string" ? name : name.textContent };
-        });
-        const found = find(key, names, at);
-        if (found) go(found.i);
+        const found = find(key, indices, at);
+        if (found !== undefined) go(found);
       } else return;
       event.preventDefault();
     },

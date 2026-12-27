@@ -1,8 +1,4 @@
-/*
- * win2kcss cursors: pointer shapes in the style of the period, drawn for this
- * project. Defines tokens; .win2k and the components pick them up.
- * Needs core.css.
- */
+/* win2kcss cursors: original pointer tokens picked up by .win2k and components. Needs core.css. */
 
 :where(:root) {
   --win2k-cursor-arrow:

@@ -6,27 +6,27 @@ Notable changes to this project.
 
 ### Added
 
-- `splitter()`: support for `aria-orientation="horizontal"` splitters (resizing pane height via vertical drag and ArrowUp/ArrowDown keys).
+- `splitter()`: `aria-orientation="horizontal"` support (vertical drag and ArrowUp/ArrowDown pane resizing).
 
 ### Fixed
 
 - CSS:
-  - Fixed invalid `background` on `.win2k-tip-heading` so the etched divider renders under the Tip of the Day heading.
-  - Fixed `@media (prefers-reduced-motion: reduce)` specificity on indeterminate progress bars so motion stops cleanly.
-  - Scoped `[data-kind]` rules in `displays.css` and `::-webkit-scrollbar-button` rules in `core.css` so they never leak outside `.win2k` / `[data-theme="win2k"]`.
-  - Fixed `.win2k-splitter::before` hit area (now full 24px under `.win2k-accessible`), added rebar gripper hit area, kept `.win2k-mmc-head` icons fixed at 16px with ellipsis truncation on wrapped titles, and expanded coarse-pointer targets on tray icons, trackbars, switches, tabs, segments, balloons, and multi-row taskbars.
-  - Fixed `.win2k-listview` selection rules over `.win2k-icon`/`.win2k-thumb`, disabled/indeterminate checkboxes in list views, `.win2k-perms` checkbox centering, `.win2k-flash` contrast when focused/pressed, `.win2k-palette` title bar under `.win2k-accurate`, `.win2k-menu-more` inside nested submenus and Start menus, `.win2k-file` and `.win2k-drop` disabled states, `.win2k-select` disabled options, Safari `::-webkit-list-button` and `<details>` tree markers, Firefox `scrollbar-color` contrast, and seamless `@keyframes win2k-glide` looping.
-  - Fixed forced-colors and dark-mode contrast/borders on `.win2k-accessible` subtrees, `.win2k-color`, `.win2k-partition`, `.win2k-analog`, `.win2k-switcher`, `.win2k-over`, `--win2k-cursor-text`, disabled tabs/segments/spinners/split arrows, and `[aria-current="false"]` guards.
+  - Invalid `background` on `.win2k-tip-heading` (etched divider now renders).
+  - `@media (prefers-reduced-motion: reduce)` specificity on indeterminate progress bars.
+  - Scoped `[data-kind]` (`displays.css`) and `::-webkit-scrollbar-button` (`core.css`) to `.win2k` / `[data-theme="win2k"]`.
+  - `.win2k-splitter::before` hit area (24px under `.win2k-accessible`), rebar gripper hit area, 16px `.win2k-mmc-head` icons with ellipsis titles, and coarse-pointer targets on tray icons, trackbars, switches, tabs, segments, balloons, and multi-row taskbars.
+  - `.win2k-listview` selection over `.win2k-icon`/`.win2k-thumb`, disabled/indeterminate listview checkboxes, `.win2k-perms` checkbox centering, `.win2k-flash` focus/press contrast, `.win2k-palette` title bar under `.win2k-accurate`, `.win2k-menu-more` in submenus/Start menus, `.win2k-file`/`.win2k-drop` disabled states, `.win2k-select` disabled options, Safari `::-webkit-list-button` and `<details>` tree markers, Firefox `scrollbar-color` contrast, and seamless `@keyframes win2k-glide` looping.
+  - Forced-colors and dark-mode contrast/borders on `.win2k-accessible`, `.win2k-color`, `.win2k-partition`, `.win2k-analog`, `.win2k-switcher`, `.win2k-over`, `--win2k-cursor-text`, disabled tabs/segments/spinners/split arrows, and `[aria-current="false"]` guards.
 - Modules:
-  - Hardened `track()` capture/detach/signal/multi-touch handling and guarded all module entrypoints against already-aborted `AbortSignal`s; prevented double-initialization in `enhance()` and `enhanceCore()`.
-  - Fixed `menu.ts` personalized menu collapse on navigation/hover, native `:disabled` items, radio group scoping, Tab closing, and hover timer cleanup.
-  - Fixed `desktop.ts` taskbar system menu Restore/Move/Size/Maximize on minimized windows, unadopted `minimize()`, and MDI restore button tracking; preserved `z-index` in `window.ts` restore/cancel.
-  - Fixed `spinner.ts` abort/re-entry timer leaks and `readOnly`/`step="any"` handling, `tooltip.ts` unique IDs and `aria-describedby` preservation, `list.ts`/`listview.ts`/`tree.ts`/`arrange.ts`/`tabs.ts`/`balloon.ts`/`volume.ts` edge cases.
-  - Fixed `calendar.ts` DST date bug and focus return on Escape, `combo.ts` error/IME/reposition safety, `ip.ts` paste/caret guards, `rename.ts` re-entrancy/abort cleanup, `overflow.ts` separator order, `media.ts` window scrub release, `reorder.ts` button click/Escape suppression/tfoot/ghost cleanup, `screensaver.ts` Top Layer popover and dismissal re-entry, `taskbar.ts` auto-hide timer, `transfer.ts` activedescendant IDs, and `whatsthis.ts` click-block reset and ARIA linkage.
+  - Hardened `track()` capture/detach/signal/multi-touch handling; guarded all entrypoints against pre-aborted `AbortSignal`s; prevented double-init in `enhance()` and `enhanceCore()`.
+  - `menu.ts`: personalized menu collapse on navigation/hover, native `:disabled` items, radio group scoping, Tab closing, and hover timer cleanup.
+  - `desktop.ts`: taskbar system menu Restore/Move/Size/Maximize on minimized windows, unadopted `minimize()`, and MDI restore button tracking; `window.ts` preserves `z-index` on restore/cancel.
+  - `spinner.ts` abort/re-entry timers and `readOnly`/`step="any"`, `tooltip.ts` unique IDs and `aria-describedby` preservation, and edge cases in `list.ts`, `listview.ts`, `tree.ts`, `arrange.ts`, `tabs.ts`, `balloon.ts`, and `volume.ts`.
+  - `calendar.ts` DST bug and Escape focus return, `combo.ts` error/IME/reposition safety, `ip.ts` paste/caret guards, `rename.ts` re-entrancy/abort cleanup, `overflow.ts` separator order, `media.ts` window scrub release, `reorder.ts` click/Escape/tfoot/ghost cleanup, `screensaver.ts` Top Layer popover and dismissal re-entry, `taskbar.ts` auto-hide timer, `transfer.ts` activedescendant IDs, and `whatsthis.ts` click-block reset and ARIA linkage.
 - Build, packaging, site, and tests:
-  - Fixed `scripts/native.ts` to emit `--win2k-progress` and `@keyframes win2k-walk` and wrap retargeted rules for zero specificity; fixed classic script `import.meta.url` fallback, `scripts/modules.ts` inline doc comments and unique heading IDs, `scripts/site.ts` HTML entity unescaping and `win2k-core` sheet listing, and `package.json` `sideEffects`/minified `types` exports.
-  - Fixed demo desktop `arrange()` wiring, hidden clock/screen-saver pauses, Solitaire double-click and clock cleanup, Calculator unary/operator chaining and `CE` error reset, Mines timer/touch cleanup, Character Map font inheritance, and docs SPA toolbar/prefetch/mobile scroll behavior.
-  - Fixed duplicate example IDs, bumped `forced-colors` visual viewport to 4000px to capture the full sheet, and expanded CSP, focus, grid-token, horizontal splitter, and widget tests.
+  - `scripts/native.ts` emits `--win2k-progress` and `@keyframes win2k-walk` and wraps retargeted rules for zero specificity; classic script `import.meta.url` fallback; `scripts/modules.ts` inline doc comments and unique heading IDs; `scripts/site.ts` HTML entity unescaping and `win2k-core` listing; `package.json` `sideEffects` and minified `types` exports.
+  - Demo desktop `arrange()` wiring, hidden clock/screen-saver pauses, Solitaire double-click/clock cleanup, Calculator unary/operator chaining and `CE` error reset, Mines timer/touch cleanup, Character Map font inheritance, and docs SPA toolbar/prefetch/mobile scroll.
+  - Duplicate example IDs; bumped `forced-colors` visual viewport to 4000px; expanded CSP, focus, grid-token, horizontal splitter, and widget tests.
 
 ## 0.12.1 - 2026-12-27
 
@@ -56,9 +56,8 @@ Notable changes to this project.
 - `screens.css` + `screensaver.js`: `win2k-monitor*`, `win2k-screensaver`, and `screenSaver()` (Starfield, Marquee, 3D Pipes, and fullscreen preview).
 - `extras.css` + `whatsthis.js`, `menu.js`, `taskbar.js`:
   - `win2k-whatsthis` + `whatsThis()`: title-bar `?` button and Shift+F1 context help.
-  - `win2k-menu-more` and `data-rare` / `rare: true`: personalized menus hiding rarely used items behind a bottom chevron.
+  - `win2k-menu-more` and `data-rare` / `rare: true`: personalized menus hiding rare items behind a bottom chevron.
   - `win2k-taskbar-handle`, `--win2k-taskbar-rows`, and `taskbar()`: multi-row resizable and auto-hiding taskbar.
-- Demo: Date/Time window with analog clock and time zone map, Display Properties Screen Saver tab and What's This? help, personalized Start > Programs menu, resizable/auto-hiding taskbar, reorderable Components columns, and Calculator, Paint, Character Map, and Solitaire programs.
 - `pickers.css`:
   - `win2k-calendar` and `win2k-datefield`: keyboard month calendar and drop-down date field; `calendar()` and `dateField()` follow locale first weekday and names.
   - `win2k-combo` + `combo()`: Windows-styled `<datalist>` suggestion list on a text field.
@@ -77,11 +76,11 @@ Notable changes to this project.
 - `extras.css`: `win2k-mdi` (child windows minimizing to bottom title bars), `win2k-palette` (small tool window), and `cascade()`/`tile()`.
 - `global-extras.min.js`: classic script for the new modules, alongside `global-shell.min.js` and `global-controls.min.js`.
 - `--win2k-menu-slide` (submenu slide duration; default `0s`, off under `prefers-reduced-motion`) and `--win2k-menu-delay` (hover open delay; default `0.4s`).
-- Demo: Task Manager Performance page (live page metrics), Disk Defragmenter (two simulated disks), Run dialog suggestions, clock calendar popup, taskbar Cascade/Tile menu, and F2 icon renaming.
+- Demo: Date/Time window (analog clock and time zone map), Display Properties Screen Saver tab and What's This? help, personalized Start > Programs menu, resizable/auto-hiding taskbar, reorderable Components columns, Calculator, Paint, Character Map, Solitaire, Task Manager Performance page (live page metrics), Disk Defragmenter (two simulated disks), Run dialog suggestions, clock calendar popup, taskbar Cascade/Tile menu, and F2 icon renaming.
 
 ### Changed
 
-- Migrated library (`src/js/*.ts`) and site (`site/js/*.ts`) sources from JSDoc-typed JS to TypeScript compiled to ES modules + `.d.ts` in `dist/js/`.
+- Migrated `src/js/*.ts` and `site/js/*.ts` from JSDoc-typed JS to TypeScript compiled to ES modules + `.d.ts` in `dist/js/`.
 - Open submenus stay open while the pointer moves diagonally toward them across sibling items.
 - Demo: submenus open after 0.1s (was 0.4s) and slide out (toggleable in Display Properties > Effects).
 - `dist/icons/` SVGs use whole-pixel outlines without soft shadows at `<=20px` on `<1.4dppx` displays for sharpness; larger sizes and denser displays unchanged.
@@ -97,14 +96,14 @@ Notable changes to this project.
 
 ### Fixed
 
-- Fixed empty release notes extraction in `.github/workflows/release.yml`.
+- Empty release notes extraction in `.github/workflows/release.yml`.
 
 ## 0.10.1 - 2026-12-26
 
 ### Fixed
 
-- Fixed regression from 0.8.0 where focused/held Start and taskbar buttons inherited push-button border/padding (+13px Start width, +8px icon shift).
-- Demo: ellipsized long names and fixed bottom-row clipping in the Components window.
+- Regression from 0.8.0 where focused/held Start and taskbar buttons inherited push-button border/padding (+13px Start width, +8px icon shift).
+- Demo: ellipsized long names and bottom-row clipping in the Components window.
 
 ## 0.10.0 - 2026-12-26
 
