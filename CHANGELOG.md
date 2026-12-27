@@ -2,6 +2,13 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Fixed
+
+- `controls.css` + `enhance-core.ts`: added `position: relative` on `.win2k-split` so sibling `.win2k-menu` popups anchor directly beneath the split button, and auto-wired `.win2k-split-arrow[aria-haspopup]` via `menuButton()` in `enhanceCore()` / `enhance()`.
+- `controls.css` + `expandlist.ts`: `.win2k-expandlist-item` now expands and highlights on `:has(> .win2k-expandlist-head[aria-expanded="true"])` alongside `[aria-selected="true"]`, and `expandList()` only writes `aria-selected` on rows carrying `role="option"` or `aria-selected`, enabling WAI-ARIA-valid disclosure lists without nested-interactive or disallowed-attribute errors.
+
 ## 0.14.0 - 2026-12-27
 
 ### Changed

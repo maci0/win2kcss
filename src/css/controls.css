@@ -562,6 +562,7 @@ button.win2k-listbox-item {
 
 /* Action button joined to a narrow drop-down trigger. */
 .win2k-split {
+  position: relative;
   display: inline-flex;
   align-items: stretch;
 }
@@ -699,15 +700,17 @@ button.win2k-listbox-item {
 .win2k-expandlist-body > p {
   margin: 0 0 8px;
 }
-.win2k-expandlist-item[aria-selected="true"] {
+.win2k-expandlist-item:is([aria-selected="true"], :has(> .win2k-expandlist-head[aria-expanded="true"])) {
   background: var(--sys-sel);
   color: var(--sys-sel-text);
   forced-color-adjust: none;
 }
-.win2k-expandlist-item[aria-selected="true"] > .win2k-expandlist-head {
+.win2k-expandlist-item:is([aria-selected="true"], :has(> .win2k-expandlist-head[aria-expanded="true"]))
+  > .win2k-expandlist-head {
   font-weight: 700;
 }
-.win2k-expandlist-item[aria-selected="true"] > .win2k-expandlist-body {
+.win2k-expandlist-item:is([aria-selected="true"], :has(> .win2k-expandlist-head[aria-expanded="true"]))
+  > .win2k-expandlist-body {
   display: block;
 }
 

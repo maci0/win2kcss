@@ -3,7 +3,8 @@ import { closest, emit } from "./dom.js";
 
 /**
  * Runs a `.win2k-expandlist`: clicking a row header or moving with ArrowUp,
- * ArrowDown, Home, or End selects and expands that row (`aria-selected="true"`),
+ * ArrowDown, Home, or End expands that row (`aria-expanded="true"` on the header,
+ * plus `aria-selected="true"` when rows carry `role="option"` or `aria-selected`),
  * collapsing all others. Controls inside the expanded body stay clickable.
  *
  * Emits bubbling `win2k:change` on `list` with `{ item }`.
@@ -12,36 +13,32 @@ export function expandList(list: HTMLElement, { signal }: { signal?: AbortSignal
   if (signal?.aborted) return { select: () => {} };
   const items = () => [...list.querySelectorAll(":scope > .win2k-expandlist-item")] as HTMLElement[];
   const headOf = (item: HTMLElement) => item.querySelector(":scope > .win2k-expandlist-head") as HTMLElement | null;
+  const isOpen = (item: HTMLElement) =>
+    item.getAttribute("aria-selected") === "true" || headOf(item)?.getAttribute("aria-expanded") === "true";
+  const trackSelected = (item: HTMLElement) =>
+    item.getAttribute("role") === "option" || item.hasAttribute("aria-selected");
 
-  const select = (target: HTMLElement | undefined, focus: boolean = false) => {
-    if (!target) return;
-    let changed = false;
-    for (const item of items()) {
-      const selected = item === target;
-      if (item.getAttribute("aria-selected") !== String(selected)) {
-        item.setAttribute("aria-selected", String(selected));
-        changed = true;
-      }
-      const head = headOf(item);
-      if (head) {
-        head.setAttribute("aria-expanded", String(selected));
-        head.tabIndex = selected ? 0 : -1;
-      }
-    }
-    if (focus) headOf(target)?.focus();
-    if (changed) emit(list, "change", { item: target });
-  };
-
-  const initial = items().find((i) => i.getAttribute("aria-selected") === "true") ?? items()[0];
-  items().forEach((item) => {
-    const selected = item === initial;
-    item.setAttribute("aria-selected", String(selected));
+  const apply = (item: HTMLElement, selected: boolean) => {
+    const changed = isOpen(item) !== selected;
+    if (trackSelected(item)) item.setAttribute("aria-selected", String(selected));
     const head = headOf(item);
     if (head) {
       head.setAttribute("aria-expanded", String(selected));
       head.tabIndex = selected ? 0 : -1;
     }
-  });
+    return changed;
+  };
+
+  const select = (target: HTMLElement | undefined, focus: boolean = false) => {
+    if (!target) return;
+    let changed = false;
+    for (const item of items()) changed = apply(item, item === target) || changed;
+    if (focus) headOf(target)?.focus();
+    if (changed) emit(list, "change", { item: target });
+  };
+
+  const initial = items().find(isOpen) ?? items()[0];
+  for (const item of items()) apply(item, item === initial);
 
   list.addEventListener(
     "click",
