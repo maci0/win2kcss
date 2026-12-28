@@ -38,7 +38,7 @@ export function enhanceCore(root: ParentNode = document, options: { signal?: Abo
     for (const el of list) if (claim(el, key, options.signal)) run(el);
   };
   each('.win2k-menubar[role="menubar"]', "menubar", (el) => menubar(el, options));
-  each(".win2k-start[aria-haspopup]", "menuButton", (el) => menuButton(el, options));
+  each(".win2k-start[aria-haspopup], .win2k-split-arrow[aria-haspopup]", "menuButton", (el) => menuButton(el, options));
   each('.win2k-tabs[role="tablist"]', "tabs", (el) => tabs(el, options));
   each('.win2k-listbox[role="listbox"], .win2k-listview:has(> table:not(.win2k-perms))', "listbox", (el) =>
     listbox(el, options),

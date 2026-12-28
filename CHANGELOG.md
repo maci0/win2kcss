@@ -101,6 +101,8 @@ Notable changes to this project.
 - Ladybird: `win2k-gauge` shows its segments; group boxes in columns are no longer 2px higher than elsewhere; the browser's clock stays off the buttons of a time field, and its text starts where that of other fields does; the text of lists stays centered at 24 and 36px targets; short text in `win2k-details` does not scroll; text in its box stands on 13px lines, as elsewhere; the pattern on a held slider is sharp at every position, and what follows `win2k-trackbar` is no longer 2px higher.
 - `taskbar()`: rows follow the pointer with larger targets too, and `win2k:resize` reports the real height.
 - Demo desktop: the keys of Calculator, the columns of Solitaire at every window size, and the gaps in the score of Mines are equal to the pixel. The tools of Paint stand on whole pixels. Tiled windows cover the desktop, Date/Time fits a phone 760px high, a low Components window shows its list on phones, and the columns of Trash and Disk Defragmenter keep their widths when the contents change.
+- `controls.css` + `enhance-core.ts`: added `position: relative` on `.win2k-split` so sibling `.win2k-menu` popups anchor directly beneath the split button, and auto-wired `.win2k-split-arrow[aria-haspopup]` via `menuButton()` in `enhanceCore()` / `enhance()`.
+- `controls.css` + `expandlist.ts`: `.win2k-expandlist-item` now expands and highlights on `:has(> .win2k-expandlist-head[aria-expanded="true"])` alongside `[aria-selected="true"]`, and `expandList()` only writes `aria-selected` on rows carrying `role="option"` or `aria-selected`, enabling WAI-ARIA-valid disclosure lists without nested-interactive or disallowed-attribute errors.
 
 ## 0.14.0 - 2026-12-27
 

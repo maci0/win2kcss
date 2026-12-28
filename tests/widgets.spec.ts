@@ -487,3 +487,65 @@ test("a crowded taskbar keeps one row: icons only, and quick launch wraps out of
   await page.setViewportSize({ width: 900, height: 200 });
   await expect(page.locator(".win2k-task > span").first()).toBeVisible();
 });
+
+test("split button arrow auto-wires its sibling menu anchored under .win2k-split", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-buttons" style="justify-content:flex-start;margin:40px">
+      <span class="win2k-split">
+        <button type="button" class="win2k-button">Download</button>
+        <button type="button" class="win2k-button win2k-split-arrow" aria-haspopup="menu" aria-expanded="false" aria-label="More downloads"></button>
+        <ul class="win2k-menu" role="menu">
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem">Source (.tar.gz)</button></li>
+          <li role="none"><button type="button" class="win2k-menu-item" role="menuitem">Source (.zip)</button></li>
+        </ul>
+      </span>
+    </div>`,
+    { auto: true },
+  );
+  const split = page.locator(".win2k-split");
+  const arrow = page.locator(".win2k-split-arrow");
+  const menu = page.locator(".win2k-menu");
+  await expect(menu).toBeHidden();
+  await arrow.click();
+  await expect(arrow).toHaveAttribute("aria-expanded", "true");
+  await expect(menu).toBeVisible();
+  const [splitBox, menuBox] = [await split.boundingBox(), await menu.boundingBox()];
+  if (!splitBox || !menuBox) throw new Error("missing split or menu bounds");
+  expect(Math.abs(menuBox.x - splitBox.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(menuBox.y - (splitBox.y + splitBox.height))).toBeLessThanOrEqual(1);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
+});
+
+test("expandList works with disclosure aria-expanded markup without injecting aria-selected", async ({ page }) => {
+  await show(
+    page,
+    `<ul class="win2k-expandlist" aria-label="Tools" style="max-width:320px">
+      <li class="win2k-expandlist-item">
+        <button type="button" class="win2k-expandlist-head" aria-expanded="true"><span>First</span></button>
+        <div class="win2k-expandlist-body"><p>Body one</p></div>
+      </li>
+      <li class="win2k-expandlist-item">
+        <button type="button" class="win2k-expandlist-head" aria-expanded="false"><span>Second</span></button>
+        <div class="win2k-expandlist-body"><p>Body two</p></div>
+      </li>
+    </ul>`,
+    { auto: true },
+  );
+  const items = page.locator(".win2k-expandlist-item");
+  await expect(items.nth(0)).not.toHaveAttribute("aria-selected");
+  await expect(items.nth(0).locator(".win2k-expandlist-body")).toBeVisible();
+  await expect(items.nth(1).locator(".win2k-expandlist-body")).toBeHidden();
+
+  await items.nth(1).locator(".win2k-expandlist-head").click();
+  await expect(items.nth(1)).not.toHaveAttribute("aria-selected");
+  await expect(items.nth(1).locator(".win2k-expandlist-head")).toHaveAttribute("aria-expanded", "true");
+  await expect(items.nth(1).locator(".win2k-expandlist-body")).toBeVisible();
+  await expect(items.nth(0).locator(".win2k-expandlist-body")).toBeHidden();
+
+  await items.nth(1).locator(".win2k-expandlist-head").press("ArrowUp");
+  await expect(items.nth(0).locator(".win2k-expandlist-head")).toHaveAttribute("aria-expanded", "true");
+  await expect(items.nth(0).locator(".win2k-expandlist-body")).toBeVisible();
+});
