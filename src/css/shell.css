@@ -205,7 +205,7 @@
 }
 
 /* Windows fill the middle, 160px each, and shrink together. Room for two is left.
-   desktop() counts the visible ones in --_n, so that all fit into the rows of the bar. */
+   desktop() counts the visible ones in --_n, so all fit into the bar's rows. */
 .win2k-tasks {
   display: flex;
   flex: 1;

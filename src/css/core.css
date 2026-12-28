@@ -836,8 +836,8 @@ textarea.win2k-edit {
 }
 
 /*
- * Browsers give a field they filled in a color of their own and take its background images, with rules no page
- * can override. Shadows draw the edge and the fill again, over that color, in place of the border.
+ * Browsers recolor a field they filled in and remove its background images, with rules no page can override.
+ * Shadows redraw the edge and the fill over that color, in place of the border.
  */
 @media (forced-colors: none) {
   :is(.win2k-edit, :where(.win2k-ip) > input):autofill {
@@ -1191,7 +1191,7 @@ textarea.win2k-edit {
     .win2k-select option:disabled {
       color: var(--sys-gray-text);
     }
-    /* One row is highlighted: that of the keyboard, else the one below the pointer, else the current one. */
+    /* One row is highlighted: the keyboard's, else the pointer's, else the current one. */
     .win2k-select option:where(:not(:disabled)):is(:hover, :focus-visible, :checked) {
       outline: 0;
       background: var(--sys-sel);

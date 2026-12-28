@@ -122,7 +122,6 @@ export function createSolitaire(rng: () => number = Math.random) {
     pushUndo();
     src.splice(index);
     dst.push(...moving);
-    // Flip newly exposed tableau card.
     const exposed = src.at(-1);
     if (from.startsWith("t") && exposed && !exposed.up) {
       exposed.up = true;
@@ -245,7 +244,6 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
     const topRow = document.createElement("div");
     topRow.className = "sol-top";
 
-    // Stock
     const stockSlot = document.createElement("div");
     stockSlot.className = "sol-slot";
     const stockBtn = document.createElement("button");
@@ -262,7 +260,6 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
     stockSlot.append(stockBtn);
     topRow.append(stockSlot);
 
-    // Waste
     const wasteSlot = document.createElement("div");
     wasteSlot.className = "sol-slot";
     const topWaste = waste.at(-1);
@@ -287,12 +284,10 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
     }
     topRow.append(wasteSlot);
 
-    // Spacer
     const spacer = document.createElement("div");
     spacer.className = "sol-spacer";
     topRow.append(spacer);
 
-    // Four Foundations
     for (let f = 0; f < 4; f++) {
       const pile = foundations[f] ?? [];
       const slot = document.createElement("div");
@@ -331,7 +326,6 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
 
     board.append(topRow);
 
-    // Seven Tableau Columns
     const tabRow = document.createElement("div");
     tabRow.className = "sol-tableau";
     for (let col = 0; col < 7; col++) {

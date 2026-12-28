@@ -1,12 +1,12 @@
 # Visual review
 
-What was looked at up to 2026-12-28, after release 0.14.0, what was not, and how to continue. The review is not complete. Reasons for the changes are in [provenance.md](provenance.md) (ninth to eleventh pass), the changes in [CHANGELOG.md](../CHANGELOG.md).
+What was reviewed up to 2026-12-28, after release 0.14.0, what was not, and how to continue. The review is not complete. Changes are in [CHANGELOG.md](../CHANGELOG.md), their reasons in [provenance.md](provenance.md) (ninth to eleventh pass).
 
 ## State
 
 - `bun run check` passes after the last change.
-- After the last CSS and script change everything was captured again (set V14: 54 sets, 3483 pictures) and compared with the capture before (V13). Only moving parts differ, plus the intended change of the large list in Firefox and the icon page in WebKit, where V13 had been taken before the icons loaded.
-- The layouts of Chromium, Firefox, and WebKit agree in the standard, accessible, XP, and dark looks. What is left are letter shapes, fonts of the container, and scroll bars.
+- Everything was captured again after the last CSS and script change (V14: 54 sets, 3483 pictures) and compared with the capture before (V13). Only moving parts differ, plus the large list in Firefox (intended) and the icon page in WebKit (V13 was taken before the icons loaded).
+- Chromium, Firefox, and WebKit agree in layout in the standard, accessible, XP, and dark looks. Letter shapes, fonts of the container, and scroll bars differ.
 
 ## Reviewed
 
@@ -39,13 +39,13 @@ What was looked at up to 2026-12-28, after release 0.14.0, what was not, and how
 ## Not reviewed
 
 1. **Real devices.** Safari on macOS and iOS, Chrome and Firefox on macOS, any browser on Windows, a real phone. `-webkit-text-size-adjust` on iOS is untested.
-2. **Autofill in Firefox and Safari.** Imitated with the browsers' rules; neither can be told to fill in a field by a script.
+2. **Autofill in Firefox and Safari.** Imitated with the browsers' rules; no script can make either fill in a field.
 3. **Android after pass 10.** Dates, filled-in fields, `win2k-fields`, `win2k-segmented`, `listview()`, and the startup screen changed since.
-4. **`win2k-accurate` as a whole.** Only its topic and the pixel tests use it; there is no capture of all examples.
-5. **`prefers-contrast: more`.** It sets three darker grays and title colors, like the accessible look; it was not captured.
+4. **`win2k-accurate` as a whole.** Only its topic and the pixel tests use it; no capture shows all examples.
+5. **`prefers-contrast: more`.** Not captured. It sets three darker grays and title colors, like the accessible look.
 6. **Combinations**: XP with dark, accessible with dark, touch with dark or XP, own schemes other than Night and the light selection.
 7. **Full captures at 150%, 175%, 300%**, and at any scale but 100% in Firefox and WebKit. Two sheets of components at 125% and 150% are in the visual tests.
-8. **Long, unbreakable, and missing text in Firefox and WebKit.** All were captured and compared in size; about a third of the pictures were looked at, none of those with unbreakable words. They date from before the last two fixes (startup name, list width).
+8. **Long, unbreakable, and missing text in Firefox and WebKit.** All were captured, before the last two fixes (startup name, list width), and compared in size; about a third were looked at, none with unbreakable words.
 9. **Other languages.** Dates in other formats, long translated labels in real use, right-to-left (nothing in the docs promises it).
 10. **Animations in motion.** Judged from stills.
 11. **Older browsers** other than Chromium 125 and 150.
@@ -64,7 +64,7 @@ What was looked at up to 2026-12-28, after release 0.14.0, what was not, and how
 
 ## How to continue
 
-The capture scripts and pictures are not in this repository. They are on Marcel's machine in `~/.cache/win2kcss-review/` (5.4 GB with pictures and emulator); clearing the cache deletes them. They drive the Playwright of this repository over `_site/`. Never commit captures, or anything measured from Windows.
+The capture scripts and pictures are not in this repository but on Marcel's machine in `~/.cache/win2kcss-review/` (5.4 GB with emulator); clearing the cache deletes them. The scripts drive this repository's Playwright over `_site/`. Never commit captures, or anything measured from Windows.
 
 1. Build. Captures read `_site/`, tests read `dist/`; never build during a capture.
 
@@ -78,14 +78,14 @@ The capture scripts and pictures are not in this repository. They are on Marcel'
    cd ~/.cache/win2kcss-review && ./x.sh bash full.sh V15 > full15.log 2>&1
    ```
 
-3. Compare. `chg.py` finds changes since the last capture, `lay.py` finds an engine that lays something out differently. Run both: the first alone hid a fault in Firefox for several rounds.
+3. Compare. `chg.py` finds changes since the last capture, `lay.py` layout differences between engines. Run both: `chg.py` alone hid a fault in Firefox for several rounds.
 
    ```sh
    python3 chg.py V14 V15 $(ls out/V15)
    python3 lay.py V15 std:ff std:wk acc:ffacc acc:wkacc xp:ffxp xp:wkxp night:ffnight night:wknight dl:ffdl dl:wkdl m:ffm m:wkm
    ```
 
-   Always different: `progress-01`, `screens-00`, `-03`, `-05`, `display-marquee`, `-pipes`, `-saver`, `tasks-perf`, `saver`. `ff320` is 17px narrower than `p320` because of the page's scroll bar. The two `max` pictures are missing in `mt`: phones have no maximize button.
+   Always different: `progress-01`, `screens-00`, `-03`, `-05`, `display-marquee`, `-pipes`, `-saver`, `tasks-perf`, `saver`. The page's scroll bar makes `ff320` 17px narrower than `p320`. `mt` lacks the two `max` pictures: phones have no maximize button.
 
 4. Look at the pictures. `sel.py OUT DIR,DIR name,name` puts chosen ones on a sheet, `packd.py DIR OUT` a whole set.
 
@@ -104,7 +104,7 @@ The capture scripts and pictures are not in this repository. They are on Marcel'
    | `ioscap.mjs`, `iosq.mjs` | Apple's rules under the library |
    | `emu.sh`, `boot.sh`, then `android.mjs`, `ademo.mjs`, `fenix.mjs` | Android |
 
-6. Fix in `src/`, `site/`, or `scripts/`, never in `dist/` or `_site/`. Add a test that fails without the fix. Then `bun run test --update-snapshots=all` and look at the changed baselines, then `bun run check`.
+6. Fix in `src/`, `site/`, or `scripts/`, never in `dist/` or `_site/`. Add a test that fails without the fix. Run `bun run test --update-snapshots=all`, look at the changed baselines, then run `bun run check`.
 
 7. After the last fix, capture and compare again. A review is done when that finds nothing.
 

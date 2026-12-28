@@ -169,8 +169,8 @@
 
 /*
  * The parts stand together, and the current one looks selected. Chromium matches no `:focus` here, but gives the
- * current part an opaque text color of its own. The others inherit one with an alpha of 0.996, so `alpha` in
- * `currentcolor` tells which part gets the colors of the selection. Without `--_k` none does.
+ * current part its own opaque text color. The others inherit an alpha of 0.996, so `alpha` in `currentcolor`
+ * tells which part gets the selection colors. Without `--_k` none does.
  */
 .win2k-edit::-webkit-datetime-edit-month-field,
 .win2k-edit::-webkit-datetime-edit-day-field,
@@ -226,10 +226,10 @@
   }
 }
 /*
- * Firefox highlights the current part in the colors of the system. The filter looks for exactly that color, drops
- * single pixels, and takes the box around the rest. How far a pixel in it is from the highlight, on the way to the
- * system's text color, is the strength of the text. Two shadows, above and below the field and not quite opaque to
- * tell them from it, bring the colors of the selection.
+ * Firefox highlights the current part in system colors. The filter finds exactly that color, drops single pixels,
+ * and takes the box around the rest. In it, a pixel's distance from the highlight toward the system's text color is
+ * the strength of the text. Two shadows, above and below the field and not quite opaque to tell them from it, bring
+ * the selection colors.
  */
 @media (forced-colors: none) {
   @supports selector(::-moz-range-thumb) {
@@ -270,8 +270,8 @@
   background-color: var(--sys-face);
 }
 /*
- * Firefox puts 3px beside every part of a date, and Ladybird rounds the part it highlights. Both keep these styles
- * to themselves, but not from `zoom`: made `--_z` times smaller, with text as many times larger, neither shows.
+ * Firefox puts 3px beside every part of a date, and Ladybird rounds the part it highlights. Only `zoom` reaches
+ * these styles: `--_z` times smaller, with text as many times larger, neither shows.
  */
 @supports (not selector(::-webkit-datetime-edit)) and (zoom: 1) {
   :is(.win2k-datefield, .win2k-spinner) > .win2k-edit:is([type="date"], [type="time"]) {

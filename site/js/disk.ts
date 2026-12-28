@@ -10,7 +10,7 @@ const random = (seed: number) => (below: number) => {
   return seed % below;
 };
 
-/**  Generates a fragmented disk with gaps between file extents. */
+/** Generates a fragmented disk with gaps between file extents. */
 export function usedDisk({
   size,
   files,

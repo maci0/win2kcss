@@ -146,7 +146,6 @@ export function paint(win: HTMLElement, helpers: { about: () => unknown; close: 
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   syncSwatches();
 
-  // Build 28-color palette.
   for (const hex of PALETTE) {
     const swatch = document.createElement("button");
     swatch.type = "button";
@@ -165,7 +164,6 @@ export function paint(win: HTMLElement, helpers: { about: () => unknown; close: 
     paletteEl.append(swatch);
   }
 
-  // Tool & size selection.
   win.addEventListener("click", (event) => {
     const btn = event.target instanceof Element ? event.target.closest("[data-paint-tool]") : null;
     if (btn instanceof HTMLButtonElement) {

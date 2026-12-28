@@ -11,10 +11,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first (layout, naming, modules, tests).
 
 ## Documentation and comments
 
-Before completing any task that adds or edits docs, site prose, or comments, review only affected content and relevant dependencies (never repo-wide):
+Before completing any task that adds or edits docs, site prose, or comments, check only the affected content and relevant dependencies (never repo-wide) against these rules:
 
-- Maximize information density: remove filler, redundancy, and overlap without changing meaning, precision, scope, applicability, or precedence.
-- Use plain, direct prose without clichés, inflated qualifiers, formulaic phrasing, or gratuitous em-dashes.
-- Preserve all constraints, invariants, requirements, prohibitions, exceptions, verification steps, normative terms (MUST/SHOULD/MAY), qualifiers, ordering, paths, commands, references, statuses, and decisions.
+- Minimize wording: cut filler, redundancy, and needless qualifiers, and merge overlapping statements, without changing meaning, precision, scope, applicability, or precedence.
+- Write plain, direct, unambiguous prose in compact structures, without clichés, formulaic phrasing, or gratuitous em-dashes.
+- Preserve all constraints, invariants, requirements, prohibitions, exceptions, conditions, verification steps, normative terms (MUST/SHOULD/MAY), meaningful qualifiers, ordering, dependencies, paths, commands, references, statuses, and decisions.
+- Never add assumptions, alter behavior, weaken requirements, or omit actionable information.
 - Leave functional code, directives, type/JSDoc annotations, and tooling-sensitive comments unchanged (e.g., `site/topics/*.html` headers, `scripts/modules.ts`-parsed doc comments).
-- Prioritize accuracy, completeness, and clarity; leave text unchanged when equivalence is uncertain or savings are negligible.
+- Accuracy, completeness, and clarity outrank brevity; leave text unchanged when equivalence is uncertain or savings are negligible.

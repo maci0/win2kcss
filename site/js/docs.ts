@@ -81,7 +81,7 @@ if (topic) {
   initArticle(topic);
 } else enhance();
 
-// Prefetch & swap internal doc pages so topic switches happen without a full reload.
+// Prefetch and swap internal doc pages.
 const prefetched: Map<string, Promise<string | null>> = new Map();
 const parser = new DOMParser();
 let navId = 0;

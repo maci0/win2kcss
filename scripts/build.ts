@@ -97,8 +97,8 @@ export function minify(name: string, code: string): string {
 }
 
 /**
- * At <=20px, trade the large drawing (`.l`) for the one on a 16px grid (`.s`), its pixels left whole.
- * On dense screens too: shrunk to 32 or 40 device pixels, the large one is soft and pale.
+ * At <=20px, swap the large drawing (`.l`) for the one on a 16px grid (`.s`), its pixels left whole.
+ * Dense screens too: at 32 or 40 device pixels, the large one is soft and pale.
  */
 export function crisp(icon: string): string {
   const style = "<style>@media (max-width:20px){.l{display:none}.s{display:inline;shape-rendering:crispEdges}}</style>";

@@ -6,8 +6,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 /**
  * Minified gzip byte limits (`+` = combined gzip). Budgets reflect zine load stages:
- * first paint 9.8 KB, of which 0.4 KB keep the look of fields the browser fills in and of open lists; controls 4.0 KB,
- * dialogs 2.7 KB. Pickers have 0.8 KB for the current part of a date, half of it for Firefox; native repeats them.
+ * first paint 9.8 KB (0.4 KB for the look of autofilled fields and open lists), controls 4.0 KB, dialogs 2.7 KB.
+ * Pickers have 0.8 KB for the current part of a date, half of it for Firefox; native repeats them.
  */
 const limits: Record<string, number> = {
   "css/tokens+css/core+css/shell+css/cursors": 10048,

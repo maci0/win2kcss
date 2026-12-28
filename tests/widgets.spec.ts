@@ -97,13 +97,11 @@ test("movable columns and toolbar bands reorder cleanly", async ({ page }) => {
     </table>`;
   await show(page, html, { auto: true });
 
-  // Reorder rebar bands via keyboard Alt+ArrowRight on first gripper.
   const grippers = page.locator(".win2k-rebar .win2k-gripper");
   await grippers.first().focus();
   await page.keyboard.press("Alt+ArrowRight");
   await expect(page.locator(".win2k-rebar > .win2k-toolbar").first()).toHaveAttribute("aria-label", "Address");
 
-  // Reorder columns by dragging first header past the third.
   const firstTh = page.locator("thead th").nth(0);
   const thirdTh = page.locator("thead th").nth(2);
   const b1 = await firstTh.boundingBox();
