@@ -12,15 +12,15 @@
         <select class="win2k-select" id="ex-paper-size"><option>A4</option><option>Letter</option></select>
       </div>
     </fieldset>
-    <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px">
-      <fieldset class="win2k-groupbox">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <fieldset class="win2k-groupbox" style="flex: 1 1 104px">
         <legend>Orientation</legend>
         <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-orientation" checked> Portrait</label><br>
         <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-orientation"> Landscape</label>
       </fieldset>
-      <fieldset class="win2k-groupbox">
+      <fieldset class="win2k-groupbox" style="flex: 5 1 200px">
         <legend>Margins (millimeters)</legend>
-        <div class="win2k-fields" style="grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr)">
+        <div class="win2k-fields" style="grid-template-columns: 31px minmax(0, 1fr) 44px minmax(0, 1fr)">
           <label for="ex-left">Left:</label><input class="win2k-edit" id="ex-left" value="20" size="3">
           <label for="ex-right">Right:</label><input class="win2k-edit" id="ex-right" value="20" size="3">
           <label for="ex-top">Top:</label><input class="win2k-edit" id="ex-top" value="25" size="3">

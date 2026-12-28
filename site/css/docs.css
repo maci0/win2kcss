@@ -36,7 +36,7 @@ body {
 .panes {
   display: grid;
   flex: 1;
-  grid-template-columns: 276px minmax(0, 1fr);
+  grid-template-columns: 288px minmax(0, 1fr); /* the longest title beside a scroll bar */
   gap: 4px;
   min-height: 0;
   padding: 2px;
@@ -45,9 +45,16 @@ body {
 #contents,
 #topic {
   overflow: auto;
-  scrollbar-gutter: stable;
+}
+/* Like HTML Help: the text keeps its width from page to page. */
+#topic {
+  overflow-y: scroll;
 }
 
+#contents:focus-visible {
+  outline: 1px dotted;
+  outline-offset: -3px;
+}
 #contents .win2k-tree {
   border: 0;
   overflow: visible; /* the pane scrolls */
@@ -60,9 +67,10 @@ body {
 
 /* ===== Topic ===== */
 
+/* Whole pixels, so that the lines are evenly spaced. */
 #topic {
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 20px;
 }
 
 article,
@@ -85,13 +93,13 @@ article,
 h1 {
   margin: 20px 0 12px;
   font-size: 22px;
-  line-height: 1.2;
+  line-height: 26px;
 }
 
 article h2:not([class]) {
   margin: 28px 0 8px;
   font-size: 15px;
-  line-height: 1.3;
+  line-height: 20px;
   scroll-margin-top: 12px;
 }
 
@@ -111,8 +119,14 @@ article code {
   font-family: var(--win2k-font-mono);
   font-size: 12px;
 }
-/* Prevent breaking hyphenated names mid-token. */
-article :is(p, li, dd, td) > code,
+/* Another font would stretch the line; Firefox takes one for bullets. */
+article li::marker,
+article :is(p, li, dt, dd) code {
+  line-height: 0;
+}
+/* Code of up to 36 characters stays whole, and so do names in longer code. */
+article :is(p, li, dd, td) > :is(.name, .short),
+article code > .name,
 .whole {
   white-space: nowrap;
 }
@@ -126,6 +140,7 @@ kbd {
   margin: 28px 0 0;
   color: color-mix(in srgb, var(--sys-window-text) 70%, var(--sys-window));
   font-size: 11px;
+  line-height: 16px;
 }
 
 .reference {
@@ -152,6 +167,9 @@ kbd {
   font-weight: 400;
   white-space: pre-wrap;
 }
+.functions dt code {
+  line-height: inherit; /* a signature can take several lines */
+}
 .functions p {
   margin: 4px 0;
 }
@@ -167,7 +185,8 @@ article > .win2k-listview td {
   padding-block: 3px;
   white-space: normal;
 }
-article > .win2k-listview td:is(:first-child, :has(> .chip)) {
+[aria-label="Classes"] td:last-child,
+article > .win2k-listview td:is(:first-child:has(code), :has(> .chip)) {
   white-space: nowrap;
 }
 article > .win2k-listview td code {
@@ -180,7 +199,7 @@ article > .win2k-listview td code {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 1px solid var(--sys-shadow);
+  border: 1px solid color-mix(in srgb, currentColor 50%, var(--sys-window));
   vertical-align: -2px;
   forced-color-adjust: none;
 }
@@ -215,6 +234,7 @@ article > .win2k-listview td code {
 
 .code {
   position: relative;
+  container-type: inline-size;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), light-dark(#f7f7f2, #14161a);
   color: light-dark(#000, #e8e8e8);
@@ -231,6 +251,7 @@ article > .win2k-listview td code {
   background: var(--sys-face);
   color: var(--sys-text);
   font-size: 11px;
+  line-height: 13px;
 }
 .code-bar > span {
   color: color-mix(in srgb, var(--sys-text) 70%, var(--sys-face));
@@ -238,14 +259,14 @@ article > .win2k-listview td code {
   letter-spacing: 0.04em;
 }
 .code-bar > .win2k-button {
-  min-width: 56px;
+  min-width: 60px; /* also fits "Copied" */
 }
 .code > pre {
-  max-height: 390px;
+  max-height: 568px; /* 34 lines, without the padding below */
   margin: 0;
-  padding: 10px 12px;
-  overflow: auto;
-  font: 12px / 1.45 var(--win2k-font-mono);
+  padding: 10px 4px 10px 12px;
+  overflow: hidden auto;
+  font: 12px / 17px var(--win2k-font-mono);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   tab-size: 2;
@@ -257,8 +278,19 @@ article > .win2k-listview td code {
 .line {
   --_i: 4;
   display: block;
+  box-sizing: border-box;
+  width: min(
+    100%,
+    100cqi -
+    33px
+  ); /* Room for a scroll bar of 17px. If it narrowed the lines, they would then need it. */
   padding-left: calc(var(--_i) * 1ch);
   text-indent: calc(var(--_i) * -1ch);
+}
+@supports (-webkit-touch-callout: none) {
+  .line {
+    width: auto; /* iOS draws the bar over the text */
+  }
 }
 .in2 {
   --_i: 6;
@@ -297,12 +329,16 @@ article > .win2k-listview td code {
   color: light-dark(#800000, #ff9d9d);
 }
 .a,
+.n,
 .s,
 .t {
   white-space: nowrap;
 }
 .a {
   color: light-dark(#b00000, #ffb86b);
+}
+.b {
+  display: none;
 }
 
 /* ===== Edges and icons ===== */
@@ -365,13 +401,26 @@ article .icons {
 }
 article > .icons > li > code {
   font-size: 11px;
+  line-height: inherit;
 }
 
-/* Wrap long code in narrow topics while keeping short names unbroken. */
-@media (width < 960px) {
-  article :is(p, li, dd, td) > code:not(.name),
-  .s {
+@media (width < 1040px) {
+  .s,
+  [aria-label="Classes"] .short {
     white-space: inherit;
+  }
+  [aria-label="Classes"] td:nth-child(2) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (width < 720px), screen and (width < 842px) {
+  .reference:not(.functions) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .reference:not(.functions) dt {
+    margin-top: 10px;
   }
 }
 
@@ -405,6 +454,7 @@ article > .icons > li > code {
   #topic {
     overflow: visible;
     font-size: 15px;
+    line-height: 22px;
   }
   article code {
     font-size: 13px;
@@ -412,20 +462,6 @@ article > .icons > li > code {
   article,
   .pages {
     padding: 0 12px;
-  }
-  .reference:not(.functions) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-  .reference:not(.functions) dt {
-    margin-top: 10px;
-  }
-  /* No room for the sheet. */
-  [aria-label="Classes"] :is(th, td):last-child {
-    display: none;
-  }
-  [aria-label="Classes"] td {
-    overflow-wrap: anywhere;
   }
   .demo {
     padding: 12px;
@@ -439,21 +475,75 @@ article > .icons > li > code {
   }
   #contents:target {
     display: block;
+    outline: 0;
+  }
+  :root:has(#contents:target) {
+    overflow: hidden; /* one scroll bar, that of the contents */
   }
   #contents .win2k-tree {
+    --_row: max(36px, var(--win2k-target));
+    --_mid: calc(var(--_row) / 2);
+
     font-size: 15px;
   }
   #contents .win2k-tree-label {
-    min-height: 36px;
+    min-height: var(--_row);
+    white-space: normal;
+  }
+}
+
+@media (width < 510px), screen and (720px <= width < 842px) {
+  .b {
+    display: inline;
+  }
+  .code > pre {
+    padding-inline: 8px;
+  }
+  .line {
+    --_w: min(var(--_i) - 2, var(--_deep, 12)); /* deep lines wrap less indented, not inside a word */
+    padding-left: calc(var(--_w) * 1ch);
+    text-indent: calc(var(--_w) * -1ch);
+  }
+  /* The use takes a line of its own, below the name and its sheet or default. */
+  :is([aria-label="Classes"], [aria-label="Custom properties"]) tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  [aria-label="Classes"] tr {
+    grid-template-columns: 1fr 84px;
+  }
+  :is([aria-label="Classes"], [aria-label="Custom properties"]) td {
+    height: auto;
+    padding-block: 7px 0;
+  }
+  :is([aria-label="Classes"] :nth-child(2), [aria-label="Custom properties"] :last-child):is(th, td) {
+    grid-column: 1 / -1;
+    order: 1;
+    padding-block: 3px 6px;
+  }
+  :is([aria-label="Classes"] th:nth-child(2), [aria-label="Custom properties"] th:last-child) {
+    display: none;
+  }
+  [aria-label="Custom properties"] :is(th, td):nth-last-child(2):first-child {
+    grid-column: 1 / -1;
+  }
+  .n,
+  article :is(p, li, dd, td) > .short {
+    white-space: inherit;
   }
 }
 
 @media (width < 360px) {
-  article td + td > .name {
-    white-space: inherit;
+  .code > pre {
+    --_deep: 4;
+    font-size: 11px;
   }
   .help > .win2k-toolbar img {
     display: none;
+  }
+  article > .win2k-listview td:first-child:has(code),
+  article > .win2k-listview td:first-child > code {
+    white-space: inherit;
   }
 }
 
@@ -469,6 +559,17 @@ article > .icons > li > code {
   .pages,
   .code-bar {
     display: none;
+  }
+  .code > pre {
+    max-height: none;
+  }
+  .demo,
+  .line,
+  article tr {
+    break-inside: avoid;
+  }
+  article :is(h2, h3) {
+    break-after: avoid;
   }
   #topic {
     overflow: visible;

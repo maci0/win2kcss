@@ -22,23 +22,24 @@
   align-items: center;
   width: 72px;
   padding-top: 5px;
-  font: var(--win2k-font-size) / 22px var(--win2k-font);
+  font: var(--win2k-font-size) / 23px var(--win2k-font);
   white-space: nowrap;
 }
 
-/* Ten 2px segments (1px gap) in two columns; unlit segments dithered; any positive value lights >=1. */
+/* 2px segments (1px gap) in two columns, ten in 62px and more in a higher gauge; unlit segments dithered; any positive value lights >=1. */
 .win2k-gauge > meter {
   --_split: linear-gradient(90deg, #0000 16px, #000 0 17px, #0000 0);
   --_lit:
     var(--_split),
     repeating-linear-gradient(0deg, #0f0 0 2px, #0000 0 3px) 0 100% / 100% round(down, 100%, 3px) no-repeat;
-  flex: none;
+  flex: 1 0 30px;
   width: 33px;
-  height: 30px;
+  min-height: 0; /* Firefox: 5em */
   border: 0;
   appearance: none;
   background:
     var(--_split),
+    linear-gradient(#000 0 0) 0 0 / 100% mod(100%, 3px) no-repeat,
     linear-gradient(var(--_least, #0f0) 0 0) 0 100% / 100% 2px no-repeat,
     repeating-linear-gradient(0deg, #0000 0 2px, #000 0 3px),
     conic-gradient(#008000 25%, #000 0 50%, #008000 0 75%, #000 0) 0 0 / 2px 2px;
@@ -67,6 +68,19 @@
 .win2k-gauge > meter::-moz-meter-bar {
   background: var(--_lit);
 }
+/* Ladybird calls the filled part of every bar by this name, and blurs dithers between two pixels. */
+@supports not (selector(::-webkit-scrollbar) or selector(::-moz-range-thumb)) {
+  .win2k-gauge > meter {
+    margin-left: 1px;
+  }
+  .win2k-gauge > meter::-webkit-meter-bar {
+    width: 100%;
+    margin: 0;
+  }
+  .win2k-gauge > meter::-webkit-progress-value {
+    background: var(--_lit);
+  }
+}
 
 /* Public layer token for the 12px Task Manager history grid (whole device pixels). */
 :where(:root, .win2k, [data-theme="win2k"]) {
@@ -94,12 +108,13 @@
     ),
     #000;
 }
-/* Offset 0.5px down so 0 and max land on whole pixel rows. */
+/* Offset 0.5px down so 0 and max land on whole pixel rows; clipping here would halve those. */
 .win2k-graph > svg {
   position: absolute;
   width: 100%;
   height: calc(100% - 1px);
   translate: 0 0.5px;
+  overflow: visible;
   fill: none;
   stroke: currentColor;
   stroke-width: var(--win2k-px);
@@ -180,7 +195,7 @@
   position: relative;
   width: 140px;
   height: 66px;
-  border: 1px solid #000;
+  border: 1px solid var(--sys-frame);
   border-radius: 50% / 28px;
   background: linear-gradient(90deg, #800080 calc(50% + 50% * cos(min(var(--win2k-used, 0), 0.5) * 360deg)), #000080 0);
   forced-color-adjust: none;
@@ -203,7 +218,7 @@
   position: absolute;
   inset: -1px -1px auto;
   height: 56px;
-  border: 1px solid #000;
+  border: 1px solid var(--sys-frame);
   border-radius: 50%;
   content: "";
 }
@@ -236,34 +251,41 @@
   list-style: none;
 }
 .win2k-partition {
+  --_strip: linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% round(10px, var(--win2k-px)) no-repeat;
+  position: relative;
   flex: 1 1 70px;
   min-width: 0;
   min-height: 65px;
   padding: 14px 4px 4px;
   overflow: hidden;
   border: var(--win2k-px) solid var(--sys-frame);
-  background:
-    linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% 10px no-repeat,
-    var(--sys-window);
+  background: var(--_strip), var(--sys-window);
   overflow-wrap: anywhere;
+  -webkit-user-select: none; /* Safari */
+  user-select: none;
   forced-color-adjust: none;
 }
 .win2k-partition[aria-selected="true"] {
   background:
-    linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% 10px no-repeat,
-    repeating-linear-gradient(135deg, #0000 0 4.95px, var(--sys-light) 0 5.65px),
-    var(--sys-window);
+    var(--_strip), repeating-linear-gradient(135deg, #0000 0 4.95px, var(--sys-light) 0 5.65px), var(--sys-window);
 }
+/* Around the text, as the dots would be lost on the strip. */
 .win2k-partition:focus-visible {
-  outline: 1px dotted currentColor;
-  outline-offset: -3px;
+  outline: 0;
+}
+.win2k-partition:focus-visible::after {
+  position: absolute;
+  inset: 12px 2px 2px;
+  border: 1px dotted;
+  content: "";
 }
 
 /* ===== Analog clock ===== */
 
-/* Date/Time Properties dial: 12 teal markers and beveled hands. */
+/* Date/Time Properties dial: 12 teal marks and beveled hands. */
 .win2k-analog {
   display: block;
+  flex: none;
   width: 124px;
   height: 124px;
   margin: 0 auto;
@@ -295,23 +317,27 @@
   outline-offset: -3px;
 }
 
-:where(.win2k-dark) .win2k-analog :is(line, circle) {
+:where(.win2k-dark) .win2k-analog line {
   stroke: var(--sys-text);
 }
 
 @media (forced-colors: active) {
-  .win2k-partition[aria-selected="true"] {
-    border-color: Highlight;
-    background:
-      linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% 10px no-repeat,
-      repeating-linear-gradient(135deg, #0000 0 4.95px, Highlight 0 5.65px),
-      var(--sys-window);
-  }
-  .win2k-analog :is(line, circle) {
-    stroke: CanvasText;
-  }
-  .win2k-partition:focus-visible,
   .win2k-tzmap:focus-visible {
     outline: 2px solid Highlight;
+    outline-offset: 0;
+  }
+  /* A line below the strip, which can have the color of the window. */
+  .win2k-partition {
+    --_strip:
+      linear-gradient(var(--_kind, #00f) 0 0) 0 0 / 100% round(10px, var(--win2k-px)) no-repeat,
+      linear-gradient(currentColor 0 0) 0 0 / 100% round(11px, var(--win2k-px)) no-repeat;
+  }
+  .win2k-partition[aria-selected="true"] {
+    border-color: Highlight;
+    background: var(--_strip) Highlight;
+    color: HighlightText;
+  }
+  .win2k-analog line {
+    stroke: CanvasText;
   }
 }

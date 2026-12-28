@@ -23,11 +23,13 @@ body {
   min-height: 0;
 }
 
-/* The windows are clamped to the desktop when they open. */
 .win2k-desktop > .win2k-window {
+  contain: style;
+}
+/* Smaller than the desktop until they are sized or tiled. */
+.win2k-desktop > .win2k-window:not([style*="width"]) {
   max-width: calc(100% - 8px);
   max-height: calc(100% - 8px);
-  contain: style;
 }
 #welcome {
   top: max(12px, 50% - 240px);
@@ -37,13 +39,13 @@ body {
   top: 40px;
   left: 120px;
   width: 460px;
-  height: 340px;
+  height: 338px; /* 19 whole lines */
 }
 #components {
   top: 24px;
   left: 100px;
   width: 760px;
-  height: 438px;
+  height: 440px;
 }
 #display {
   top: 32px;
@@ -54,7 +56,7 @@ body {
   top: 80px;
   left: 180px;
   width: 400px;
-  height: 388px;
+  height: calc(389px + var(--win2k-target)); /* so that both graph rows are whole pixels */
 }
 #defrag {
   top: 50px;
@@ -68,12 +70,12 @@ body {
 #date {
   right: 24px;
   bottom: 24px;
-  width: 390px;
+  width: 424px;
 }
 #calc {
   top: 72px;
   left: 200px;
-  width: 262px;
+  width: 258px; /* so that all keys are whole pixels */
 }
 #paint {
   top: 38px;
@@ -84,13 +86,13 @@ body {
 #charmap {
   top: 64px;
   left: 160px;
-  width: 410px;
+  width: 400px;
 }
 #solitaire {
   top: 28px;
   left: 90px;
-  width: 580px;
-  height: 440px;
+  width: 585px;
+  height: 452px;
 }
 #trash {
   top: 110px;
@@ -112,13 +114,18 @@ body {
 #welcome .win2k-wizard-title {
   margin-bottom: 4px;
   font-size: 26px;
+  line-height: 31px;
 }
 #welcome p {
   margin: 0 0 12px;
-  line-height: 1.4;
+  line-height: round(1.4em, 1px);
 }
 #welcome .lead {
   font-size: 14px;
+}
+#welcome code {
+  line-height: 0; /* The other font would stretch its line. */
+  white-space: nowrap;
 }
 .ways {
   display: grid;
@@ -130,7 +137,7 @@ body {
 .ways > li {
   display: flex;
   gap: 10px;
-  line-height: 1.4;
+  line-height: round(1.4em, 1px);
 }
 #welcome .fine {
   margin: 0;
@@ -150,7 +157,7 @@ body {
   outline: 0;
   resize: none;
   contain: layout style paint;
-  font: 12px / 1.3 var(--win2k-font-mono);
+  font: 12px / 15px var(--win2k-font-mono);
 }
 #notepad-text.nowrap {
   white-space: pre;
@@ -199,7 +206,7 @@ body {
 }
 #display p {
   margin: 10px 0 0;
-  line-height: 1.4;
+  line-height: round(1.4em, 1px);
 }
 #display .indent {
   margin: 0 0 8px 19px;
@@ -208,7 +215,12 @@ body {
 #scheme-css {
   width: 100%;
 }
+#display-css {
+  display: flex;
+  flex-direction: column;
+}
 #scheme-css {
+  flex: 1 0 auto;
   margin: 4px 0 8px;
   font-family: var(--win2k-font-mono);
 }
@@ -242,7 +254,6 @@ body {
 #tasks-performance .win2k-gauge {
   height: 100%;
   min-height: 62px;
-  justify-content: center;
   font-variant-numeric: tabular-nums;
 }
 #tasks-performance .win2k-graph {
@@ -274,13 +285,24 @@ body {
   flex: 1;
   min-height: 0;
 }
+/* The columns stay when the rows go. */
+#trash-list th:first-child {
+  width: 49%;
+}
+#trash-list th:last-child {
+  width: 19%;
+}
 
 /* ===== Disk Defragmenter ===== */
 
 #defrag-volumes {
-  flex: 1 0 58px;
+  flex: 1 0 calc(24px + 2 * max(17px, var(--win2k-target))); /* two rows */
   overflow-y: auto;
   white-space: nowrap;
+}
+/* Room for the longest status. */
+#defrag-volumes th:nth-child(2) {
+  width: 23%;
 }
 #defrag > .win2k-content {
   flex: none;
@@ -309,7 +331,7 @@ body {
   margin: 11px 0 4px;
 }
 #report-files {
-  height: 130px;
+  height: 133px;
   margin-bottom: 11px;
 }
 
@@ -340,7 +362,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 6px;
+  padding: 4px 6px 5px;
   background: var(--win2k-sunken), var(--sys-face);
 }
 .counter {
@@ -351,7 +373,7 @@ body {
 /* Seven segments; the digit itself is for screen readers. */
 .digit {
   width: 13px;
-  height: 22px;
+  height: 23px;
   overflow: hidden;
   background: #000 url("../icons/digits.svg") calc(var(--n, 0) * -13px) 0;
   font-size: 0;
@@ -388,10 +410,14 @@ body {
   --n: 10;
 }
 #mines-new {
-  min-width: 26px;
-  width: 26px;
-  height: 26px;
+  min-width: 0;
+  width: max(26px, var(--win2k-target));
+  height: max(26px, var(--win2k-target));
+  margin-bottom: -1px; /* a pixel taller than the counters */
   padding: 0;
+}
+#mines-new > img {
+  margin: 0;
 }
 .field {
   display: grid;
@@ -409,8 +435,8 @@ body {
   padding: 2px 0 0 1px;
   border: 0;
   background:
-    linear-gradient(var(--sys-shadow) 0 0) 0 0 / 100% 1px no-repeat,
-    linear-gradient(var(--sys-shadow) 0 0) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--sys-shadow) 0 0) 0 0 / 100% var(--win2k-px) no-repeat,
+    linear-gradient(var(--sys-shadow) 0 0) 0 0 / var(--win2k-px) 100% no-repeat,
     var(--sys-face);
   color: var(--sys-text);
   font: 700 calc(var(--cell) * 0.7) / 1 var(--win2k-font);
@@ -421,6 +447,14 @@ body {
 .cell.covered {
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-raised), var(--sys-face);
+}
+/* Pressed, it already looks open. */
+.cell.covered.down:not(.flag) {
+  border: 0;
+  background:
+    linear-gradient(var(--sys-shadow) 0 0) 0 0 / 100% var(--win2k-px) no-repeat,
+    linear-gradient(var(--sys-shadow) 0 0) 0 0 / var(--win2k-px) 100% no-repeat,
+    var(--sys-face);
 }
 .cell.flag {
   background:
@@ -438,26 +472,55 @@ body {
   forced-color-adjust: none;
   content: "";
 }
-.cell.mine {
-  background-image:
-    url("../icons/mine.svg"), linear-gradient(var(--sys-shadow) 0 0), linear-gradient(var(--sys-shadow) 0 0);
-  background-position:
-    calc(50% + 0.5px) calc(50% + 0.5px),
-    0 0,
-    0 0;
-  background-size:
-    calc(100% - 3px) calc(100% - 3px),
-    100% 1px,
-    1px 100%;
-  background-repeat: no-repeat;
+/* A light rim lifts the dark picture off dark faces; one shadow alone is too faint. */
+.cell.mine::before {
+  --rim: 0 0 0.5px light-dark(transparent, #dfe5ee);
+  position: absolute;
+  inset: 2px 1px 1px 2px;
+  background: url("../icons/mine.svg") center / contain no-repeat;
+  filter: drop-shadow(var(--rim)) drop-shadow(var(--rim));
+  content: "";
 }
 .cell.hit {
   background-color: #ff4040;
 }
+.cell.wrong::after {
+  position: absolute;
+  inset: 1px 0 0 1px;
+  background: url("../icons/cross.svg") center / contain no-repeat;
+  content: "";
+}
 @media (forced-colors: active) {
-  .cell.mine {
-    --sys-face: #d4d0c8; /* behind the black picture */
+  /* Frames side by side would merge into thick bars. */
+  .cell.covered {
+    width: calc(var(--cell) - 2px);
+    height: calc(var(--cell) - 2px);
+    margin: 1px;
+    border-width: 1px;
+  }
+  /* A picture keeps the gradients beside it. */
+  .cell.flag {
+    background: url("../icons/flag.svg") center / contain no-repeat;
+  }
+  /* Open cells share their lines. */
+  .cell:not(.covered),
+  .cell.covered.down:not(.flag) {
+    width: calc(var(--cell) + 1px);
+    height: calc(var(--cell) + 1px);
+    margin: 0 -1px -1px 0;
+    padding: 1px 0 0;
+    border: 1px solid ButtonBorder;
+  }
+  .cell.mine::before {
+    inset: 1px;
+  }
+  .cell.hit {
     forced-color-adjust: none;
+  }
+}
+@media (forced-colors: active) and (prefers-color-scheme: dark) {
+  .cell.mine::before {
+    --rim: 0 0 0.5px #dfe5ee;
   }
 }
 .cell:focus-visible {
@@ -482,11 +545,20 @@ body {
 .cell[data-n="6"] {
   color: light-dark(#005858, #6fdada);
 }
+.cell[data-n="8"] {
+  color: light-dark(#585858, #b8b8b8);
+}
 
 /* ===== Date/Time, Screen Saver, Calculator, Paint, Character Map, Solitaire ===== */
 
 .saver-marquee-row {
   margin-top: 8px;
+}
+#display-saver .win2k-fields {
+  grid-template-columns: 34px 1fr auto;
+}
+#saver-text {
+  grid-column: 2 / -1;
 }
 .date-split {
   display: flex;
@@ -495,17 +567,21 @@ body {
   align-items: stretch;
 }
 .date-clock-box {
-  flex: 1;
+  flex: 1 0 140px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
 }
+.date-clock-box > .win2k-analog {
+  margin-block: auto;
+}
 .date-digital {
+  align-content: center;
   width: 108px;
   text-align: center;
-  font-family: var(--win2k-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 .date-tz-line {
   margin: 8px 0 0;
@@ -513,6 +589,9 @@ body {
 .date-tz-select {
   width: 100%;
   margin-bottom: 8px;
+}
+#date-tzmap {
+  max-width: none;
 }
 .date-buttons {
   margin-top: 8px;
@@ -525,12 +604,14 @@ body {
 }
 .calc-readout {
   width: 100%;
+  min-height: max(23px, var(--win2k-target));
   text-align: right;
   font-size: 13px;
+  line-height: 17px;
 }
 .calc-top {
   display: grid;
-  grid-template-columns: 36px repeat(3, 1fr);
+  grid-template-columns: 35px repeat(3, 1fr);
   gap: 4px;
 }
 .calc-mem {
@@ -566,26 +647,31 @@ body {
 }
 .paint-tools {
   display: grid;
-  grid-template-columns: repeat(2, 26px);
+  grid-template-columns: repeat(2, 25px);
   align-content: start;
-  gap: 2px;
   flex: none;
 }
+.paint-tools .win2k-tool {
+  --_pl: 1px;
+  --_pr: 1px;
+  min-width: 0;
+}
+.paint-tools svg {
+  margin: 0 0 var(--_mb, -1px);
+}
+/* 25px leave 4px before a picture and 5px after it. */
 .paint-tools > .win2k-tool {
-  min-width: 26px;
-  padding: 0;
+  --_pl: 0px;
+  --_mb: 0px;
+  min-height: 25px;
 }
 .paint-sizes {
   grid-column: span 2;
   display: flex;
-  justify-content: space-around;
-  margin-top: 4px;
+  flex-direction: column;
+  margin-top: 6px;
   padding: 2px;
-}
-.paint-sizes > .win2k-tool {
-  min-width: 16px;
-  min-height: 18px;
-  padding: 0;
+  background-color: var(--sys-face);
 }
 .paint-workspace {
   flex: 1;
@@ -615,29 +701,50 @@ body {
 .paint-bg,
 .paint-fg {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 1px solid #000;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-raised);
 }
 .paint-bg {
-  right: 3px;
-  bottom: 3px;
+  right: 2px;
+  bottom: 2px;
 }
 .paint-fg {
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
 }
 .paint-palette {
   display: grid;
   grid-template-columns: repeat(14, 16px);
-  gap: 2px;
 }
 .paint-swatch {
   width: 16px;
-  height: 14px;
+  height: 16px;
   padding: 0;
-  border: 1px solid var(--sys-shadow);
-  cursor: pointer;
+}
+.paint-bg,
+.paint-fg,
+.paint-swatch {
+  forced-color-adjust: none;
+}
+@media (forced-colors: active) {
+  .paint-bg,
+  .paint-fg,
+  .paint-swatch {
+    border: 1px solid ButtonBorder;
+    background-image: none;
+  }
+  .paint-fg {
+    box-shadow: 0 0 0 1px var(--sys-face);
+  }
+  .paint-swatch {
+    width: auto;
+    height: auto;
+    margin: 1px;
+    aspect-ratio: 1;
+  }
 }
 .paint-coords {
   width: 68px;
@@ -650,7 +757,7 @@ body {
 }
 .charmap-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
 }
 .charmap-top > select {
@@ -662,18 +769,21 @@ body {
   width: 34px;
   height: 30px;
   font-size: 20px;
+  line-height: 24px;
 }
+/* Seven rows of 22px, and 16 columns beside a scroll bar of any width up to 17px. */
 .charmap-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(22px, 1fr));
-  height: 160px;
+  grid-template-columns: repeat(auto-fill, minmax(21.9px, 1fr));
+  grid-auto-rows: 22px;
+  height: calc(154px + 2 * var(--win2k-edge));
   overflow: auto;
-  padding: 2px;
 }
 .charmap-cell {
-  height: 22px;
   padding: 0;
-  border: 1px solid var(--sys-face);
+  border: 0;
+  border-right: 1px solid var(--sys-face);
+  border-bottom: 1px solid var(--sys-face);
   background: var(--sys-window);
   color: var(--sys-window-text);
   font-family: inherit;
@@ -683,11 +793,25 @@ body {
 .charmap-cell[aria-selected="true"] {
   background: var(--sys-sel);
   color: var(--sys-sel-text);
+  forced-color-adjust: none;
+}
+@media (forced-colors: active) {
+  .charmap-cell {
+    border-color: ButtonBorder;
+  }
+  #paint-canvas {
+    outline: 1px solid;
+  }
+}
+@media (forced-colors: active) and (hover: hover) and (pointer: fine) and (width >= 600px) {
+  .charmap-cell:nth-child(16n) {
+    border-right: 0; /* the scroll bar beside it has a line */
+  }
 }
 .charmap-foot {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
 }
 .charmap-foot > input {
@@ -708,62 +832,64 @@ body {
 .sol-top,
 .sol-tableau {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(7, minmax(0, 71px));
+  gap: 4px;
+  column-gap: max(4px, round(down, (100% - 497px) / 6, 1px));
 }
 .sol-top {
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .sol-col {
   position: relative;
-  min-height: 240px;
+  min-height: 200px;
 }
 .sol-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: block;
   width: 100%;
-  height: 82px;
-  padding: 3px 4px;
+  aspect-ratio: 71 / 96;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid #000;
-  border-radius: 3px;
+  border-radius: 4px;
   background: #fff;
   color: #000;
-  font: 700 12px / 1 var(--win2k-font);
-  text-align: left;
+  font-family: var(--win2k-font);
   cursor: pointer;
+}
+.sol-card > svg {
+  display: block;
+  width: calc(100% + 2px);
+  margin: -1px;
 }
 .sol-col > .sol-card {
   position: absolute;
   left: 0;
-  right: 0;
 }
-.sol-card.red {
-  color: #c00000;
-}
+/* A woven back in a white margin. */
 .sol-card.back {
-  background: repeating-linear-gradient(45deg, #003090 0 4px, #1050c0 0 8px), #003090;
-  border-color: #fff;
-  box-shadow: inset 0 0 0 2px #fff;
+  padding: 4px;
+  background:
+    repeating-linear-gradient(45deg, #0000 0 2.828px, #8fb4ff 0 4.243px) content-box,
+    repeating-linear-gradient(-45deg, #0000 0 2.828px, #8fb4ff 0 4.243px) content-box,
+    linear-gradient(#0a2a8c 0 0) content-box,
+    #fff;
 }
 .sol-card.empty {
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
+  border-color: rgb(255 255 255 / 0.45);
   background: rgb(0 0 0 / 0.18);
-  border: 1px solid rgb(255 255 255 / 0.4);
   color: rgb(255 255 255 / 0.65);
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 700;
 }
+/* Inverted, as the original marks a card on the move. */
 .sol-card.picked {
-  outline: 2px solid #ffff00;
-  outline-offset: -2px;
+  filter: invert(1);
 }
-.sol-pip {
-  align-self: center;
-  font-size: 24px;
-  line-height: 1;
-  margin-bottom: 10px;
+.sol-card:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
 }
 .sol-win {
   position: sticky;
@@ -808,20 +934,34 @@ body {
   }
 }
 
-/* ===== Phones ===== */
+/* ===== Touch ===== */
 
-/* A sliver of text beside the icon is not worth its space. */
-.win2k-task {
-  container-type: inline-size;
-}
-@container (width < 34px) {
-  .win2k-task > img {
-    margin-inline: auto;
+@media (hover: none), (pointer: coarse) {
+  .charmap-grid {
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    grid-auto-rows: 32px;
+    height: calc(160px + 2 * var(--win2k-edge));
   }
-  .win2k-task > span {
-    display: none;
+  .paint-tools {
+    grid-template-columns: repeat(2, 32px);
+  }
+  .paint-tools > .win2k-tool {
+    --_pl: 1px;
+    --_mb: -1px;
+    min-height: 32px;
+  }
+  .paint-palette {
+    --_size: min(24px, round(down, (100vw - 46px) / 14, 1px));
+    grid-template-columns: repeat(14, var(--_size));
+  }
+  .paint-swatch {
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
   }
 }
+
+/* ===== Phones ===== */
 
 @media (width < 600px) {
   #welcome,
@@ -837,18 +977,44 @@ body {
   .mines {
     --cell: 32px;
   }
+  #date :is(.win2k-tab-page, .win2k-groupbox) {
+    padding-inline: 6px;
+  }
+  .date-split > .win2k-groupbox {
+    flex-basis: 100%;
+  }
+  .date-clock-box {
+    flex-direction: row;
+    justify-content: space-evenly;
+  }
+  .date-clock-box > .win2k-analog {
+    margin: 0;
+  }
+  #date .win2k-calendar {
+    margin-inline: auto;
+  }
+  .charmap-foot {
+    justify-content: flex-end;
+  }
+  .charmap-foot > input {
+    flex-basis: 50%; /* Select and Copy go below */
+  }
+  #components-list .win2k-table {
+    min-width: 520px;
+  }
   .explorer {
     flex-direction: column;
   }
   #components-tree {
+    flex: 0 1 auto;
     width: auto;
-    max-height: 140px;
+    min-height: 0;
+  }
+  #components-list {
+    flex: 1 0 min(70%, 92px); /* one row, if the tree keeps one */
   }
   .explorer > .win2k-splitter {
     display: none;
-  }
-  .win2k-tasks {
-    overflow: hidden;
   }
 }
 @media (height < 520px) {

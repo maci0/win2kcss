@@ -146,7 +146,8 @@ test("nativeSheet pre-filters unmapped rules and preserves required tokens and k
   const out = nativeSheet(files);
   expect(out).toContain("--win2k-progress:");
   expect(out).toContain("@keyframes win2k-walk");
-  expect(out).not.toMatch(/(?<!\[class\*=")\.win2k-[a-z]/);
+  // A class inside `:not()` asks for nothing.
+  expect(out.replaceAll(/:not\((?:[^()]|\([^()]*\))*\)/g, "")).not.toMatch(/(?<!\[class\*=")\.win2k-[a-z]/);
 });
 
 test("hidden windows, start menu, and closed dialogs mark their images lazy", async () => {

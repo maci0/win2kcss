@@ -24,7 +24,7 @@ import { defragmenter } from "./defrag.js";
 import { mines } from "./mines.js";
 import { paint as paintApp } from "./paint.js";
 import { performancePage } from "./performance.js";
-import { derive, pack, schemes, unpack } from "./schemes.js";
+import { derive, isDark, pack, schemes, unpack } from "./schemes.js";
 import { load, save } from "./settings.js";
 import { solitaire } from "./solitaire.js";
 
@@ -52,6 +52,7 @@ const tzMapCtrl = timeZoneMap($("#date-tzmap"), { offset: localOffsetHours });
 area.classList.remove("win2k-desktop");
 enhance();
 area.classList.add("win2k-desktop");
+$(".win2k-calendar-today").click(); // Date/Time opens with today selected.
 arrange($("#desktop > .win2k-icons"));
 
 const small = matchMedia("(width < 600px)");
@@ -161,9 +162,9 @@ const TZ_LABELS: [number, string][] = [
 ];
 for (const [hours, label] of TZ_LABELS) tzSelect.append(new Option(label, String(hours)));
 let selectedTz = localOffsetHours;
+const digital = new Intl.DateTimeFormat(undefined, { timeStyle: "medium", timeZone: "UTC" });
 const syncDigital = () => {
-  const shifted = new Date(Date.now() + selectedTz * 3_600_000);
-  dateDigital.textContent = shifted.toISOString().slice(11, 19);
+  dateDigital.textContent = digital.format(Date.now() + selectedTz * 3_600_000);
 };
 const applyTz = (hours: number) => {
   selectedTz = Math.max(-12, Math.min(12, Math.round(hours)));
@@ -351,7 +352,11 @@ function syncCssText() {
   cssDirty = false;
   const flat = fade.checked ? {} : { "--win2k-title-fade": "0%" };
   const lines = Object.entries({ ...lastColors, ...flat }).map(([name, value]) => `  ${name}: ${value};\n`);
-  const note = look.value === "xp" ? '/* Link xp.css too, and use <html class="win2k win2k-xp">. */\n' : "";
+  const extra = [look.value === "xp" && "xp", isDark(seeds) && "dark"].filter(Boolean);
+  const classes = extra.map((name) => ` win2k-${name}`).join("");
+  const note = extra.length
+    ? `/* Link ${extra.map((name) => `${name}.css`).join(" and ")} too, and use <html class="win2k${classes}">. */\n`
+    : "";
   css.value = note + (lines.length ? `:root {\n${lines.join("")}}\n` : "/* The standard scheme needs no CSS. */\n");
 }
 
@@ -372,6 +377,7 @@ function paint() {
   }
   root.classList.toggle("win2k-accessible", contrast.checked);
   root.classList.toggle("win2k-xp", look.value === "xp");
+  root.classList.toggle("win2k-dark", isDark(seeds));
   if (fade.checked) root.style.removeProperty("--win2k-title-fade");
   else root.style.setProperty("--win2k-title-fade", "0%");
   if (slide.checked) root.style.removeProperty("--win2k-menu-slide");
@@ -454,7 +460,7 @@ const saverCanvas = find("#saver-canvas", HTMLCanvasElement);
 const saverPage = $("#display-saver");
 const saverKind = find("#saver-kind", HTMLSelectElement);
 const saverText = find("#saver-text", HTMLInputElement);
-const saverMarqueeRow = $("#saver-marquee-row");
+const saverLabel = $('label[for="saver-text"]');
 const saverPreviewBtn = find("#saver-preview", HTMLButtonElement);
 const saverCtrl = screenSaver(saverCanvas, { kind: "starfield", text: saverText.value });
 const syncSaverRun = () => {
@@ -464,7 +470,8 @@ const syncSaverRun = () => {
 const syncSaverUi = () => {
   const kind = saverKind.value as "none" | "starfield" | "marquee" | "pipes";
   saverCtrl.setKind(kind);
-  saverMarqueeRow.hidden = kind !== "marquee";
+  saverText.disabled = kind !== "marquee";
+  saverLabel.setAttribute("aria-disabled", String(saverText.disabled));
   saverPreviewBtn.disabled = kind === "none";
   syncSaverRun();
 };
@@ -579,7 +586,7 @@ lazyOpen("#solitaire", (win) =>
       messageBox({
         title: "About Solitaire",
         text: "Klondike Solitaire for win2kcss\nClick to move, double-click to send to a foundation.",
-        icon: new URL("../dist/icons/program.svg", import.meta.url).href,
+        icon: new URL("../dist/icons/cards.svg", import.meta.url).href,
       }),
   }),
 );

@@ -12,16 +12,16 @@
         <span>Status:</span><span>Ready</span>
       </div>
     </fieldset>
-    <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 8px">
-      <fieldset class="win2k-groupbox">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <fieldset class="win2k-groupbox" style="flex: 3 1 auto">
         <legend>Page Range</legend>
         <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range" checked> All</label>
         <div style="display: flex; align-items: center; gap: 8px">
-          <label class="win2k-label"><input type="radio" class="win2k-radio" name="ex-range"> Pages:</label>
+          <label class="win2k-label" style="padding-bottom: 2px"><input type="radio" class="win2k-radio" name="ex-range"> Pages:</label>
           <input class="win2k-edit" aria-label="Pages" value="1-65535" size="8">
         </div>
       </fieldset>
-      <fieldset class="win2k-groupbox">
+      <fieldset class="win2k-groupbox" style="flex: 2 1 auto">
         <legend>Copies</legend>
         <div class="win2k-fields">
           <label for="ex-print-copies">Number:</label>

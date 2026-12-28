@@ -4,7 +4,7 @@
 <h2>Taskbar bands</h2>
 <p>A separator and a gripper begin a band. In <a href="../xp/">the Windows XP look</a> the separator is hidden; leave out the grippers for a locked taskbar. Quick Launch holds tool buttons.</p>
 <x-example name="taskbar"></x-example>
-<p><code>taskbar()</code> adds a top resize edge (snapping to multiples of one row and firing <code>win2k:resize</code>) and optional auto-hide when the pointer leaves. Styles are in <code>extras.css</code>.</p>
+<p><code>taskbar()</code> adds a top resize edge (snapping to multiples of one row and firing <code>win2k:resize</code>) and optional auto-hide when the pointer leaves. The window buttons share the rows, so that all of them fit. Styles are in <code>extras.css</code>.</p>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-desktop</code></dt><dd>The area windows live in. Give it a height. Windows directly inside are positioned by <code>left</code> and <code>top</code>.</dd>
@@ -17,10 +17,10 @@
 <dt><code>win2k-start-menu</code></dt><dd>With <code>win2k-menu</code>, right after the Start button. Its first level has 24px icons in 32px rows.</dd>
 <dt><code>win2k-small-icons</code></dt><dd>On the Start menu: 16px icons on the first level too.</dd>
 <dt><code>win2k-start-banner</code></dt><dd>The text up the left side of the Start menu. With an <code>&lt;img&gt;</code> in it, the picture stands at the lower end.</dd>
-<dt><code>win2k-tasks</code></dt><dd>Where the window buttons go.</dd>
-<dt><code>win2k-task</code></dt><dd>With <code>win2k-button</code>: one window button. <code>aria-pressed="true"</code> marks the window in use.</dd>
+<dt><code>win2k-tasks</code></dt><dd>Where the window buttons go. Two always have room.</dd>
+<dt><code>win2k-task</code></dt><dd>With <code>win2k-button</code>: one window button. <code>aria-pressed="true"</code> marks the window in use. Narrower than 48px it shows only its icon.</dd>
 <dt><code>win2k-flash</code></dt><dd>On a window button that wants attention. Switch it on and off to blink.</dd>
-<dt><code>win2k-quick-launch</code></dt><dd>A row of <code>win2k-tool</code> buttons after the Start button.</dd>
+<dt><code>win2k-quick-launch</code></dt><dd>A row of <code>win2k-tool</code> buttons after the Start button. Those that do not fit are hidden.</dd>
 <dt><code>win2k-tray</code></dt><dd>The sunken field at the right.</dd>
 <dt><code>win2k-tray-icon</code></dt><dd>A 16px icon button in it.</dd>
 <dt><code>win2k-clock</code></dt><dd>The time.</dd>

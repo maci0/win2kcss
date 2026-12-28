@@ -6,6 +6,18 @@ const chromium = {
   launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
 };
 
+/**
+ * Playwright sets `scrollbar-width: none` on everything in a headless Firefox, so `scripts/browser-tests.ts` gives it
+ * a virtual display. The bars are those of Windows 10, the widest.
+ */
+const firefox = {
+  ...devices["Desktop Firefox"],
+  launchOptions: {
+    headless: process.env.TEST_PART !== "firefox",
+    firefoxUserPrefs: { "ui.useOverlayScrollbars": 0, "widget.non-native-theme.scrollbar.style": 4 },
+  },
+};
+
 /** Real zoom: Playwright's own scale factor skips the pixel snapping under test. */
 const zoomed = (scale: number) => ({
   viewport: null,
@@ -32,7 +44,7 @@ export default defineConfig({
   use: { trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: chromium },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "firefox", use: firefox },
     { name: "webkit", use: { ...devices["Desktop Safari"], deviceScaleFactor: 1 } },
     {
       name: "chromium-125",

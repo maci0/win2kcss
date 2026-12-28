@@ -1,6 +1,6 @@
 /*
  * win2kcss tokens: system colors, edges, glyphs, and metrics.
- * Custom properties only; safe to load for styling third-party markup:
+ * Custom properties and a font name only; safe to load for styling third-party markup:
  *
  *   .their-panel {
  *     border: var(--win2k-edge) solid transparent;
@@ -9,6 +9,30 @@
  *
  * All selectors use :where(), so user rules override them.
  */
+
+/* Installed fallbacks with the 11px and 2px of Tahoma above and below the baseline at 11px (WebKit and Firefox
+   do not round overrides); their own metrics put text 1px higher. */
+@font-face {
+  font-family: "win2k fallback";
+  src:
+    local("DejaVu Sans Condensed"), local("NotoSans-Regular"), local("Noto Sans"), local("Liberation Sans"),
+    local("Roboto"), local("Roboto-Regular"), local("Helvetica");
+  ascent-override: 100%;
+  descent-override: 18.182%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "win2k fallback";
+  font-weight: 700;
+  /* WebKit on Linux matches family names only. */
+  src:
+    local("DejaVu Sans Condensed Bold"), local("NotoSans-Bold"), local("Liberation Sans Bold"), local("Roboto Bold"),
+    local("Roboto-Bold"), local("Helvetica Bold"), local("Helvetica-Bold"), local("DejaVu Sans Condensed"),
+    local("Noto Sans"), local("Liberation Sans");
+  ascent-override: 100%;
+  descent-override: 18.182%;
+  line-gap-override: 0%;
+}
 
 :where(:root) {
   /* Windows Standard GetSysColor values; unreadable defaults are darkened and
@@ -46,8 +70,8 @@
 
   /* Tahoma ships on Windows/macOS; script fallbacks cover non-Latin glyphs. */
   --win2k-font:
-    Tahoma, "Microsoft Sans Serif", "DejaVu Sans Condensed", "Noto Sans", "Liberation Sans", "Noto Sans CJK",
-    "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", sans-serif;
+    Tahoma, "Microsoft Sans Serif", "win2k fallback", "DejaVu Sans Condensed", "Noto Sans", "Liberation Sans",
+    "Noto Sans CJK", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari", sans-serif;
   --win2k-font-mono: "Lucida Console", Consolas, "DejaVu Sans Mono", "Noto Sans Mono", monospace;
   --win2k-font-size: 11px; /* 8pt at 96 DPI */
 
@@ -239,8 +263,8 @@
   }
 }
 
-/* Touch targets; set 44px for WCAG 2.5.5. */
-@media (pointer: coarse) {
+/* Touch targets; set 44px for WCAG 2.5.5. Where a phone also takes a pen, Firefox reports a fine pointer. */
+@media (hover: none), (pointer: coarse) {
   :where(:root) {
     --win2k-target: 36px;
   }
@@ -262,7 +286,7 @@
     --_y: color-mix(in srgb, var(--sys-sel) 35%, var(--sys-sel-text));
   }
 }
-@media (pointer: coarse) {
+@media (hover: none), (pointer: coarse) {
   :where(.win2k-accessible) {
     --win2k-target: 44px;
   }
@@ -293,7 +317,7 @@
     --win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7);
     --sys-desktop: Canvas;
     --sys-face: ButtonFace;
-    --sys-light: ButtonFace;
+    --sys-light: ButtonBorder;
     --sys-hilight: ButtonBorder;
     --sys-shadow: ButtonBorder;
     --sys-dk-shadow: ButtonBorder;
@@ -302,7 +326,8 @@
     --sys-gray-text: GrayText;
     --sys-window: Canvas;
     --sys-window-text: CanvasText;
-    --sys-menu-text: CanvasText;
+    --sys-menu: ButtonFace;
+    --sys-menu-text: ButtonText;
     --sys-hot: LinkText;
     --sys-sel: Highlight;
     --sys-sel-text: HighlightText;
@@ -310,6 +335,7 @@
     --sys-info: Canvas;
     --sys-info-text: CanvasText;
     --win2k-desktop-text: CanvasText;
+    --_fc: Highlight; /* focus rings of parts that set their own colors */
   }
 }
 
@@ -327,6 +353,11 @@
   --_s: linear-gradient(var(--sys-shadow) 0 0);
   --_d: linear-gradient(var(--sys-dk-shadow) 0 0);
 
+  /* Arrow heads, 7x4px and 5x3px: whole device pixels, an odd number along the base. */
+  --_ah: round(4px, var(--win2k-px));
+  --_aw: calc(2 * var(--_ah) - var(--win2k-px));
+  --_bh: round(3px, var(--win2k-px));
+  --_bw: calc(2 * var(--_bh) - var(--win2k-px));
   --_t: 0 0 / 100% var(--win2k-px) no-repeat border-box;
   --_l: 0 0 / var(--win2k-px) 100% no-repeat border-box;
   --_b: 0 100% / 100% var(--win2k-px) no-repeat border-box;
@@ -363,9 +394,10 @@
   --win2k-etched-h: var(--_s) var(--_t), var(--_w) 0 var(--win2k-px) / 100% var(--win2k-px) no-repeat border-box;
   --win2k-etched-v: var(--_s) var(--_l), var(--_w) var(--win2k-px) 0 / var(--win2k-px) 100% no-repeat border-box;
 
-  /* Single-element active and inactive title-bar gradients, honoring --win2k-title-fade and -mid. */
+  /* Single-element active and inactive title-bar gradients, honoring --win2k-title-fade and -mid.
+     Colors from color-mix() would blend in oklab. */
   --win2k-titlebar: linear-gradient(
-    90deg,
+    90deg in srgb,
     var(--sys-title),
     color-mix(
         in srgb,
@@ -376,7 +408,7 @@
     color-mix(in srgb, var(--sys-title-grad) var(--win2k-title-fade), var(--sys-title))
   );
   --win2k-ititlebar: linear-gradient(
-    90deg,
+    90deg in srgb,
     var(--sys-ititle),
     color-mix(
         in srgb,

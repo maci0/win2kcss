@@ -1,24 +1,28 @@
-<!-- title: Copying, logon and other screens | section: Components | description: Flying paper, the logon banner, a startup screen and the blue screen. -->
+<!-- title: Copying, logon and other screens | section: Components | description: Flying paper, the logon banner, a sign-in dialog, a startup screen and the blue screen. -->
 <h2>Copying files</h2>
 <p>The second picture flies from the first to the third. With <code>prefers-reduced-motion</code> it stands between them.</p>
 <x-example name="copying"></x-example>
 <h2>Logon</h2>
 <p>A dialog with a banner. While <code>aria-busy="true"</code> is on the banner, light runs through its strip.</p>
 <x-example name="logon"></x-example>
+<h2>Sign in</h2>
+<p>Push buttons with the <a href="../icons/#sign-in-providers">provider icons</a> at 16 pixels.</p>
+<x-example name="signin"></x-example>
 <h2>Startup</h2>
+<p>The picture and the name grow with the screen.</p>
 <x-example name="startup"></x-example>
 <h2>Blue screen</h2>
 <p>For an error that ends everything. With <code>popover="manual"</code> on it, <code>showPopover()</code> covers the page.</p>
 <x-example name="stop"></x-example>
 <h2>Screen savers</h2>
-<p>A preview monitor for Display Properties, with Starfield, Marquee, and 3D Pipes drawn by <code>screenSaver()</code>. Click Preview to run fullscreen until pointer movement, click, or keypress.</p>
+<p>A preview monitor for Display Properties, with Starfield, Marquee, and 3D Pipes drawn by <code>screenSaver()</code>. While its kind is <code>"none"</code>, the screen shows the desktop color. Click Preview to run fullscreen until pointer movement, click, or keypress.</p>
 <x-example name="screensaver" script></x-example>
 <h2>Classes</h2>
 <dl class="reference">
 <dt><code>win2k-copying</code></dt><dd>Three pictures: from, what, and to.</dd>
 <dt><code>win2k-banner</code></dt><dd>White, with a picture and a name, between title bar and content.</dd>
 <dt><code>win2k-startup</code></dt><dd>A 4:3 screen, up to 640px wide, with a picture, a name and a foot.</dd>
-<dt><code>win2k-startup-foot</code></dt><dd>The gray lower part, for a text and a progress bar.</dd>
+<dt><code>win2k-startup-foot</code></dt><dd>The gray lower part, for a text, a progress bar and a notice in <code>&lt;small&gt;</code>.</dd>
 <dt><code>win2k-stop</code></dt><dd>White text on blue.</dd>
 <dt><code>win2k-monitor</code></dt><dd>Preview monitor container.</dd>
 <dt><code>win2k-monitor-bezel</code></dt><dd>Beveled CRT frame with power indicator.</dd>
@@ -27,4 +31,4 @@
 <dt><code>win2k-monitor-base</code></dt><dd>Monitor foot.</dd>
 <dt><code>win2k-screensaver</code></dt><dd>Fullscreen canvas overlay added by <code>preview()</code>.</dd>
 </dl>
-<p>All of these are in <code>screens.css</code>; only screen savers need a script. The colors are the same in every color scheme.</p>
+<p>All of these are in <code>screens.css</code>; only screen savers need a script. Apart from those of the monitor, the colors are the same in every color scheme.</p>

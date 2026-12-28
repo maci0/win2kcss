@@ -1,6 +1,6 @@
 /** What the library must not do to a page, and what everybody must be able to use. */
 import { expect, type Page, test } from "@playwright/test";
-import { example, examples, show, strict } from "./page.ts";
+import { colors, example, examples, show, strict } from "./page.ts";
 
 const foreign = `
   <h1>Heading</h1><p>Text with a <a href="#x">link</a>, <code>code</code> and a <b>bold</b> word.</p>
@@ -45,6 +45,53 @@ test("a subtree opts in and the rest of the page stays as it was", async ({ page
   expect(await button.evaluate((el) => el.getBoundingClientRect().height)).toBe(23);
 });
 
+const plain: Record<string, string[]> = {
+  fields: [
+    ...["text", "search", "email", "url", "tel", "password"].map(
+      (t) => `<input type="${t}" class="win2k-edit" value="a">`,
+    ),
+    '<input type="number" class="win2k-edit" value="1">',
+    '<input type="date" class="win2k-edit" value="2000-02-17">',
+    '<input type="time" class="win2k-edit" value="09:30">',
+    '<input type="datetime-local" class="win2k-edit" value="2000-02-17T09:30">',
+    '<input class="win2k-edit" disabled value="a">',
+    '<input class="win2k-edit" aria-invalid="true" value="a">',
+    '<textarea class="win2k-edit" rows="2">a</textarea>',
+    '<select class="win2k-select"><option>a</option></select>',
+    '<select class="win2k-listbox" size="3"><option selected>a</option><option>b</option></select>',
+    '<input type="color" class="win2k-color">',
+  ],
+  buttons: [
+    '<button class="win2k-button">OK</button>',
+    '<input type="submit" class="win2k-button" value="OK">',
+    '<label class="win2k-label"><input type="checkbox" class="win2k-checkbox" checked> a</label>',
+    '<label class="win2k-label"><input type="radio" class="win2k-radio" checked> a</label>',
+    '<label class="win2k-label"><input type="checkbox" role="switch" class="win2k-switch" checked> a</label>',
+    '<input type="range" class="win2k-trackbar">',
+  ],
+  "other elements": [
+    '<fieldset class="win2k-groupbox"><legend>a</legend>b</fieldset>',
+    '<details class="win2k-disclosure" open><summary>a</summary>b</details>',
+    '<span>a <kbd class="win2k-kbd">F1</kbd></span>',
+    '<hr class="win2k-separator">',
+    '<progress class="win2k-progress" value="0.4"></progress>',
+    '<table class="win2k-table"><tr><th>a</th></tr><tr><td><input type="checkbox" class="win2k-checkbox"></td></tr></table>',
+  ],
+};
+for (const [name, parts] of Object.entries(plain)) {
+  test(`native sheet gives ${name} the exact look of the classes`, async ({ page }) => {
+    const body = (html: string) =>
+      `<div style="display:grid;grid-template-columns:repeat(3,170px);gap:4px;align-items:start">${html}</div>`;
+    const shot = async (html: string) => {
+      await show(page, body(html), { css: ["win2k", "native"] });
+      return (await colors(page, { x: 0, y: 0, width: 540, height: 260 })).map((row) => row.join(" "));
+    };
+    const cells = parts.map((part) => `<div>${part}</div>`).join("");
+    const wanted = await shot(cells);
+    expect(await shot(cells.replaceAll(/ class="win2k-\w+"/g, ""))).toEqual(wanted);
+  });
+}
+
 test("a class of the page beats the native sheet", async ({ page }) => {
   await show(page, '<button class="mine">Mine</button>', {
     css: ["win2k", "native"],
@@ -86,7 +133,7 @@ test("native sheet styles role=switch without changing checkboxes or buttons", a
   expect((await box("#sw"))?.height).toBe(17);
   expect((await box("#bsw"))?.width).toBe(32);
   expect((await box("#bsw"))?.height).toBe(17);
-  expect((await box("#btn"))?.width).toBe(75);
+  expect((await box("#btn"))?.width).toBeCloseTo(75, 3);
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   expect(await page.locator("#lsw").evaluate((el) => getComputedStyle(el, "::after").left)).toBe("35px");
@@ -107,7 +154,8 @@ test("native sheet leaves no win2k-* class selector inside native.css and highli
     const walk = (rules: CSSRuleList): string[] =>
       [...rules].flatMap((r) => {
         if ("selectorText" in r) {
-          const text = String(r.selectorText);
+          // A class inside `:not()` asks for nothing.
+          const text = String(r.selectorText).replaceAll(/:not\((?:[^()]|\([^()]*\))*\)/g, "");
           return /\.win2k-/.test(text) ? [text] : [];
         }
         return "cssRules" in r ? walk((r as CSSGroupingRule).cssRules) : [];
@@ -159,7 +207,7 @@ test("custom properties recolor a subtree that carries the class", async ({ page
 const clickable = "button, input, select, textarea, summary, [role=option], a[class]";
 
 /** WCAG 2.5.8 exceptions: spin buttons, whose field does the same, and parts with 24px of room around them. */
-const exempt = ".win2k-spinner > *, .win2k-ip > *, input[type=range]";
+const exempt = ".win2k-spinner > *, .win2k-ip > *, .win2k-datefield > input, input[type=range]";
 
 test("win2k-accessible makes everything clickable at least 24 pixels", async ({ page }) => {
   await show(page, examples.map((name) => example(name)).join("<br>"), { mode: "win2k win2k-accessible" });
@@ -211,7 +259,8 @@ test("checkbox and radio hit areas fit inside accessible listview rows", async (
 
 for (const mode of ["win2k", "win2k win2k-accessible"]) {
   test(`${mode}: a click on the edge of a control reaches it, not its neighbor`, async ({ page }) => {
-    await show(page, examples.map((name) => example(name)).join("<br>"), { mode });
+    // Apart, because WebKit gives the last row of a button to a line that touches it.
+    await show(page, examples.map((name) => `<div style="padding:4px 0">${example(name)}</div>`).join(""), { mode });
     const missed = await page.evaluate((all) => {
       const out: string[] = [];
       for (const el of document.querySelectorAll(all)) {

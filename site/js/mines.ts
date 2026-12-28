@@ -24,6 +24,7 @@ const NEIGHBORS = Array.from({ length: TOTAL }, (_, i) => {
 
 const FACES = {
   play: new URL("../icons/face-play.svg", import.meta.url).href,
+  press: new URL("../icons/face-press.svg", import.meta.url).href,
   won: new URL("../icons/face-won.svg", import.meta.url).href,
   lost: new URL("../icons/face-lost.svg", import.meta.url).href,
 };
@@ -52,7 +53,7 @@ export function mines({ field, left, time, again, status }: Parts) {
   let flagCount = 0;
   let coveredCount = TOTAL;
   let focused = 0;
-  let mood: "play" | "won" | "lost" | "" = "";
+  let mood: keyof typeof FACES | "" = "";
 
   const covered = (i: number) => cells[i]?.classList.contains("covered") ?? false;
 
@@ -82,7 +83,7 @@ export function mines({ field, left, time, again, status }: Parts) {
   const label = (i: number, what: string) =>
     cells[i]?.setAttribute("aria-label", `Row ${Math.floor(i / SIZE) + 1}, column ${(i % SIZE) + 1}, ${what}`);
 
-  const face = (next: "play" | "won" | "lost") => {
+  const face = (next: keyof typeof FACES) => {
     if (mood === next) return;
     mood = next;
     if (faceImg) faceImg.src = FACES[next];
@@ -99,6 +100,7 @@ export function mines({ field, left, time, again, status }: Parts) {
     mined = new Set();
     started = 0;
     over = false;
+    field.classList.remove("over");
     flagCount = 0;
     coveredCount = TOTAL;
     focused = 0;
@@ -130,6 +132,7 @@ export function mines({ field, left, time, again, status }: Parts) {
 
   function finish(won: boolean, hit?: number) {
     over = true;
+    field.classList.add("over");
     clearInterval(timer);
     face(won ? "won" : "lost");
     for (const i of mined) {
@@ -146,6 +149,12 @@ export function mines({ field, left, time, again, status }: Parts) {
       }
     }
     if (won) show(left, 0);
+    else
+      for (const [i, cell] of cells.entries()) {
+        if (mined.has(i) || !cell.classList.contains("flag")) continue;
+        cell.className = "cell mine wrong";
+        label(i, "wrong flag");
+      }
     status.textContent = won ? `Cleared in ${shown.get(time)} seconds.` : "That was a mine. The game is over.";
   }
 
@@ -214,33 +223,63 @@ export function mines({ field, left, time, again, status }: Parts) {
   field.replaceChildren(frag);
   reset();
 
+  /** Sinks a covered cell, or the covered neighbors of a number, while a button is down on it. */
+  let down = -1;
+  const press = (i: number) => {
+    if (i === down) return;
+    for (const cell of field.querySelectorAll(".down")) cell.classList.remove("down");
+    down = i;
+    if (i < 0) return;
+    for (const n of covered(i) ? [i] : (NEIGHBORS[i] ?? [])) if (covered(n)) cells[n]?.classList.add("down");
+  };
+
   let hold = 0;
   let held = false;
+  let pressed = -1;
   let lastPointer = "";
   field.addEventListener("pointerdown", (event) => {
     clearTimeout(hold);
     held = false;
     lastPointer = event.pointerType;
-    if (event.pointerType !== "touch") return;
     const i = at(event);
+    if (!over && event.button === 0) {
+      face("press");
+      press(i);
+      pressed = i;
+    }
+    if (event.pointerType !== "touch") return;
     hold = window.setTimeout(() => {
       held = true;
       flag(i);
     }, HOLD);
   });
+  // Dragged on, the press moves along, and the cell under the pointer counts.
+  field.addEventListener("pointermove", (event) => {
+    if (pressed >= 0 && event.pointerType !== "touch") press(at(event));
+  });
   for (const name of ["pointerup", "pointercancel", "pointerleave"]) {
-    field.addEventListener(name, () => clearTimeout(hold));
+    field.addEventListener(name, (event) => {
+      clearTimeout(hold);
+      if (mood === "press") face("play");
+      const i = at(event);
+      const moved = name === "pointerup" && pressed >= 0 && i >= 0 && i !== pressed;
+      press(-1);
+      pressed = -1;
+      if (moved) play(i); // no cell gets a click
+    });
   }
+  const play = (i: number) => {
+    go(i);
+    if (covered(i)) dig(i);
+    else chord(i);
+  };
   field.addEventListener("click", (event) => {
     const i = at(event);
     if (held) {
       held = false;
       return;
     }
-    if (i < 0) return;
-    go(i);
-    if (covered(i)) dig(i);
-    else chord(i);
+    if (i >= 0) play(i);
   });
   field.addEventListener("contextmenu", (event) => {
     event.preventDefault();

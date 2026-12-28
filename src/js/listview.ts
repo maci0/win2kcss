@@ -5,7 +5,7 @@ import { typeahead } from "./list.js";
 
 /** Rows kept above and below the visible ones. */
 const OVERSCAN = 8;
-/** Below this width a list with `compact` shows two lines per row. */
+/** Below this width, scroll bar included, a list with `compact` shows two lines per row. */
 const NARROW = 460;
 const MIN_COLUMN = 24;
 
@@ -40,7 +40,7 @@ export interface ListViewOptions<T> {
 /**
  * Populates an empty `.win2k-listview` (requires `aria-label` and `listview.css`).
  * Supports single selection via pointer, arrows, Home/End, Page Up/Down, and
- * typeahead; switches to two-line `compact` rows below 460 px.
+ * typeahead; switches to two-line `compact` rows below 460px.
  *
  * Fires `win2k:change` (`detail.items`), `win2k:activate` (`detail.item`) on
  * Enter/double-click/tap, and `win2k:resize` (`detail.id`, `detail.width`) on column resize.
@@ -187,7 +187,7 @@ export function listview<T>(
   /** Reads the row height from the sheet and picks the layout. */
   const measure = () => {
     if (!box.clientWidth) return;
-    const small = compact !== undefined && box.clientWidth < NARROW;
+    const small = compact !== undefined && box.offsetWidth < NARROW;
     if (small !== narrow) {
       narrow = small;
       box.classList.toggle("win2k-listview-compact", narrow);

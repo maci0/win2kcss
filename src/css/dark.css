@@ -33,9 +33,14 @@
     --sys-error: #e08888;
     --win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7);
     --_y: #b9c8d6; /* disabled, on the selection */
+    --_done: color-mix(in srgb, var(--sys-sel) 60%, var(--sys-text)); /* progress, 3:1 on the face */
   }
   .win2k-dark {
     color-scheme: dark;
+  }
+  /* The shadow color is lost on a dark window. */
+  .win2k-dark :is(.win2k-thumb-frame, .win2k-infopane-preview) {
+    border-color: var(--sys-hilight);
   }
   /* Light bevel shadow smears disabled text and arrows on dark faces. */
   .win2k-dark :is([class*="win2k-"], button, label):is(:disabled, [aria-disabled="true"], :has(> :disabled)) {
@@ -45,9 +50,9 @@
     filter: none;
   }
   .win2k-dark .win2k-spin-up:is(:disabled, [aria-disabled="true"]) {
-    --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+    --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / var(--_bw) var(--_bh);
   }
   .win2k-dark .win2k-spin-down:is(:disabled, [aria-disabled="true"]) {
-    --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+    --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / var(--_bw) var(--_bh);
   }
 }

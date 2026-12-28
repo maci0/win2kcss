@@ -1,6 +1,6 @@
 /** Every scheme in Display Properties, and any the visitor makes, keeps its text readable. */
 import { expect, test } from "bun:test";
-import { contrast, derive, mix, pack, schemes, unpack } from "../../site/js/schemes.js";
+import { contrast, derive, isDark, mix, pack, schemes, unpack } from "../../site/js/schemes.js";
 
 const pairs: [string, string][] = [
   ["--sys-text", "--sys-face"],
@@ -14,6 +14,7 @@ const pairs: [string, string][] = [
   ["--sys-sel-text", "--sys-sel"],
 ];
 const css = await Bun.file(new URL("../../src/css/tokens.css", import.meta.url)).text();
+const sheet = await Bun.file(new URL("../../src/css/dark.css", import.meta.url)).text();
 const defaults: Record<string, string> = Object.fromEntries(
   [...css.slice(0, css.indexOf("@media")).matchAll(/(--sys-[\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]),
 );
@@ -33,6 +34,17 @@ for (const [name, seeds] of Object.entries(schemes)) {
 test("schemes with light text fade disabled icons, the others keep them embossed", () => {
   expect(derive(schemes.Night as never)["--win2k-disabled"]).toContain("opacity");
   expect(derive(schemes.Pine as never)["--win2k-disabled"]).toBeUndefined();
+});
+
+test("a dark scheme sets every color that dark.css would, so that a color like the standard one is kept", () => {
+  const { Night, Standard } = schemes;
+  if (!Night || !Standard) throw new Error("no such scheme");
+  expect([isDark(Night), isDark(Standard)]).toEqual([true, false]);
+  const seeds = { ...Night, title: Standard.title };
+  expect(derive(seeds)).toMatchObject({ "--sys-title": "#0a246a", "--sys-sel": "#0a246a", "color-scheme": "dark" });
+  const dark = new Set(sheet.match(/--sys-[\w-]+(?=:)/g));
+  for (const name of ["--sys-app-workspace", "--sys-info", "--sys-info-text"]) dark.delete(name);
+  expect([...dark].filter((name) => !(name in derive(seeds)))).toEqual([]);
 });
 
 test("the standard scheme overrides nothing", () => {

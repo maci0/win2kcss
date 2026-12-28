@@ -25,6 +25,9 @@
 .win2k-popup.win2k-listbox {
   max-height: 152px;
 }
+.win2k-popup > .win2k-listbox-item {
+  padding-inline: 4px; /* text under that of the field */
+}
 
 /* Matches `[list]` fields after combo.js strips the `list` attribute. */
 @media (forced-colors: none) {
@@ -41,6 +44,7 @@
 
 .win2k-calendar {
   width: max(190px, 7 * var(--win2k-target) + 2px);
+  max-width: 100%;
   background: var(--sys-window);
   color: var(--sys-window-text);
   cursor: var(--win2k-cursor-arrow, default);
@@ -56,7 +60,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: 30px;
-  padding: 0 5px;
+  padding: 1px 5px 0; /* odd, like the line of text; the buttons are even and move up */
   background: var(--sys-title);
   color: var(--sys-title-text);
   font-weight: 700;
@@ -64,11 +68,12 @@
 .win2k-calendar-title > .win2k-button {
   min-width: max(21px, var(--win2k-target));
   min-height: max(16px, var(--win2k-target));
+  margin-top: -1px;
   padding: 0;
 }
 .win2k-calendar-title > .win2k-button::after {
-  width: 4px;
-  height: 7px;
+  width: var(--_ah);
+  height: var(--_aw);
   background: var(--win2k-arrow-left);
   forced-color-adjust: none;
   content: "";
@@ -85,19 +90,20 @@
 }
 /* Uses --sys-hot because --sys-title is too dark on dark schemes. */
 .win2k-calendar th {
-  height: 14px;
-  padding: 0 0 1px;
-  background: linear-gradient(var(--sys-window-text) 0 0) 100% 100% / 100% var(--win2k-px) no-repeat;
+  height: 13px;
+  padding: 1px 0;
+  background:
+    linear-gradient(90deg, #0000 var(--_from, 0), var(--sys-window-text) 0 var(--_to, 100%), #0000 0) 0 100% / 100%
+    var(--win2k-px) repeat-x; /* repeated, to leave no seam between columns at fractional scales */
   color: var(--sys-hot);
   font-weight: 400;
 }
 /* The line under the names ends 4px from the edges. */
-.win2k-calendar th:first-child,
-.win2k-calendar th:last-child {
-  background-size: calc(100% - 4px) var(--win2k-px);
+.win2k-calendar th:first-child {
+  --_from: 4px;
 }
 .win2k-calendar th:last-child {
-  background-position-x: 0;
+  --_to: calc(100% - 4px);
 }
 
 .win2k-calendar td {
@@ -111,7 +117,7 @@
   color: var(--sys-gray-text);
 }
 .win2k-calendar td[aria-selected="true"] {
-  --_sel: radial-gradient(12px 6px, var(--sys-title) calc(100% - 2 * var(--_aa)), #0000);
+  --_sel: radial-gradient(11.9px 5.9px, var(--sys-title) calc(100% - 2 * var(--_aa)), #0000);
   background-image: var(--_ring, none), var(--_sel);
   color: var(--sys-title-text);
   forced-color-adjust: none;
@@ -121,6 +127,7 @@
 .win2k-calendar-today::before {
   --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='15'%3E%3Cpath d='M20 2.6C14 .7 5 1.4 2.4 5.2.2 9 5 13 12.6 13.3 20 13.5 24.8 10.6 24.6 7 24.4 3.6 19 1.5 12.5 1.4' fill='none' stroke='red' stroke-width='1.5'/%3E%3C/svg%3E");
   background-image: var(--_ring);
+  forced-color-adjust: none; /* no plate behind the text, over the ring */
 }
 .win2k-calendar td:focus-visible {
   outline: 1px dotted currentColor;
@@ -134,17 +141,20 @@
   width: 100%;
   min-height: max(15px, var(--win2k-target));
   margin: 3px 0 0;
-  padding: 0 1px;
+  padding: 0 1px 2px;
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
   font-weight: 700;
+  text-align: start;
   cursor: inherit;
 }
 .win2k-calendar-today::before {
+  flex: none;
   width: 26px;
   height: 15px;
+  margin-block: -1px;
   content: "";
 }
 .win2k-calendar-today:disabled {
@@ -155,18 +165,131 @@
   outline-offset: -1px;
 }
 
+/* ===== Parts of a date ===== */
+
+/*
+ * The parts stand together, and the current one looks selected. Chromium matches no `:focus` here, but gives the
+ * current part an opaque text color of its own. The others inherit one with an alpha of 0.996, so `alpha` in
+ * `currentcolor` tells which part gets the colors of the selection. Without `--_k` none does.
+ */
+.win2k-edit::-webkit-datetime-edit-month-field,
+.win2k-edit::-webkit-datetime-edit-day-field,
+.win2k-edit::-webkit-datetime-edit-week-field,
+.win2k-edit::-webkit-datetime-edit-year-field,
+.win2k-edit::-webkit-datetime-edit-hour-field,
+.win2k-edit::-webkit-datetime-edit-minute-field,
+.win2k-edit::-webkit-datetime-edit-second-field,
+.win2k-edit::-webkit-datetime-edit-ampm-field,
+.win2k-edit::-webkit-datetime-edit-meridiem-field {
+  --_on: rgb(from currentcolor 0 0 0 / calc(1 - var(--_k) * (1 - alpha)));
+  --_b: color-mix(in srgb, var(--_sel), var(--_on));
+  --_t: color-mix(in srgb, var(--_st), var(--_on));
+  --_c: color-mix(
+    in srgb,
+    rgb(from var(--_t) calc(2 * r) calc(2 * g) calc(2 * b) / calc(2 * alpha - 1)),
+    rgb(from currentcolor r g b / calc(var(--_k) * (1 - alpha)))
+  );
+  color-scheme: only light; /* white text on the selection in Chromium's dark mode */
+  outline: 0;
+  border-radius: 0;
+  padding-inline: 0;
+  background-image: linear-gradient(rgb(from var(--_b) calc(2 * r) calc(2 * g) calc(2 * b) / calc(2 * alpha - 1)) 0 0);
+  -webkit-text-fill-color: rgb(from var(--_c) r g b / calc(2 * alpha));
+}
+.win2k-edit:not([type="month"], [type="week"])::-webkit-datetime-edit {
+  padding-inline-start: 1px; /* the first part had it */
+}
+@media (forced-colors: none) {
+  .win2k-edit:enabled::-webkit-datetime-edit {
+    --_k: 300;
+    --_sel: var(--sys-sel);
+    --_st: var(--sys-sel-text);
+    color: color-mix(in srgb, var(--_ink, currentcolor) 99.6%, transparent);
+  }
+  /* Safari matches `:focus`, but the text of every empty part is opaque: it gets the color of a placeholder. */
+  @supports selector(:-webkit-autofill-strong-password) {
+    .win2k-edit:enabled::-webkit-datetime-edit {
+      --_sel: #0000;
+      --_st: color-mix(in srgb, var(--sys-window-text) 54%, var(--sys-window));
+    }
+    .win2k-edit::-webkit-datetime-edit-month-field:focus,
+    .win2k-edit::-webkit-datetime-edit-day-field:focus,
+    .win2k-edit::-webkit-datetime-edit-year-field:focus,
+    .win2k-edit::-webkit-datetime-edit-hour-field:focus,
+    .win2k-edit::-webkit-datetime-edit-minute-field:focus,
+    .win2k-edit::-webkit-datetime-edit-second-field:focus,
+    .win2k-edit::-webkit-datetime-edit-meridiem-field:focus {
+      --_k: 0;
+      --_sel: var(--sys-sel);
+      --_st: var(--sys-sel-text);
+    }
+  }
+}
+/*
+ * Firefox highlights the current part in the colors of the system. The filter looks for exactly that color, drops
+ * single pixels, and takes the box around the rest. How far a pixel in it is from the highlight, on the way to the
+ * system's text color, is the strength of the text. Two shadows, above and below the field and not quite opaque to
+ * tell them from it, bring the colors of the selection.
+ */
+@media (forced-colors: none) {
+  @supports selector(::-moz-range-thumb) {
+    .win2k-edit:is([type^="date"], [type="time"]):focus {
+      filter: drop-shadow(0 calc(-8px * var(--_z, 1)) rgb(from var(--sys-sel-text) r g b / 99.6%))
+        drop-shadow(0 calc(8px * var(--_z, 1)) rgb(from var(--sys-sel) r g b / 99.6%))
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f' x='-1' y='-1' width='3' height='3' primitiveUnits='objectBoundingBox' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 255 -254' result='s'/%3E%3CfeFlood flood-color='Highlight' result='h'/%3E%3CfeBlend mode='difference' in2='s' result='d'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -85 -85 -85 0 2' result='p'/%3E%3CfeMorphology operator='dilate' radius='0 .5'/%3E%3CfeMorphology radius='0 .5'/%3E%3CfeMorphology radius='.009 .03'/%3E%3CfeMorphology operator='dilate' radius='.009 1'/%3E%3CfeMorphology operator='dilate' radius='.3 0'/%3E%3CfeMorphology radius='.3 0' result='c'/%3E%3CfeComposite in='p' operator='in' in2='c'/%3E%3CfeMorphology operator='dilate' radius='1 0'/%3E%3CfeComposite operator='in' in2='c' result='r'/%3E%3CfeFlood flood-color='HighlightText'/%3E%3CfeBlend mode='difference' in2='h'/%3E%3CfeColorMatrix values='-.33 -.33 -.33 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1' result='e'/%3E%3CfeColorMatrix in='d' values='.33 .33 .33 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1' result='g'/%3E%3CfeBlend mode='color-dodge' in='e' in2='g'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComposite operator='in' in2='r' result='t'/%3E%3CfeComposite in='SourceGraphic' in2='s' operator='out' y='-1' height='1.5'/%3E%3CfeMorphology operator='dilate' radius='0 2' y='-1' height='3'/%3E%3CfeComposite operator='in' in2='t' result='t'/%3E%3CfeComposite in='SourceGraphic' in2='s' operator='out' y='.5' height='1.5'/%3E%3CfeMorphology operator='dilate' radius='0 2' y='-1' height='3'/%3E%3CfeComposite operator='in' in2='r' result='b'/%3E%3CfeComposite in='s' in2='r' operator='out'/%3E%3CfeComposite in2='b'/%3E%3CfeComposite in='t'/%3E%3CfeColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 255 0'/%3E%3C/filter%3E%3C/svg%3E#f");
+      scale: 1; /* or Firefox moves the field while the filter loads or is blocked */
+      color-scheme: only light; /* the dark highlight is translucent */
+    }
+    :is(.win2k-datefield, .win2k-spinner) > .win2k-edit:is([type="date"], [type="time"]):focus {
+      background: var(--sys-window);
+    }
+  }
+}
+
 /* ===== Date field ===== */
 
 /* Covers Firefox's native picker button, which cannot be hidden. */
 .win2k-datefield {
   position: relative;
   display: inline-flex;
-  min-width: 100px;
+  min-width: calc(84px + max(16px, var(--win2k-target)));
+  min-height: max(21px, var(--win2k-target));
+  border: var(--win2k-edge) solid transparent;
+  background: var(--win2k-sunken), var(--sys-window);
 }
 .win2k-datefield > .win2k-edit {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   padding-right: 0;
+  border: 0;
+  background: none;
+  appearance: none; /* Android's arrow */
+}
+.win2k-datefield:has(> :disabled) {
+  background-color: var(--sys-face);
+}
+/*
+ * Firefox puts 3px beside every part of a date, and Ladybird rounds the part it highlights. Both keep these styles
+ * to themselves, but not from `zoom`: made `--_z` times smaller, with text as many times larger, neither shows.
+ */
+@supports (not selector(::-webkit-datetime-edit)) and (zoom: 1) {
+  :is(.win2k-datefield, .win2k-spinner) > .win2k-edit:is([type="date"], [type="time"]) {
+    --_z: 20;
+    zoom: calc(1 / var(--_z));
+    padding: calc(1.1px * var(--_z)) 0 calc(0.9px * var(--_z)) calc(3px * var(--_z));
+    font-size: calc(var(--_z) * var(--win2k-font-size));
+  }
+}
+@supports selector(::-moz-range-thumb) and (zoom: 1) {
+  :is(.win2k-datefield, .win2k-spinner) > .win2k-edit:is([type="date"], [type="time"]) {
+    --_z: 100;
+    padding-left: calc(3px * var(--_z) - 3px);
+  }
+}
+/* Android makes room for its arrow. */
+:is(.win2k-datefield, .win2k-spinner) > .win2k-edit::-webkit-date-and-time-value {
+  margin-inline-end: 0;
 }
 :is(.win2k-datefield, .win2k-spinner) > .win2k-edit::-webkit-calendar-picker-indicator {
   display: none;
@@ -174,26 +297,40 @@
 /* So do the buttons of a spinner. */
 .win2k-spinner > .win2k-edit[type="time"] {
   grid-column: 1 / 3;
-  padding-right: 0;
+  padding-right: calc(var(--_sw) + 3px);
+  appearance: none; /* Android's arrow */
+}
+@supports (not selector(::-webkit-datetime-edit)) and (zoom: 1) {
+  .win2k-spinner > .win2k-edit[type="time"] {
+    padding-right: calc(
+      var(--_z) *
+      (var(--_sw) - var(--win2k-font-size))
+    ); /* Ladybird's clock is as wide as the text is high */
+  }
+}
+@supports selector(::-moz-range-thumb) and (zoom: 1) {
+  .win2k-spinner > .win2k-edit[type="time"] {
+    padding-right: calc(var(--_z) * (var(--_sw) - 4px)); /* what is left of Firefox's clock stays below them too */
+  }
+}
+.win2k-edit[type="time"] ~ :is(.win2k-spin-up, .win2k-spin-down) {
+  position: relative; /* above Ladybird's clock */
 }
 .win2k-edit[type="time"]:enabled ~ .win2k-spin-up {
-  box-shadow: 0 1px var(--sys-window);
+  box-shadow: 0 2px var(--sys-window);
 }
 .win2k-edit[type="time"]:disabled ~ .win2k-spin-up {
-  box-shadow: 0 1px var(--sys-face);
-}
-.win2k-datefield > .win2k-edit::-webkit-date-and-time-value {
-  text-align: start;
+  box-shadow: 0 2px var(--sys-face);
 }
 .win2k-datefield > button {
   position: absolute;
-  inset: var(--win2k-edge) var(--win2k-edge) var(--win2k-edge) auto;
+  inset: 0 0 0 auto;
   width: max(16px, var(--win2k-target));
   margin: 0;
   padding: 0;
   border: 0;
   background:
-    var(--win2k-arrow-down) 50% calc(50% - 0.5px) / 7px 4px no-repeat,
+    var(--win2k-arrow-down) 50% calc(50% - 0.5px) / var(--_aw) var(--_ah) no-repeat,
     var(--win2k-frame),
     var(--sys-face);
   color: var(--sys-text);
@@ -205,16 +342,20 @@
   inset: calc(-1 * var(--win2k-edge)); /* a click on the frame counts */
   content: "";
 }
+.win2k-datefield > button:focus-visible {
+  outline: 1px dotted var(--_fc, currentColor);
+  outline-offset: -3px;
+}
 .win2k-datefield > button:active {
   background:
-    var(--win2k-arrow-down) calc(50% + 1px) calc(50% + 0.5px) / 7px 4px no-repeat,
+    var(--win2k-arrow-down) calc(50% + 1px) calc(50% + 0.5px) / var(--_aw) var(--_ah) no-repeat,
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
     var(--sys-shadow);
 }
 .win2k-datefield > button:disabled {
   background:
-    var(--win2k-arrow-down) 50% calc(50% - 0.5px) / 7px 4px no-repeat,
-    var(--_lit-down) calc(50% + 1px) calc(50% + 0.5px) / 7px 4px no-repeat,
+    var(--win2k-arrow-down) 50% calc(50% - 0.5px) / var(--_aw) var(--_ah) no-repeat,
+    var(--_lit-down) calc(50% + 1px) calc(50% + 0.5px) / var(--_aw) var(--_ah) no-repeat,
     var(--win2k-frame),
     var(--sys-face);
   color: var(--sys-gray-text);
@@ -224,21 +365,22 @@
 
 /* Four inputs with dots between them, in one field. */
 .win2k-ip {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 1fr repeat(3, 6px 1fr); /* whole pixels, whatever the width of a dot */
   align-items: center;
-  width: max(110px, 4 * var(--win2k-target) + 20px);
+  width: max(110px, 4 * var(--win2k-target) + 26px);
   min-height: max(21px, var(--win2k-target));
-  padding: 0 2px;
+  padding: 0 2px 2px;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), var(--sys-window);
   color: var(--sys-window-text);
+  text-align: center;
   cursor: var(--win2k-cursor-text, text);
 }
 .win2k-ip > input {
-  flex: 1;
   align-self: stretch;
-  width: 0;
-  min-width: var(--win2k-target);
+  width: 100%;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -246,17 +388,19 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: center;
+  text-align: inherit;
   cursor: inherit;
+}
+.win2k-ip > :disabled {
+  opacity: 1; /* iOS fades it */
 }
 .win2k-ip:has(> :disabled) {
   background-color: var(--sys-face);
   color: var(--sys-gray-text);
 }
-@media (pointer: coarse) {
+@supports (-webkit-touch-callout: none) {
   .win2k-ip {
-    width: max(110px, 4 * var(--win2k-target) + 28px);
-    font-size: 16px;
+    font-size: 16px; /* like win2k-edit */
   }
 }
 
@@ -293,7 +437,7 @@
   white-space: nowrap;
 }
 .win2k-file:where(:not(:has(> :disabled))):active > .win2k-button {
-  padding: 2px 9px 0 11px;
+  padding: 1px 9px 1px 11px;
   background: var(--win2k-pressed), var(--sys-face);
 }
 .win2k-file:has(> :focus-visible) > .win2k-button {
@@ -319,7 +463,7 @@
   justify-content: center;
   gap: 6px;
   min-height: 80px;
-  padding: 10px;
+  padding: 11px 10px 10px;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), var(--sys-window);
   color: var(--sys-window-text);
@@ -353,19 +497,57 @@
   .win2k-combo {
     padding-right: 19px;
     border-color: ButtonBorder;
-    background: var(--win2k-arrow-down) right 5px center / 7px 4px no-repeat Field;
-    color: FieldText;
+    background: var(--win2k-arrow-down) right 5px center / var(--_aw) var(--_ah) no-repeat var(--sys-window);
+    color: var(--sys-window-text);
     forced-color-adjust: none;
   }
-  .win2k-combo:disabled {
-    color: GrayText;
+  .win2k-ip,
+  .win2k-datefield,
+  .win2k-file > * {
+    border-color: ButtonBorder;
+  }
+  .win2k-datefield > button {
+    --win2k-frame: var(--_d) var(--_l);
+  }
+  .win2k-datefield > button:active {
+    background:
+      var(--win2k-arrow-down) calc(50% + 1px) calc(50% + 0.5px) / var(--_aw) var(--_ah) no-repeat,
+      var(--win2k-frame),
+      var(--sys-face);
+  }
+  .win2k-datefield > button:disabled {
+    --_d: linear-gradient(GrayText 0 0);
+    background-image: var(--win2k-arrow-down), none, var(--_d);
+  }
+  :is(.win2k-ip, .win2k-datefield):hover:where(:not(:has(> :disabled))) {
+    border-color: Highlight;
+  }
+  .win2k-datefield:has(> :disabled),
+  .win2k-file:has(> :disabled) > * {
+    border-color: GrayText;
+  }
+  .win2k-datefield > .win2k-edit:focus-visible {
+    outline: 0;
+  }
+  :is(.win2k-ip, .win2k-datefield):has(> :focus-visible) {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+  .win2k-calendar th {
+    forced-color-adjust: none;
   }
   .win2k-calendar td[aria-selected="true"] {
     --sys-title: Highlight;
     --sys-title-text: HighlightText;
   }
-  .win2k-calendar-today:focus-visible {
-    outline: 2px solid Highlight;
+  .win2k-file:has(> :focus-visible) > .win2k-button,
+  .win2k-drop:has(> :focus-visible) {
+    border-color: Highlight;
+    outline: 3px solid Highlight; /* meets the border */
+  }
+  .win2k-file:hover:has(> :enabled) > *,
+  .win2k-drop:hover:has(> :enabled) {
+    border-color: Highlight;
   }
   .win2k-file:active > .win2k-button {
     background: ButtonFace;

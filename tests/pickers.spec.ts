@@ -123,7 +123,7 @@ test.describe("date field", () => {
 
   test("drops a calendar and takes the day", async ({ page }) => {
     await button(page).click();
-    const [field, box] = [await page.locator("#ex-date").boundingBox(), await popup(page).boundingBox()];
+    const [field, box] = [await page.locator(".win2k-datefield").boundingBox(), await popup(page).boundingBox()];
     expect(box?.y).toBe((field?.y ?? 0) + (field?.height ?? 0));
     expect(box?.x).toBe((field?.x ?? 0) + 4);
     expect([Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)]).toEqual([192, 155]);
@@ -181,6 +181,13 @@ test.describe("combo box", () => {
     const box = await list(page).boundingBox();
     expect([box?.x, box?.y, box?.width]).toEqual([field.x, field.y + field.height, field.width]);
     await expect(marked(page)).toHaveText("regedit");
+    // Under the text of the field: a 2px edge and 3px of padding.
+    const text = await marked(page).evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().left;
+    });
+    expect(text).toBeCloseTo(field.x + 5, 1);
     await list(page).getByText("mspaint").click();
     await expect(list(page)).toHaveCount(0);
     await expect(input(page)).toBeFocused();

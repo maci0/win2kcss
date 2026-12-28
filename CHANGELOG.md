@@ -2,6 +2,106 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- Icons: 30 sign-in providers (`brand-google`, `brand-github`, `brand-gitlab`, and others) and `cards`; 205 in all. The docs show the providers in a sign-in dialog.
+- `win2k-startup-foot`: a notice in `<small>` at the lower left.
+
+### Changed
+
+- Icons: more detail at 32px, and a second drawing in whole pixels at 16px for every icon, sharp at every display scale. Safari no longer shows a soft, shrunken 32px drawing on dense screens.
+- `win2k-startup`: the picture and the name grow with the screen, the picture by whole icon sizes and not below 190px; the progress bar keeps its colors in every scheme, and a name over two lines is centered.
+- `win2k-monitor`: a CRT with a recessed bezel, buttons, a neck, and a foot.
+- `analogClock()`: raised hour marks on whole pixels and beveled hands. `timeZoneMap()`: real coastlines, with the band over the land.
+- `screenSaver()`: shaded pipes with joints, round stars, and full resolution in `preview()` on dense screens. While the kind is `"none"`, the canvas is clear and shows `--sys-desktop`.
+- Menus with pictures: the text of every item starts at the same place.
+- Labelled switches stand 4px apart, like check boxes.
+- `win2k-taskbar`: window buttons narrower than 48px show only the icon, two always have room, and Quick Launch hides what does not fit.
+- `win2k-infopane`: at most 55% of the width. The Open and Font dialogs move their buttons below the fields on narrow screens.
+- `win2k-taskbar`: in two or more rows, the window buttons share the rows so that all fit, and the tray fills the height. Their widths are whole pixels. On touch screens, buttons that do not fit get another row; elsewhere the bar scrolls.
+- `tile()`: no tile is narrower than 160px, so on a phone windows keep their titles.
+- Touch screens: fields have the text size of their labels. On iOS they keep 16px, because it zooms in on smaller text.
+- `desktop()`: a click on the desktop or one of its icons leaves no window active, as in Windows.
+- A double click no longer selects the text of list, tree, and header items.
+- Text of buttons, menus, tabs, fields, lists, trees, and tables stands on the pixel row Windows 2000 used. The fallback fonts take the line metrics of Tahoma through `@font-face` rules in `tokens.css`, so it also does without Tahoma.
+- `win2k-gauge`: the meter grows with its box and lights more segments, whole ones only.
+- `win2k-fields`: labels share a baseline with their controls; those without text are centered. A long label wraps and leaves its field at least 60px.
+- `win2k-segmented`: segments that do not fit go to a second row. They ran over each other.
+- Lists of the Font dialog and of `win2k-simple-combo` show whole rows.
+- Docs: code wraps with a hanging indent, names of up to 20 characters stay whole, and reference tables stack in narrow columns instead of scrolling sideways.
+- `win2k-datefield`: the border surrounds the field and its button, so an error frame does too. A date takes the room of plain text in every browser, and its current part has the colors of a selection. In Firefox a filter replaces the system's highlight; where a policy blocks `data:` images, the highlight stays. With a larger target size it grows with its button. As in Windows, no dotted ring surrounds it, except on touch screens.
+- `win2k-edit`: a number field shows no arrows of the browser (`win2k-spinner` has its own), a search field has a clear button like the close button of a window, except in Firefox, and placeholders have one color in every browser. The current part of a date has the colors of a selection, with `pickers.css` or `native.css` and without `win2k-datefield` too.
+- `native.css` covers `datetime-local`, `month`, and `week` fields, and the current part of a date.
+- `win2k-paper`: the margin is dotted in Ladybird too.
+- The fallback fonts cover Roboto and Helvetica, so text also stands on the right pixel row on Android and iOS.
+- Demo desktop: redrawn cards in Solitaire, new proportions in Paint, Character Map, Mines, Display Properties, and Date/Time; Mines marks wrong flags, a pressed cell looks open, the press follows the pointer, a held number presses the covered cells around it, and mines are outlined on dark cells; larger targets on touch screens in Character Map and Paint; Date/Time opens with today selected; the dark schemes load `dark.css`.
+
+### Fixed
+
+- Arrow heads are whole and symmetric at every zoom step and display scale.
+- Forced colors: pressed, focused, and selected states of combo boxes, spinners, date fields, partitions, thumbnails, header buttons, and tool buttons.
+- Fields with a `list` attribute look like the other combo boxes in forced colors.
+- Text of list view headers and cells, spinner halves, and table rows line up at 0, 24, and 36px targets.
+- `win2k-console`: one line high without text.
+- `listview()`: the width of the box decides about the two-line rows. A scroll bar one pixel wider, as in Firefox, switched to them earlier.
+- Calendar: the ring beside "Today" keeps its width beside long text, a stray pixel on the selected day, gaps in the line under the weekdays at fractional scales, and the ring around today in forced colors.
+- Safari: date fields were 2px higher than other fields, and disabled dates kept a lighter gray than other disabled text with `win2k-accessible`.
+- Chromium: plain time fields were 3px higher than other fields.
+- `win2k-spinner`: a time field without a set width no longer covers its "AM" with the buttons.
+- Chrome on macOS and Android: scroll bars have their arrow buttons.
+- Android: date and time fields no longer show the arrow of the browser beside or under their own buttons, and their text starts where other text does. On iOS it is no longer centered.
+- Firefox: the thumb of scroll bars is gray and shows on every background. It had the color of the face, faint on white and invisible on a dialog wherever scroll bars lie over the content, as on Windows 11 and macOS.
+- `native.css` and `win2k-listbox` on a `<select multiple>`: the selected row of a focused list is readable in dark schemes, disabled rows and lists are gray, rows grow with the target size, Firefox shows one focus ring, group headings are upright, and Firefox on macOS shows the scroll bar of other lists.
+- `native.css`: text fields are 21px high like `win2k-edit`, not 27px, `<hr>` is as wide as the fields, and table cells with a check box have the padding of the class. Every element now has the exact look of its class.
+- Fields the browser filled in keep their edge, colors, and drop-down button. Every browser takes the background pictures of such a field and gives it a color of its own.
+- `win2k-select`: the open list highlights one row, not also the current one, while you move with the keys; the rows of a group are indented; Safari shows no shadow, headings like those of Chromium, and no ellipsis.
+- Safari: selected text stands on `--sys-sel`. It was paler.
+- The current part of a date takes `--sys-sel-text`, so it is readable on a light `--sys-sel`. In Firefox it has the colors of a selection in dark schemes too.
+- Safari: a date without a value shows in the color of a placeholder.
+- Dates and times stand on the row of the text in drop-down lists on sharp screens too. They were half a pixel lower.
+- iOS: text keeps its size when the phone is turned.
+- `win2k-tooltip` in running text stays one box instead of breaking over two lines.
+- `win2k-listview`: the name of a file stays beside its picture in a narrow list.
+- Demo desktop: Character Map has its 16 columns beside the wider scroll bar of Firefox.
+- iOS: radio buttons are no longer clipped to a circle, color swatches are square, slider thumbs cast no shadow, and disabled sliders, color fields, and IP address fields no longer fade.
+- Phones that also take a pen: 36px targets in Firefox, which reports a fine pointer there.
+- `win2k-media`: when the bar wraps, the volume stays beside its button.
+- Tooltips, balloons, and callouts take their border from `--sys-info-text`, which shows in dark schemes.
+- `win2k-dark`: frames of thumbnails and previews are visible, and progress bars and switches have 3:1 contrast on the face.
+- Title bar gradients blend in sRGB, as Windows drew them. Browsers blend colors from `color-mix()` in Oklab.
+- Forced colors: dividers in dialogs, gray disabled buttons, fields, file fields, and trackbars, one focus ring for every field, and drop-down lists with the height, text, and arrow of the other combo boxes.
+- Forced colors: tool buttons and `win2k-place` are flat until hovered; lists, headings, and panes share one line instead of stacking two; every field, button, and menu title gets the same frame under the pointer; text stands on the same pixels as in the standard look; the line under the title of `win2k-infopane` shows; the Start button looks pressed while its menu is open.
+- Forced colors in Firefox: group boxes keep their frames, and menus, combo boxes, tools, and segments use the colors of the parts they draw. File fields, grippers, and the lines above details and wizard buttons have the color of other fields and lines, and a focused drop-down list shows its focus. Chromium: the calendar icon of a plain date field shows on black.
+- Forced colors: one line, not two, between tabs, segments, title bar buttons, the halves of split buttons, and a title bar and the frame below it; the selected tab opens into its page; displays, swatches, color fields, and sliders have the same edge on every side; `win2k-monitor` keeps its colors.
+- Forced colors: buttons, tools, menu titles, and lists show focus as one solid ring; the highlight of a menu item stays inside the menu frame; what is on and disabled turns gray; pressed drop-down and spin buttons keep their lines; file, date, and color fields get the frame under the pointer.
+- The "Browse..." button of `win2k-file` gets the frame of a focused button.
+- Focus rings stay off the icons of taskbar buttons, the arrow of a pressed split button, and the names in `win2k-places`.
+- Dragging over `win2k-partition` no longer selects its text.
+- `win2k-pie`: the outline takes the frame color of the scheme, as the legend does. Forced colors: a line below the strip of `win2k-partition`, which can be as dark as the window.
+- Underlines run through descenders, so the line of an access key like "g" or "p" shows.
+- Forced colors: the Start menu stands where it does in the standard look, the line above the buttons of `win2k-wizard` is as thick as other dividers, and a window, whose title bar shows that it is active, gets no focus ring. Demo desktop: cells in Mines and colors in Paint have single lines.
+- Pressed check boxes and radio buttons turn gray, pressed column headings move their text, and pressed menu titles sink.
+- `win2k-tip`: the buttons stay on the right when they wrap.
+- `<hr class="win2k-separator">` outside menus is as wide as the fields and stands 7px from its neighbors.
+- Text areas show whole rows.
+- `win2k-graph`: lines at 0 and at the maximum have full strength.
+- The strip of `win2k-partition` and the outline of `win2k-monitor` are sharp at every zoom step and position.
+- Docs: long code is no longer cut off on paper, code that fits never gets a scroll bar, and deeply nested code keeps its hanging indent on phones. Topics always have a scroll bar, as in HTML Help, so lines break at the same place on every page. The scroll bar of the contents no longer covers the longest title, and on narrow screens the contents show one scroll bar and boxes level with their titles.
+- A title bar too narrow for its buttons cuts the icon instead of the close button.
+- `win2k-tree`: in rows taller than 16px, the line of a branch starts at the icon of its parent, not 4 to 14px below it.
+- Firefox and Safari: a window as narrow as its content, like a palette with `min-width: min-content`, keeps its title instead of cutting 12px off it.
+- Safari: the thumb of a scroll bar is at least 17px long, as in Chrome. In long lists it was a line or missing.
+- `win2k-select`: a focused list fills its value also after a click, in every browser, and not while its list is open, as in Windows.
+- Title bars fade under their buttons when the title leaves no room before them, instead of changing color in a step. The title of `win2k-palette` stands level with its button at 24 and 36px targets.
+- `win2k-stop` in a page: the space below the text equals that above it.
+- `win2k-fields`: a button stands level with the list or field beside it at 24 and 36px targets, not 1 or 2px lower.
+- `win2k-ip`: the four parts have equal widths in whole pixels, whatever the width of a dot.
+- Ladybird: `win2k-gauge` shows its segments; group boxes in columns are no longer 2px higher than elsewhere; the browser's clock stays off the buttons of a time field, and its text starts where that of other fields does; the text of lists stays centered at 24 and 36px targets; short text in `win2k-details` does not scroll; text in its box stands on 13px lines, as elsewhere; the pattern on a held slider is sharp at every position, and what follows `win2k-trackbar` is no longer 2px higher.
+- `taskbar()`: rows follow the pointer with larger targets too, and `win2k:resize` reports the real height.
+- Demo desktop: the keys of Calculator, the columns of Solitaire at every window size, and the gaps in the score of Mines are equal to the pixel. The tools of Paint stand on whole pixels. Tiled windows cover the desktop, Date/Time fits a phone 760px high, a low Components window shows its list on phones, and the columns of Trash and Disk Defragmenter keep their widths when the contents change.
+
 ## 0.14.0 - 2026-12-27
 
 ### Changed

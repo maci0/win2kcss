@@ -45,7 +45,9 @@ const workersFor = (part: string) => Number(process.env.PLAYWRIGHT_WORKERS) || (
 
 const command = (part: string) => {
   const workers = workersFor(part);
-  const test = ["node", "node_modules/@playwright/test/cli.js", "test", `--project=${part}`, ...args];
+  const run = ["node", "node_modules/@playwright/test/cli.js", "test", `--project=${part}`, ...args];
+  const display = ["xvfb-run", "--auto-servernum", "--server-args=-screen 0 1920x2160x24"];
+  const test = part === "firefox" ? [...display, ...run] : run;
   if (inImage) return test;
   return [
     ...["docker", "run", "--rm", "--init", "--ipc=host", "--network=none", `--cpus=${workers}`],

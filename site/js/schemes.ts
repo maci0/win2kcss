@@ -119,9 +119,12 @@ function readable(color: string, text: string, ...on: string[]) {
   return text;
 }
 
-/** The properties that differ from the defaults of the library. */
+/** Light text on dialogs and in windows, as `win2k-dark` expects. */
+export const isDark = ({ face, window }: Seeds) => ink(face) === "#ffffff" && ink(window) === "#ffffff";
+
+/** The properties that differ from the defaults of the library, or all of them where `dark.css` has its own. */
 export function derive(seeds: Seeds): Record<string, string> {
-  const standard = schemes.Standard as Seeds;
+  const standard: Partial<Seeds> = isDark(seeds) ? {} : (schemes.Standard as Seeds);
   const { desktop, face, title, titleGrad, ititle, ititleGrad, window } = seeds;
   const colors: Record<string, string> = {};
   if (desktop !== standard.desktop) colors["--sys-desktop"] = desktop;
@@ -170,7 +173,9 @@ export function derive(seeds: Seeds): Record<string, string> {
     if (ink(window) === "#ffffff") colors["color-scheme"] = "dark";
   }
   if (Object.keys(colors).some((name) => name !== "--sys-desktop")) {
-    colors["--sys-hot"] = readable(title, ink(window), window, face);
+    // On dark windows the lighter title color keeps its hue; the darker one would fade to gray.
+    const text = ink(window);
+    colors["--sys-hot"] = readable(text === "#ffffff" ? titleGrad : title, text, window, face);
   }
   return colors;
 }

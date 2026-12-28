@@ -243,7 +243,7 @@ export function dateField(root: HTMLElement, { signal }: { signal?: AbortSignal 
     else button.setAttribute("tabindex", prevTab);
   });
   const days = calendar(popup, { signal });
-  dropFrom(popup, input, { signal, indent: 4 });
+  dropFrom(popup, root, { signal, indent: 4 });
 
   button.popoverTargetElement = popup;
   button.tabIndex = -1; // The field does the same with the keyboard.

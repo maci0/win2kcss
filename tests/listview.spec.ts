@@ -169,7 +169,7 @@ test("a narrow list has two lines per row", async ({ page }) => {
   ];
   expect(name && second && second.y > name.y).toBe(true);
   await box(page).evaluate((el) => {
-    el.style.width = "500px";
+    el.style.width = "460px"; // the scroll bar does not count
   });
   await expect(page.locator(".win2k-header")).toBeVisible();
   expect((await row.boundingBox())?.height).toBe(17);

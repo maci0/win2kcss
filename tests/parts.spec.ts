@@ -328,6 +328,29 @@ test.describe("windows in a window", () => {
   });
 });
 
+test("tiles have room for a title on a phone", async ({ page }) => {
+  await show(page, '<div class="win2k-desktop"></div>', { csp: strict });
+  const tiles = (count: number, direction: string) =>
+    page.evaluate(
+      async ([n, way]) => {
+        const { tile } = await import(`${location.origin}/js/tile.js`);
+        const root = document.querySelector(".win2k-desktop") as HTMLElement;
+        Object.assign(root.style, { width: "390px", height: "600px" });
+        root.innerHTML =
+          `<div class="win2k-window"><div class="win2k-titlebar"><button class="win2k-maximize"></button></div></div>`.repeat(
+            Number(n),
+          );
+        const windows = [...root.children] as HTMLElement[];
+        tile(windows, way);
+        return windows.map((win) => [win.offsetLeft, win.offsetTop, win.offsetWidth, win.offsetHeight].join(" "));
+      },
+      [count, direction] as const,
+    );
+  expect(await tiles(3, "vertical")).toEqual(["0 0 390 300", "0 300 195 300", "195 300 195 300"]);
+  expect(await tiles(2, "vertical")).toEqual(["0 0 195 600", "195 0 195 600"]);
+  expect((await tiles(9, "horizontal")).every((rect) => rect.split(" ")[2] === "195")).toBe(true);
+});
+
 test("tiles more than three windows in a grid without gaps", async ({ page }) => {
   await show(page, '<div class="win2k-desktop"></div>', { csp: strict });
   const area = await page.evaluate(async () => {
@@ -362,6 +385,12 @@ test("a palette has the title bar and close button of a tool window", async ({ p
   ]);
 });
 
+test("a palette as narrow as its content keeps its title with 24px targets", async ({ page }) => {
+  await show(page, `<div class="win2k win2k-accessible">${example("palette")}</div>`);
+  const cut = await page.locator(".win2k-titlebar-text").evaluate((title) => title.scrollWidth - title.clientWidth);
+  expect(cut).toBe(0);
+});
+
 test("a pie shows the used part", async ({ page }) => {
   await show(page, '<div class="win2k-pie"></div>', { csp: strict, head: "" });
   const at = async (used: number, x: number, y: number) => {
@@ -381,6 +410,16 @@ test("a pie shows the used part", async ({ page }) => {
   expect(await at(0.75, 40, 20)).toBe(blue);
   expect(await at(0.75, 100, 20)).toBe(magenta);
   expect(await at(1, 100, 20)).toBe(blue);
+});
+
+test("the outline of a pie takes the frame color of the scheme", async ({ page }) => {
+  await show(page, '<div class="win2k-pie" style="--sys-frame: #fff"></div>');
+  const box = await page.locator(".win2k-pie").boundingBox();
+  const [x, y] = [(box?.x ?? 0) + 70, box?.y ?? 0];
+  for (const line of [0, 55, 65]) {
+    const [row = []] = await colors(page, { x, y: y + line, width: 1, height: 1 });
+    expect(row[0], `line ${line}`).toBe("255,255,255");
+  }
 });
 
 test("a disk map draws one path per kind", async ({ page }) => {
@@ -417,6 +456,115 @@ test("nothing moves with prefers-reduced-motion", async ({ page }) => {
   expect(await names()).toEqual(["win2k-fly", "win2k-glide", "win2k-glide", "win2k-rise"]);
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await names()).toEqual([]);
+});
+
+test("a startup screen scales its picture and name, and keeps its colors in every scheme", async ({ page }) => {
+  await show(page, plain(example("startup")));
+  const screen = page.locator(".win2k-startup");
+  const look = (width: number) =>
+    screen.evaluate((el, w) => {
+      el.style.maxWidth = `${w}px`;
+      const picture = el.querySelector("img")?.getBoundingClientRect();
+      const name = el.querySelector("span");
+      const foot = el.querySelector(".win2k-startup-foot")?.getBoundingClientRect();
+      const top = el.getBoundingClientRect().top;
+      return {
+        picture: [picture?.width, picture?.height],
+        name: Number.parseFloat(name ? getComputedStyle(name).fontSize : ""),
+        foot: (foot?.top ?? 0.5) - top,
+      };
+    }, width);
+  const large = await look(640);
+  expect(large).toEqual({ picture: [128, 128], name: 36, foot: 374 });
+  const small = await look(320);
+  expect(small.picture).toEqual([64, 64]);
+  expect(small.name).toBeCloseTo(19.2);
+  expect((await look(180)).picture).toEqual([0, 0]);
+
+  const paint = () => page.locator(".win2k-progress").evaluate((el) => getComputedStyle(el).backgroundImage);
+  const fill = () =>
+    page.locator(".win2k-progress").evaluate((el) => getComputedStyle(el).getPropertyValue("--win2k-progress"));
+  const light = [await paint(), await fill()];
+  await show(page, plain(example("startup")), { css: ["win2k", "dark"], mode: "win2k win2k-dark" });
+  expect([await paint(), await fill()]).toEqual(light);
+});
+
+for (const [mode, gap] of [
+  ["win2k", -1],
+  ["win2k win2k-accessible", 0],
+] as const) {
+  test(`buttons stand level with the fields beside them: ${mode}`, async ({ page }) => {
+    await show(page, plain(example("filedlg")), { mode, csp: strict });
+    const gaps = await page.locator(".win2k-fields > .win2k-button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const before = button.previousElementSibling;
+        const field = before?.matches("datalist") ? before.previousElementSibling : before;
+        return button.getBoundingClientRect().top - (field?.getBoundingClientRect().top ?? 0);
+      }),
+    );
+    expect(gaps).toEqual([gap, 0]);
+  });
+}
+
+test("a long name on a startup screen has centered lines", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-startup" style="width:400px"><span>A name of a program that takes two lines</span>
+<div class="win2k-startup-foot">Starting up...</div></div>`,
+  );
+  const [box, ...lines] = await page.locator(".win2k-startup").evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.querySelector("span") as Element);
+    return [el.getBoundingClientRect(), ...range.getClientRects()].map((r) => [r.left, r.right]);
+  });
+  expect(lines).toHaveLength(2);
+  for (const [left = 0, right = 0] of lines) {
+    expect(left - (box?.[0] ?? 0)).toBeGreaterThanOrEqual(10);
+    expect(Math.abs(left + right - (box?.[0] ?? 0) - (box?.[1] ?? 0))).toBeLessThan(12);
+  }
+});
+
+test("long and missing texts leave a component its shape", async ({ page }) => {
+  const long = "A label with more words than there is room for";
+  const size = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => [r.width, r.height]));
+  await show(
+    page,
+    `<div class="win2k-fields" style="width:200px"><label>${long}</label><input class="win2k-edit"></div>
+<div class="win2k-fields" style="width:200px"><label>${"x".repeat(60)}</label><input class="win2k-edit"></div>
+<div class="win2k-fields" style="width:max-content"><label>${long}</label><input class="win2k-edit" style="width:60px"></div>
+<div style="width:200px"><div class="win2k-segmented">${`<button class="win2k-segment">Some words</button>`.repeat(4)}</div></div>
+<pre class="win2k-console" style="width:200px"></pre>
+<pre class="win2k-console" style="width:200px">C:\\&gt;</pre>
+<div class="win2k-calendar" style="width:190px"><button class="win2k-calendar-today">${long}</button></div>`,
+  );
+  expect((await size(".win2k-edit")).map(([width]) => width)).toEqual([60, 60, 60]);
+  const [first, second, third] = await size("label");
+  expect(first?.[1]).toBeGreaterThan(20);
+  expect(second?.[1]).toBeGreaterThan(20);
+  expect(third?.[1]).toBeLessThan(20);
+  const [strip] = await size(".win2k-segmented");
+  expect(strip?.[0]).toBeLessThanOrEqual(200);
+  expect(
+    await page.locator(".win2k-segment").evaluateAll((all) => all.every((el) => el.scrollWidth <= el.clientWidth)),
+  ).toBe(true);
+  const [empty, line] = await size(".win2k-console");
+  expect(empty).toEqual(line);
+  expect(await page.locator(".win2k-calendar-today").evaluate((el) => getComputedStyle(el, "::before").width)).toBe(
+    "26px",
+  );
+});
+
+test("a blue screen in the page has the same space above and below its text", async ({ page }) => {
+  await show(page, plain(example("stop")), { csp: strict });
+  const [above, below] = await page.locator(".win2k-stop").evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const [first, last] = [el.firstElementChild, el.lastElementChild].map((child) => child?.getBoundingClientRect());
+    return [(first?.top ?? 0) - box.top, box.bottom - (last?.bottom ?? 0)];
+  });
+  expect(below).toBe(above);
 });
 
 test("a blue screen covers the page as a popover", async ({ page }) => {

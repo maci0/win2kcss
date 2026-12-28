@@ -50,9 +50,9 @@
 
 /* A flat triangle, 7x4px. */
 .win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort] > button::after {
-  width: 7px;
-  height: 4px;
-  margin-left: 9px;
+  width: var(--_aw);
+  height: var(--_ah);
+  margin: 0 0 2px 9px;
   color: var(--sys-gray-text);
 }
 .win2k-xp :is(.win2k-header-item, .win2k-table th)[aria-sort="ascending"] {
@@ -100,6 +100,10 @@
     --win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7);
   }
   .win2k-xp .win2k-listview :is(.win2k-header-item, .win2k-table th)[aria-sort] {
-    border-image: none;
+    border-image-source: none;
+  }
+  .win2k-xp .win2k-table th[scope="rowgroup"] {
+    --sys-title-grad: CanvasText;
+    forced-color-adjust: none;
   }
 }

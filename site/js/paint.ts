@@ -150,7 +150,7 @@ export function paint(win: HTMLElement, helpers: { about: () => unknown; close: 
   for (const hex of PALETTE) {
     const swatch = document.createElement("button");
     swatch.type = "button";
-    swatch.className = "paint-swatch";
+    swatch.className = "win2k-sunken paint-swatch";
     swatch.style.backgroundColor = hex;
     swatch.setAttribute("aria-label", `Color ${hex}`);
     swatch.addEventListener("click", () => {

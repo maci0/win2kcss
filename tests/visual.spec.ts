@@ -11,6 +11,9 @@ const layout = `<style>
   figure { margin: 0 0 12px }
   figure:has(dialog, .win2k-desktop, .win2k-wizard) { max-width: 495px }
   .win2k-filedlg { width: 490px }
+  /* Playwright does not stop what moves inside a progress bar. */
+  .win2k-progress::-webkit-progress-bar { animation: none !important }
+  .win2k-progress::-moz-progress-bar { animation: none !important }
 </style>`;
 const figures = (names: string[]) =>
   names.map((name) => `<figure>${example(name).replaceAll('"icons/', '"/icons/')}</figure>`).join("\n");

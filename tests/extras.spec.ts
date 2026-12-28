@@ -334,22 +334,29 @@ test("the volume control opens, tells its state and closes", async ({ page }) =>
 
 test("a gauge lights whole segments, and at least one above zero", async ({ page }) => {
   const levels = [0, 3, 32, 55, 100];
-  const gauge = (value: number) => `<div class="win2k-gauge"><meter value="${value}" max="100"></meter>${value}%</div>`;
-  await show(page, `<div style="display: flex; gap: 8px">${levels.map(gauge).join("")}</div>`);
+  const gauge = (value: number, height = 62) =>
+    `<div class="win2k-gauge" style="height:${height}px"><meter value="${value}" max="100"></meter>${value}%</div>`;
+  const all = levels.map((value) => gauge(value)).join("");
+  await show(page, `<div style="display: flex; gap: 8px">${all}${gauge(100, 124)}</div>`);
   const lit: number[] = [];
   for (const meter of await page.locator("meter").all()) {
     const box = await meter.boundingBox();
     if (!box) throw new Error("no meter");
     // The left column, and the right one.
     const columns = [4, 28].map(async (x) => {
-      const rows = await colors(page, { x: Math.round(box.x) + x, y: Math.round(box.y), width: 1, height: 30 });
+      const rows = await colors(page, {
+        x: Math.round(box.x) + x,
+        y: Math.round(box.y),
+        width: 1,
+        height: Math.round(box.height),
+      });
       return rows.filter(([color], i) => color === "0,255,0" && rows[i - 1]?.[0] !== color).length;
     });
     const [left = -1, right] = await Promise.all(columns);
     expect(left).toBe(right);
     lit.push(left);
   }
-  expect(lit).toEqual([0, 1, 3, 5, 10]);
+  expect(lit).toEqual([0, 1, 3, 5, 10, 30]); // 92px hold 30 of 3px
 });
 
 test("a graph pushes its values and its grid to the left", async ({ page }) => {
@@ -389,6 +396,18 @@ test("a graph pushes its values and its grid to the left", async ({ page }) => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
   expect(await points()).toBe(21);
+});
+
+test("a graph draws 0 and its maximum at full strength", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-graph" style="width: 40px"><svg viewBox="0 0 36 100" preserveAspectRatio="none">
+     <polyline stroke="#ff0" points="0,0 40,0" /><polyline points="0,100 40,100" /></svg></div>`,
+  );
+  const box = await page.locator(".win2k-graph").boundingBox();
+  if (!box) throw new Error("no graph");
+  const column = (await colors(page, { x: box.x + 7, y: box.y + 2, width: 1, height: box.height - 4 })).flat();
+  expect([column[0], column.at(-1)]).toEqual(["255,255,0", "0,255,0"]);
 });
 
 test("--win2k-graph-grid exposes the 12px grid token and honors --win2k-graph-grid-color", async ({ page }) => {

@@ -154,7 +154,11 @@ export async function site(): Promise<void> {
     }
   }
   // A selector of just the class is its main rule.
-  const sheetOf = await defined(/^\.(win2k-[\w-]+)(?= \{|,)/gm, /\.(win2k-[\w-]+)/g);
+  const sheetOf = await defined(
+    /^\.(win2k-[\w-]+)(?= \{|,)/gm,
+    /^ *:where\(\.(win2k-[\w-]+)\)(?= \{)/gm,
+    /\.(win2k-[\w-]+)/g,
+  );
   const modes = ["win2k-accurate", "win2k-accessible"];
   compare("classes", [...classes.keys(), ...modes], sheetOf.keys());
 
@@ -179,7 +183,10 @@ export async function site(): Promise<void> {
     const chip = /^#[0-9a-f]{6}$/.test(value)
       ? `<i class="chip ${styles.extract(`<i style="background: ${value}">`).slice(10, -2)}"></i> `
       : "";
-    const shown = value.length > 40 || !value ? "" : `${chip}<code class="whole">${escapeHtml(value)}</code>`;
+    const shown =
+      value.length > 40 || !value
+        ? ""
+        : `${chip}<code class="${value.length > 20 ? "short" : "whole"}">${escapeHtml(value)}</code>`;
     return { name, shown, use };
   };
 
@@ -290,13 +297,26 @@ export async function site(): Promise<void> {
       seenIds.add(id);
       return id;
     };
-    return html
-      .replace(/<code>([\w.:="-]{1,20})<\/code>/g, '<code class="name">$1</code>')
-      .replace(
-        /<dt>(<code[^>]*>([\w:-]+)<\/code>)<\/dt>/g,
-        (_, code, name) => `<dt id="${uniqueId(name)}">${code}</dt>`,
-      )
-      .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${uniqueId(text)}">${text}</h2>`);
+    return (
+      html
+        .replace(
+          /<code>((?:&\w+;|[^<&]){1,36})<\/code>/g,
+          (_, text) => `<code class="${text.replace(/&\w+;/g, "&").length > 20 ? "short" : "name"}">${text}</code>`,
+        )
+        .replace(
+          /<dt>(<code[^>]*>([\w:-]+)<\/code>)<\/dt>/g,
+          (_, code, name) => `<dt id="${uniqueId(name)}">${code}</dt>`,
+        )
+        // Browsers break lines at hyphens. A name stays whole, and a long property breaks after its first word at the earliest.
+        .replace(/(?<=<code(?: class="short")?>)[^<]*-\w[^<]*(?=<\/code>)/g, (text) =>
+          text.replace(/--[\w-]{1,18}(?![\w-])|--\w+|(?<![\w-])\w+(?:-\w+)+/g, '<span class="name">$&</span>'),
+        )
+        .replace(
+          /(?<=<code(?: class="short")?>)(\{ \w+,?)([^<]*?)(\w+ \})(?=<\/code>)/g,
+          '<span class="name">$1</span>$2<span class="name">$3</span>',
+        )
+        .replace(/<h2>(.*?)<\/h2>/g, (_, text) => `<h2 id="${uniqueId(text)}">${text}</h2>`)
+    );
   };
 
   const grouped = [...Map.groupBy(all, (topic) => topic.section)];

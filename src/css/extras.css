@@ -197,10 +197,10 @@
   background: var(--_to); /* there may be no filler */
 }
 :where(.win2k-accurate) .win2k-palette > .win2k-titlebar {
-  background: linear-gradient(90deg, var(--_from), var(--_to));
+  background: linear-gradient(90deg in srgb, var(--_from), var(--_to));
 }
 .win2k-palette > .win2k-titlebar > .win2k-titlebar-text {
-  padding-top: 0;
+  padding-bottom: clamp(0px, var(--win2k-target) - 15px, 1px);
 }
 .win2k-palette .win2k-titlebar-btn {
   flex-shrink: 0;
@@ -233,7 +233,7 @@
   max-width: min(260px, 100vw - 16px);
   margin: 0;
   padding: 5px 7px;
-  border: var(--win2k-px) solid var(--sys-frame);
+  border: var(--win2k-px) solid var(--sys-info-text);
   background: var(--sys-info);
   color: var(--sys-info-text);
   font: var(--win2k-font-size) / 1.35 var(--win2k-font);
@@ -273,10 +273,13 @@
   align-items: flex-start;
   height: calc(var(--win2k-taskbar-rows, 1) * max(25px, var(--win2k-target) + 3px) + 3px);
 }
+.win2k-taskbar[data-rows] > .win2k-tray {
+  align-self: stretch;
+}
 .win2k-taskbar[data-rows] > .win2k-tasks {
   flex-wrap: wrap;
   align-content: flex-start;
-  overflow: hidden;
+  overflow: hidden auto;
   max-height: 100%;
 }
 .win2k-taskbar-handle {

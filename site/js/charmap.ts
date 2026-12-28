@@ -3,7 +3,8 @@
 /** Curated Unicode ranges matching classic Windows Character Map. */
 const RANGES = [
   [0x0021, 0x007e], // Basic Latin
-  [0x00a1, 0x00ff], // Latin-1 Supplement
+  [0x00a1, 0x00ac], // Latin-1 Supplement, without the invisible soft hyphen
+  [0x00ae, 0x00ff],
   [0x2013, 0x2026], // Punctuation
   [0x20ac, 0x20ac], // Euro
   [0x2190, 0x2199], // Arrows
@@ -90,7 +91,7 @@ export function charMap(win: HTMLElement, helpers: { copy: (text: string, what: 
     if (!(active instanceof HTMLButtonElement)) return;
     const i = cells.indexOf(active);
     if (i < 0) return;
-    const cols = Math.max(1, Math.floor(grid.clientWidth / (active.offsetWidth || 22)));
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
     const next = {
       ArrowRight: Math.min(cells.length - 1, i + 1),
       ArrowLeft: Math.max(0, i - 1),

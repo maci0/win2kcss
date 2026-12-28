@@ -166,15 +166,16 @@
   gap: 1px;
   min-width: 0;
   min-height: max(22px, var(--win2k-target));
-  padding: 1px var(--_pr) 0 var(--_pl);
+  padding: 0 var(--_pr) 1px var(--_pl);
 }
 
 .win2k-start {
   --_pr: 5px;
+  flex: none;
   font-weight: 700;
 }
-.win2k-start:focus-visible {
-  outline-offset: -3px;
+:is(.win2k-start, .win2k-task):focus {
+  outline-offset: -3px; /* clear of the icon */
 }
 
 .win2k-start > img,
@@ -183,13 +184,13 @@
   flex: none;
   width: 16px;
   height: 16px;
-  margin-top: -1px;
+  margin: 0 0 -1px;
 }
 
 /* Taskbar buttons press flat and never take the default ring. */
 :is(.win2k-start, .win2k-task):is(:focus, :active:not(:disabled, [aria-disabled="true"])) {
   border: var(--win2k-edge) solid transparent;
-  padding: 1px var(--_pr) 0 var(--_pl);
+  padding: 0 var(--_pr) 1px var(--_pl);
   background: var(--win2k-raised), var(--sys-face);
 }
 
@@ -199,23 +200,58 @@
   [aria-current]:not([aria-current="false"]),
   :active:not(:disabled, [aria-disabled="true"])
 ) {
-  padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
+  padding: 2px calc(var(--_pr) - 1px) 1px calc(var(--_pl) + 1px);
   background: var(--win2k-pressed), var(--sys-face);
 }
 
-/* Windows fill the middle, 160px each, and shrink together. */
+/* Windows fill the middle, 160px each, and shrink together. Room for two is left.
+   desktop() counts the visible ones in --_n, so that all fit into the rows of the bar. */
 .win2k-tasks {
   display: flex;
   flex: 1;
   gap: 3px;
-  min-width: 0;
+  min-width: 51px;
+  overflow: auto hidden;
+  scrollbar-width: none;
 }
 
 .win2k-task {
-  flex: 0 1 160px;
+  flex: 0 1
+    min(
+      160px,
+      round(down, (100% + 3px) / round(up, var(--_n, var(--_c, 1)) / var(--win2k-taskbar-rows, 1), 1) - 3px, 1px)
+    );
   justify-content: flex-start;
+  min-width: 24px;
   overflow: hidden;
   white-space: nowrap;
+  container-type: inline-size;
+}
+@supports (order: sibling-count()) {
+  .win2k-task {
+    --_c: sibling-count();
+  }
+}
+/* No room for an icon each: another row, as swiping would hide some. */
+@media (hover: none), (pointer: coarse) {
+  .win2k-tasks[style*="--_n"] {
+    flex-wrap: wrap;
+  }
+  .win2k-start {
+    align-self: start;
+  }
+  .win2k-tray {
+    align-self: stretch;
+  }
+}
+/* A sliver of text beside the icon is not worth its space. */
+@container (width < 48px) {
+  .win2k-task > img {
+    margin-inline: auto;
+  }
+  .win2k-task > span {
+    display: none;
+  }
 }
 
 .win2k-task > span {
@@ -233,7 +269,8 @@
 
 /* Attention flash: toggle this class. */
 .win2k-flash,
-.win2k-task.win2k-flash:focus {
+.win2k-task.win2k-flash:focus:where(:not(:active, [aria-pressed="true"], [aria-current]:not([aria-current="false"]))) {
+  outline-color: currentColor;
   background: var(--win2k-raised), var(--sys-sel);
   color: var(--sys-sel-text);
   forced-color-adjust: none;
@@ -246,14 +283,21 @@
   color: var(--sys-text);
 }
 
-/* Small tool buttons between Start and the windows. */
+/* Small tool buttons between Start and the windows. Those that do not fit wrap out of sight. */
 .win2k-quick-launch {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
+  max-height: max(22px, var(--win2k-target));
+  overflow: hidden;
+}
+/* The last one in sight takes the room of the hidden. */
+.win2k-quick-launch > * {
+  flex-grow: 1;
 }
 
 .win2k-tray {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 2px;
   min-height: max(22px, var(--win2k-target));
@@ -340,21 +384,22 @@
 /* 32px rows with 24px icons; submenus and .win2k-small-icons use small icons. */
 .win2k-start-menu .win2k-menu-item {
   min-height: max(20px, var(--win2k-target));
-  padding-left: 24px;
+  padding-top: 1px;
+  padding-left: 23px;
 }
-.win2k-start-menu .win2k-menu-item > img {
-  margin-left: -21px;
+.win2k-start-menu .win2k-menu-item > :is(img, svg) {
+  margin-top: -1px;
 }
 .win2k-start-menu:not(.win2k-small-icons) > * > .win2k-menu-item {
   gap: 11px;
   min-height: max(32px, var(--win2k-target));
-  padding: 0 24px 0 6px;
+  padding: 1px 24px 0 6px;
 }
 
 .win2k-start-menu:not(.win2k-small-icons) > * > .win2k-menu-item > img {
   width: 24px;
   height: 24px;
-  margin: 0;
+  margin: -1px 0 0;
 }
 
 /* ===== Popup from the tray ===== */
@@ -366,4 +411,17 @@
   bottom: 100%;
   margin: 0;
   padding: 7px;
+}
+
+/* ===== Forced colors ===== */
+
+@media (forced-colors: active) {
+  .win2k-taskbar {
+    padding-top: 3px;
+    border-top: 1px solid;
+  }
+  /* The border moves 100% down. */
+  .win2k-start + .win2k-start-menu {
+    bottom: calc(100% - 3px);
+  }
 }

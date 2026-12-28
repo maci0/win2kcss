@@ -1,4 +1,5 @@
 /** Windows 2000 Klondike Solitaire logic and UI. */
+import { cardFace } from "./cards.js";
 
 export type Suit = "S" | "H" | "D" | "C";
 export type Card = { suit: Suit; rank: number; up: boolean };
@@ -223,19 +224,12 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
   const cardEl = (card: Card, selected: boolean, pile: string, index: number) => {
     const el = document.createElement("button");
     el.type = "button";
-    el.className = card.up ? `sol-card${isRed(card.suit) ? " red" : ""}${selected ? " picked" : ""}` : "sol-card back";
+    el.className = card.up ? `sol-card${selected ? " picked" : ""}` : "sol-card back";
     el.dataset.pile = pile;
     el.dataset.index = String(index);
     if (card.up) {
-      const label = `${RANKS[card.rank] ?? ""}${SYMBOLS[card.suit]}`;
-      el.setAttribute("aria-label", label);
-      const top = document.createElement("span");
-      top.className = "sol-corner";
-      top.textContent = label;
-      const mid = document.createElement("span");
-      mid.className = "sol-pip";
-      mid.textContent = SYMBOLS[card.suit];
-      el.append(top, mid);
+      el.setAttribute("aria-label", `${RANKS[card.rank] ?? ""}${SYMBOLS[card.suit]}`);
+      el.append(cardFace(card.rank, card.suit, RANKS[card.rank] ?? ""));
     } else {
       el.setAttribute("aria-label", "Face-down card");
     }
@@ -363,7 +357,7 @@ export function solitaire(win: HTMLElement, helpers: { about: () => unknown; clo
           const isPicked = picked?.pile === `t${col}` && i >= picked.index;
           const btn = cardEl(card, isPicked, `t${col}`, i);
           btn.style.top = `${offset}px`;
-          offset += card.up ? 18 : 8;
+          offset += card.up ? 16 : 4;
           btn.addEventListener("click", () => {
             startClock();
             if (!card.up) return;

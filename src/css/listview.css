@@ -20,7 +20,15 @@
 }
 @media (forced-colors: active) {
   .win2k-listview > .win2k-header::after {
-    border: 1px solid;
+    border: 0;
+    border-bottom: 1px solid;
+  }
+  .win2k-listview > .win2k-header > .win2k-header-item {
+    border-right-width: 1px;
+  }
+  .win2k-listview > .win2k-header > .win2k-header-item:not(:has(> button)),
+  .win2k-listview > .win2k-header > .win2k-header-item > button {
+    padding-right: 5px;
   }
 }
 
@@ -69,7 +77,10 @@
 .win2k-listview-cell:first-child {
   display: flex;
   align-items: center;
-  padding: 0 0 0 2px;
+  padding: 0 0 0 4px; /* and 2px in the label */
+}
+.win2k-listview-cell:first-child:has(> img) {
+  padding-left: 2px;
 }
 .win2k-listview-cell > img {
   flex: none;
@@ -100,8 +111,11 @@
 .win2k-listview-compact .win2k-listview-cell:nth-child(2) {
   grid-row: 2;
   align-self: start;
-  padding-left: 4px;
 }
 .win2k-listview-compact .win2k-listview-cell:nth-child(3) {
   grid-area: 1 / 2 / 3;
+}
+/* Below the name, not the picture. */
+.win2k-listview-compact .win2k-listview-cell:has(> img) + .win2k-listview-cell {
+  padding-left: 20px;
 }

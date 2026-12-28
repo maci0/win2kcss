@@ -5,21 +5,43 @@
 
 /* ===== Any dialog ===== */
 
-/* Labels left, fields right, optional third button column. */
+/* Labels left, fields right, optional third button column. A label wraps before its field gets narrower than 60px. */
 .win2k-fields {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: auto minmax(60px, 1fr);
+  align-items: baseline;
   gap: 6px 8px;
+  overflow-wrap: anywhere;
 }
 .win2k-fields:has(> .win2k-button) {
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  grid-template-columns: auto minmax(60px, 1fr) max-content;
+}
+
+/* A picture or a control without text has no baseline to share. */
+.win2k-fields > :is(img, svg, img + *, svg + *, .win2k-color, .win2k-trackbar, .win2k-progress),
+.win2k-fields > :has(> .win2k-color, + .win2k-color, + .win2k-trackbar, + .win2k-progress, + * > .win2k-color) {
+  align-self: center;
+}
+
+/* Level with the field, where a shared baseline would put boxes of one height 1px or 2px apart. */
+.win2k-fields > .win2k-select + .win2k-button {
+  align-self: start;
 }
 
 /* Beside its first line, not its middle. */
 .win2k-fields > label:where(:has(+ textarea)) {
   align-self: start;
-  margin-top: 4px;
+  margin-top: 3px;
+}
+@media (hover: none), (pointer: coarse) {
+  .win2k-fields > .win2k-button {
+    align-self: start;
+  }
+}
+@supports (-webkit-touch-callout: none) {
+  .win2k-fields > label:where(:has(+ textarea)) {
+    margin-top: 7px; /* its text is 16px */
+  }
 }
 
 /* Contents beside a column of push buttons. */
@@ -44,7 +66,7 @@
 
 .win2k-msgbox-text {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 11px;
   min-height: 32px;
   margin: 0 0 11px;
@@ -54,9 +76,12 @@
 
 .win2k-msgbox-text > :is(img, svg) {
   flex: none;
-  align-self: flex-start;
   width: 32px;
   height: 32px;
+}
+/* The middle of the icon in whole pixels, rounded up. */
+.win2k-msgbox-text > :not(img, svg) {
+  translate: 0 max(0px, round(down, 16px - 50%, 1px));
 }
 
 .win2k-msgbox .win2k-buttons {
@@ -79,10 +104,12 @@
 }
 
 .win2k-wizard-banner {
+  display: grid;
   flex: none;
   width: 164px;
   background: var(--sys-title);
   color: var(--sys-title-text);
+  place-items: center;
 }
 
 .win2k-wizard-body {
@@ -164,10 +191,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
   min-height: 52px;
   margin: 0;
-  padding: 1px 2px;
+  padding: 2px 2px 3px;
   border: var(--win2k-px) solid transparent;
   background: none;
   color: #fff;
@@ -217,6 +243,24 @@
   .win2k-place {
     flex: 1 0 auto;
   }
+  /* The tool buttons, Open and Cancel go below the fields. */
+  .win2k-filedlg-lookin {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .win2k-filedlg-lookin > :is(.win2k-select, .win2k-edit) {
+    flex-basis: calc(100% - 60px);
+  }
+  .win2k-filedlg-main > .win2k-fields > :is(.win2k-select, .win2k-edit) {
+    grid-column: 2 / -1;
+  }
+  .win2k-filedlg-main > .win2k-fields > .win2k-button {
+    order: 1;
+  }
+  .win2k-filedlg-main > .win2k-fields > .win2k-default {
+    grid-column: 2;
+    justify-self: end;
+  }
 }
 
 /* ===== Font ===== */
@@ -239,14 +283,30 @@
 .win2k-simple-combo > label {
   margin-bottom: 2px;
 }
+/* Whole rows, as many as come closest to six of 15px. */
 .win2k-simple-combo > .win2k-listbox {
-  height: 98px;
+  height: calc(round(94px, max(15px, var(--win2k-target))) + 2 * var(--win2k-edge));
+}
+
+/* The push buttons go below the lists. */
+@media (max-width: 480px) {
+  .win2k-fontdlg > .win2k-columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .win2k-fontdlg > .win2k-columns > .win2k-buttons {
+    flex-direction: row;
+  }
+  .win2k-fontdlg-lists {
+    gap: 6px;
+  }
 }
 
 /* Text shown in the chosen font. */
 .win2k-sample {
   display: grid;
   height: 60px;
+  padding-top: 1px;
   overflow: hidden;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), var(--sys-face);
@@ -270,6 +330,7 @@
   margin: 0;
   border: var(--win2k-px) solid;
   border-color: var(--sys-shadow) var(--sys-hilight) var(--sys-hilight) var(--sys-shadow);
+  border-radius: 0; /* round on iOS */
   appearance: none;
   /* Box-shadow instead of --win2k-sunken so background-color shows through. */
   box-shadow:
@@ -282,7 +343,7 @@
   --_ring: var(--win2k-px);
 }
 .win2k-swatch:focus-visible {
-  outline: 1px dotted var(--sys-text);
+  outline: 1px dotted var(--_fc, var(--sys-text));
   outline-offset: 2px;
 }
 
@@ -301,9 +362,10 @@
 }
 .win2k-color:disabled {
   background: var(--win2k-sunken), var(--sys-face);
+  opacity: 1; /* iOS fades it */
 }
 .win2k-color:focus-visible {
-  outline: 1px dotted var(--sys-text);
+  outline: 1px dotted var(--_fc, var(--sys-text));
   outline-offset: 1px;
 }
 .win2k-color::-webkit-color-swatch-wrapper {
@@ -348,11 +410,18 @@
   content: "";
 }
 .win2k-paper > * {
+  /* A dotted border of an even width is a gray line in Ladybird. */
+  --_h: repeating-linear-gradient(90deg, #808080 0 var(--win2k-px), #0000 0 var(--win2k-edge));
+  --_v: repeating-linear-gradient(#808080 0 var(--win2k-px), #0000 0 var(--win2k-edge));
   height: 100%;
-  border: 1px dotted #808080;
+  padding: 1px;
   background:
     repeating-linear-gradient(#0000 0 var(--win2k-edge), #808080 0 calc(3 * var(--win2k-px))) 2px 0 / calc(100% - 4px)
-    no-repeat;
+    no-repeat content-box,
+    var(--_h) 0 0 / 100% var(--win2k-px) no-repeat,
+    var(--_h) 0 100% / 100% var(--win2k-px) no-repeat,
+    var(--_v) 0 0 / var(--win2k-px) 100% no-repeat,
+    var(--_v) 100% var(--win2k-px) / var(--win2k-px) 100% no-repeat;
 }
 
 /* ===== Details expansion ===== */
@@ -377,6 +446,15 @@
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+/* Ladybird scrolls letters higher than their line, except in a grid, which would stack elements. */
+@supports not (selector(::-webkit-scrollbar) or selector(::-moz-range-thumb)) {
+  .win2k-details > pre:not(:has(*)) {
+    display: grid;
+  }
+  .win2k-details > pre:has(*) {
+    line-height: round(up, 1.25em, 1px);
+  }
 }
 
 /* ===== Step list ===== */
@@ -420,8 +498,8 @@
   position: absolute;
   top: 3px;
   left: 4px;
-  width: 4px;
-  height: 7px;
+  width: var(--_ah);
+  height: var(--_aw);
   background: var(--win2k-arrow-right);
   forced-color-adjust: none;
   content: "";
@@ -458,8 +536,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .win2k-transfer-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
     padding-top: 0;
   }
 }
@@ -503,24 +581,64 @@
     var(--_w) 0 100% / 100% var(--win2k-px) no-repeat;
   font-size: 13px;
   font-weight: 700;
+  line-height: 15px;
 }
 .win2k-tip-text > p {
   margin: 0;
-  line-height: 1.4;
+  line-height: round(1.4em, 1px);
 }
 .win2k-tip-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+.win2k-tip-foot > .win2k-buttons {
+  margin-left: auto;
 }
 
 @media (forced-colors: active) {
+  .win2k-wizard > .win2k-buttons {
+    padding-top: 11px;
+    border-top: 2px solid ButtonBorder; /* like a separator */
+  }
+  .win2k-place {
+    border-color: Canvas;
+  }
+  .win2k-place:is(:disabled, [aria-disabled="true"]) {
+    filter: none;
+    opacity: 1;
+    color: GrayText;
+  }
+  .win2k-place:is(:disabled, [aria-disabled="true"]) > :is(img, svg) {
+    filter: var(--win2k-disabled);
+  }
   .win2k-color {
-    border: 1px solid ButtonBorder;
+    padding: 0;
+    border-color: ButtonBorder;
+  }
+  /* One line between the edit and its list. */
+  .win2k-simple-combo > .win2k-listbox {
+    margin-top: -2px;
+  }
+  .win2k-simple-combo > :is(.win2k-edit, .win2k-listbox:focus-visible) {
+    z-index: 1; /* the focus ring is whole */
+  }
+  /* The shadow would be as light as the paper. */
+  .win2k-paper::after {
+    content: none;
+  }
+  .win2k-color:hover {
+    border-color: Highlight;
   }
   .win2k-color:disabled {
     border-color: GrayText;
+  }
+  .win2k-details {
+    padding-top: 9px;
+    border-top: 2px solid ButtonBorder;
+  }
+  .win2k-tip-heading {
+    forced-color-adjust: none;
   }
 }

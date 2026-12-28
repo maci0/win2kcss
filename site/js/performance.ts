@@ -27,20 +27,21 @@ export function performancePage(
   page: HTMLElement,
   { totals, loaded: files, windows }: { totals: HTMLElement; loaded: HTMLElement; windows: () => number },
 ) {
-  const display = (id: string, unit: string) => {
+  /** Within `jitter` of the highest value counts as full. */
+  const display = (id: string, unit: string, jitter = 0) => {
     const meter = page.querySelector(`#${id}`) as HTMLMeterElement;
     const text = page.querySelector(`#${id}-text`) as HTMLElement;
     const history = graph(page.querySelector(`#${id}-history`) as HTMLElement);
     return (value: number) => {
       const whole = Math.round(value);
       meter.max = Math.max(meter.max, whole);
-      meter.value = whole;
+      meter.value = whole < meter.max * (1 - jitter) ? whole : meter.max;
       text.textContent = `${whole}${unit}`;
-      history.push(Math.round((whole / meter.max) * 100));
+      history.push(Math.round((meter.value / meter.max) * 100));
     };
   };
   const cpu = display("cpu", "%");
-  const fps = display("fps", " fps");
+  const fps = display("fps", " fps", 0.05);
 
   const updateStats = () => {
     fill(totals, [

@@ -54,6 +54,42 @@ ${auto ? '<script type="module" src="/js/auto.js"></script>' : ""}</head><body>$
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** Opens a page of the built site. Nothing reaches the network. */
+export async function visit(page: Page, path: string): Promise<void> {
+  await page.route("**/*", (route) => {
+    const { pathname, origin: from } = new URL(route.request().url());
+    if (from !== origin) return route.abort();
+    const file = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
+    return route.fulfill({ path: `${root}_site${file}`, contentType: types[extname(file)] });
+  });
+  await page.goto(`${origin}${path}`);
+}
+
+/** Applies the rules behind a condition no engine here meets, such as `(pointer: coarse)`, as if it held. */
+export async function assume(page: Page, condition: string): Promise<void> {
+  const found = await page.evaluate((text) => {
+    const squash = (from: string) => from.replace(/\s/g, "");
+    let count = 0;
+    const visit = (sheet: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+        const rule = sheet.cssRules[i];
+        if (!(rule instanceof CSSConditionRule)) continue;
+        if (squash(rule.conditionText) !== squash(text)) {
+          visit(rule);
+          continue;
+        }
+        count++;
+        const rules = [...rule.cssRules].map((inner) => inner.cssText);
+        sheet.deleteRule(i);
+        for (const inner of rules.reverse()) sheet.insertRule(inner, i);
+      }
+    };
+    for (const sheet of document.styleSheets) visit(sheet);
+    return count;
+  }, condition);
+  if (!found) throw new Error(`no rules for ${condition}`);
+}
+
 const letters: Record<string, string> = {
   "255,255,255": "W",
   "212,208,200": ".",
@@ -83,10 +119,7 @@ export async function colors(page: Page, clip: Box): Promise<string[][]> {
     const { data: rgba } = context.getImageData(0, 0, image.width, image.height);
     return Array.from({ length: image.height }, (_, y) =>
       Array.from({ length: image.width }, (_, x) =>
-        rgba
-          .slice((y * image.width + x) * 4)
-          .slice(0, 3)
-          .join(","),
+        rgba.slice((y * image.width + x) * 4, (y * image.width + x) * 4 + 3).join(","),
       ),
     );
   }, png);

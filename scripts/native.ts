@@ -8,7 +8,7 @@ const inputs = (...types: string[]) => `input:is(${types.map((t) => `[type="${t}
 export const elements: Record<string, string> = {
   "win2k-window": "dialog[open]",
   "win2k-button": `button:not([role="switch"]), ${inputs("button", "submit", "reset")}`,
-  "win2k-edit": `input:not([type]), textarea, ${inputs("text", "search", "email", "url", "tel", "password", "number", "date", "time")}`,
+  "win2k-edit": `input:not([type]), textarea, ${inputs("text", "search", "email", "url", "tel", "password", "number", "date", "datetime-local", "month", "week", "time")}`,
   "win2k-select": "select:not([multiple], [size])",
   "win2k-listbox": "select:is([multiple], [size])",
   "win2k-checkbox": 'input[type="checkbox"]:not([role="switch"])',
@@ -73,9 +73,7 @@ function retarget(selector: Selector, nested = false): Result {
       mapped ||= inner.some((r) => r.mapped);
       out.push({ ...part, selectors: inner.map((r) => r.selector) });
     } else if (part.type === "pseudo-class" && part.kind === "not") {
-      const inner = part.selectors.map((s) => retarget(s, true)).filter((r) => r !== undefined);
-      if (inner.length === 0) return;
-      out.push({ ...part, selectors: inner.map((r) => r.selector) });
+      out.push({ ...part, selectors: part.selectors.map((s) => retarget(s, true)?.selector ?? s) });
     } else {
       out.push(part);
     }
@@ -145,6 +143,15 @@ function* blocks(css: string): Generator<[prelude: string, body: string]> {
   }
 }
 
+/** What core.css sets for every class of the library. */
+const all = `:is(${Object.values(elements).join(", ")}):not([class*="win2k-"])`;
+const boxes = `:where(${scope} ${all}),
+:where(${scope} ${all})::before,
+:where(${scope} ${all})::after {
+  box-sizing: border-box;
+}
+`;
+
 function convert(css: string): string {
   let out = "";
   for (const [prelude, body] of blocks(css)) {
@@ -162,7 +169,9 @@ function convert(css: string): string {
 }
 
 export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
-  const source = ["core", "controls", "explorer", "dialogs"].map((name) => sheets.get(name) ?? "").join("\n");
+  const source = ["core", "controls", "explorer", "dialogs", "pickers"]
+    .map((name) => sheets.get(name) ?? "")
+    .join("\n");
   const progressToken = (sheets.get("controls") ?? "").match(/--win2k-progress:\s*[\s\S]*?;/)?.[0] ?? "";
   return `/*
  * win2kcss native: the component rules for plain elements, inside anything
@@ -171,16 +180,7 @@ export function nativeSheet(sheets: ReadonlyMap<string, string>): string {
  * the selectors weigh nothing, so any class of yours wins.
  */
 
-${progressToken ? `:where(:root, .win2k, [data-theme="win2k"]) {\n  ${progressToken}\n}\n` : ""}${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}:where(.win2k, [data-theme="win2k"]) :where(select:is([multiple], [size]):not([class*="win2k-"]) option) {
-  padding: 1px 3px;
-  background-color: var(--sys-window);
-  color: var(--sys-window-text);
-}
-:where(.win2k, [data-theme="win2k"]) :where(select:is([multiple], [size]):not([class*="win2k-"]) option:checked) {
-  background: var(--sys-sel) linear-gradient(var(--sys-sel) 0 0);
-  color: var(--sys-sel-text);
-}
-@media (forced-colors: active) {
+${progressToken ? `:where(:root, .win2k, [data-theme="win2k"]) {\n  ${progressToken}\n}\n` : ""}${boxes}${convert(source.replace(/\/\*[\s\S]*?\*\//g, ""))}@media (forced-colors: active) {
   :where(:where(.win2k, [data-theme="win2k"]) button:not([class*="win2k-"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"]))) {
     background: Highlight;
     color: HighlightText;

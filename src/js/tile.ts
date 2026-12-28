@@ -3,8 +3,10 @@ import { area, isMaximized, place, toggleMaximize } from "./window.js";
 
 /** Cascade step (title bar + frame). */
 const STEP = 22;
+/** Narrowest tile: icon, three touch-sized buttons, and a few letters. */
+const NARROW = 160;
 
-/**  Non-maximizable windows cannot resize and only move. */
+/** Non-maximizable windows cannot resize and only move. */
 function put(win: HTMLElement, { left, top, ...size }: { left: number; top: number; width: number; height: number }) {
   const sizes = win.querySelector(":scope > .win2k-titlebar :is(.win2k-maximize, .win2k-restore)");
   place(win, sizes ? { left, top, ...size } : { left, top });
@@ -29,13 +31,15 @@ export function cascade(windows: HTMLElement[]) {
   });
 }
 
-/** Lays windows beside each other without gaps. */
+/** Lays windows beside each other without gaps. None is narrower than 160px, so titles stay readable. */
 export function tile(windows: HTMLElement[], direction: "horizontal" | "vertical" = "horizontal") {
   const { shown, width, height } = restored(windows);
   const few = Math.floor(Math.sqrt(shown.length));
-  // Up to three windows form one row or column; more form a grid.
-  const lines = shown.length > 3 ? few : 1;
   const vertical = direction === "vertical";
+  const columns = Math.max(1, Math.floor(width / NARROW));
+  // Up to three windows form one row or column; more form a grid.
+  const wanted = shown.length > 3 ? few : 1;
+  const lines = vertical ? Math.max(wanted, Math.ceil(shown.length / columns)) : Math.min(wanted, columns);
   for (let line = 0, i = 0; line < lines; line++) {
     const count = Math.floor((shown.length + line) / lines);
     for (let n = 0; n < count; n++, i++) {

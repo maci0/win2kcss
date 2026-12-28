@@ -23,7 +23,7 @@
 
 :is(.win2k, [data-theme="win2k"]) ::selection,
 [class*="win2k-"]::selection {
-  background-color: var(--sys-sel);
+  background-color: color-mix(in srgb, var(--sys-sel) 99.9%, #0000); /* Safari mixes white into an opaque color */
   color: var(--sys-sel-text);
 }
 
@@ -48,6 +48,7 @@
   color: var(--sys-text);
   font: var(--win2k-font-size) / 1.182 var(--win2k-font);
   letter-spacing: normal;
+  text-decoration-skip-ink: none; /* an access key can be a "g" */
 }
 
 .win2k-titlebar,
@@ -132,6 +133,7 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: flex-end; /* a narrow one cuts its icon, not its buttons */
   min-height: max(18px, calc(var(--win2k-font-size) + 7px));
   margin-bottom: 1px;
   padding: 0 2px;
@@ -143,7 +145,7 @@
 }
 
 :where(.win2k-accurate) .win2k-titlebar {
-  background: linear-gradient(90deg, var(--_from), var(--_to));
+  background: linear-gradient(90deg in srgb, var(--_from), var(--_to));
 }
 
 .win2k-inactive > .win2k-titlebar {
@@ -154,10 +156,12 @@
 }
 
 .win2k-titlebar::after {
-  flex: 1;
+  flex: 1 0 12px;
   order: 1;
   align-self: stretch;
-  background: linear-gradient(90deg, var(--_mid), var(--_to));
+  min-width: 12px; /* Firefox and Safari leave the basis out of min-content */
+  margin-right: -12px; /* a fade under the buttons when the title leaves no room for one */
+  background: linear-gradient(90deg in srgb, var(--_mid), var(--_to));
   content: "";
 }
 
@@ -171,9 +175,9 @@
   align-content: center;
   align-self: stretch;
   margin: 0 -1px 0 0; /* no seam before the filler when scaled */
-  padding: 1px 6px 0 2px;
+  padding: 0 6px 1px 2px;
   overflow: hidden;
-  background: linear-gradient(90deg, var(--_from), var(--_mid));
+  background: linear-gradient(90deg in srgb, var(--_from), var(--_mid));
   font: inherit;
   text-overflow: ellipsis;
   min-width: 0;
@@ -254,7 +258,8 @@
 .win2k-restore {
   --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' shape-rendering='crispEdges'%3E%3Cpath d='M5 2h6v6H9v3H3V5h2zm1 2v1h3v2h1V4zM4 7v3h4V7z' fill-rule='evenodd'/%3E%3C/svg%3E");
 }
-.win2k-close {
+.win2k-close,
+.win2k-edit::-webkit-search-cancel-button {
   --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' shape-rendering='crispEdges'%3E%3Cpath d='M4 3h2v1h1v1h2V4h1V3h2v1h-1v1h-1v1H9v1h1v1h1v1h1v1h-2V9H9V8H7v1H6v1H4V9h1V8h1V7h1V6H6V5H5V4H4z'/%3E%3C/svg%3E");
 }
 .win2k-help {
@@ -263,7 +268,8 @@
 
 /* Smooth vector diagonals/curves on HiDPI displays; 1x keeps pixel-exact paths. */
 @media (resolution > 1dppx) {
-  .win2k-close {
+  .win2k-close,
+  .win2k-edit::-webkit-search-cancel-button {
     --_glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M4.5 3.5l7 6m0-6l-7 6' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
   }
   .win2k-help {
@@ -359,7 +365,7 @@
   z-index: 2147483000;
   height: 18px;
   background: linear-gradient(
-    90deg,
+    90deg in srgb,
     var(--sys-title),
     color-mix(in srgb, var(--sys-title-grad) var(--win2k-title-fade), var(--sys-title))
   );
@@ -434,7 +440,7 @@
 
 .win2k-menubar-item {
   min-height: max(18px, var(--win2k-target));
-  padding: 1px 6px 0;
+  padding: 0 6px 1px;
 }
 
 .win2k-menubar-item:is(:hover, :focus-visible):where(:not(:disabled, [aria-disabled="true"])) {
@@ -445,7 +451,8 @@
   outline-offset: -3px;
 }
 
-.win2k-menubar-item[aria-expanded="true"] {
+.win2k-menubar-item:is(:active:where(:not(:disabled, [aria-disabled="true"])), [aria-expanded="true"]) {
+  outline: 0;
   background: var(--win2k-sunken-thin);
 }
 
@@ -487,8 +494,8 @@
 .win2k-menu-item[aria-haspopup]::after {
   position: absolute;
   right: 5px;
-  width: 4px;
-  height: 7px;
+  width: var(--_ah);
+  height: var(--_aw);
   background: var(--win2k-arrow-right);
   forced-color-adjust: none;
   content: "";
@@ -501,7 +508,7 @@
   --_glyph: radial-gradient(circle at 5px 4px, #000 calc(1.95px - var(--_aa)), #0000 calc(1.95px + var(--_aa)));
 }
 .win2k-menu-item[aria-checked="true"]::before {
-  left: 3px;
+  left: var(--_tick, 3px);
   width: 9px;
   height: 9px;
   content: "";
@@ -511,10 +518,15 @@
   font-weight: 700;
 }
 
+/* Beside a picture, the text of every item moves over. */
+.win2k-menu:where(:has(> * > .win2k-menu-item > :is(img, svg))) > * > .win2k-menu-item {
+  --_tick: 4px;
+  padding-left: 21px;
+}
 .win2k-menu-item > :is(img, svg) {
   width: 16px;
   height: 16px;
-  margin: 0 -1.1em 0 -16px;
+  margin: 1px calc(4px - 1.5em) 0 -20px;
 }
 
 /* Etched divider: horizontal in menus/dialogs, vertical in toolbars. */
@@ -524,6 +536,10 @@
   border: 0;
   background: var(--win2k-etched-h);
   forced-color-adjust: none;
+}
+/* In a dialog it is as wide as the fields. */
+hr.win2k-separator:not(.win2k-menu *) {
+  margin: 7px 0;
 }
 .win2k-separator[aria-orientation="vertical"],
 .win2k-toolbar > .win2k-separator,
@@ -581,13 +597,17 @@
   min-width: 75px;
   min-height: max(23px, var(--win2k-target));
   margin: 0;
-  padding: 1px 10px;
+  padding: 0 10px 2px; /* text stands 1px above the middle */
   text-align: center;
   text-decoration: none;
 }
 
+.win2k-button > :is(img, svg) {
+  margin-top: 1px;
+}
+
 .win2k-button[aria-pressed="true"] {
-  padding: 2px 9px 0 11px;
+  padding: 1px 9px 1px 11px;
   background: var(--win2k-pressed), var(--win2k-dither);
 }
 
@@ -597,22 +617,25 @@
 }
 
 /* Default/focused buttons add a 1px black outer ring, shifting the bevel inward. */
-.win2k-button:is(.win2k-default, :focus, :active):where(:not(:disabled, [aria-disabled="true"])) {
+.win2k-button:is(.win2k-default, :focus, :active, :where(.win2k-file:has(> :focus-visible) > *)):where(
+  :not(:disabled, [aria-disabled="true"])
+) {
   border: var(--win2k-px) solid var(--sys-frame);
-  padding: 2px 11px;
+  padding: 1px 11px 3px;
   background-clip: padding-box;
   background-origin: padding-box;
 }
 .win2k-button[aria-pressed="true"]:is(.win2k-default, :focus):where(:not(:disabled, [aria-disabled="true"])) {
-  padding: 3px 10px 1px 12px;
+  padding: 2px 10px 2px 12px;
 }
 
 .win2k-button:active:where(:not(:disabled, [aria-disabled="true"])) {
-  padding: 3px 10px 1px 12px;
+  padding: 2px 10px 2px 12px;
   background:
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - var(--win2k-edge)) calc(100% - var(--win2k-edge))
     no-repeat padding-box,
-    var(--sys-shadow);
+    linear-gradient(var(--sys-shadow) 0 0),
+    var(--sys-face);
 }
 
 /* ===== Tool button ===== */
@@ -628,7 +651,7 @@
   min-width: max(23px, var(--win2k-target));
   min-height: max(22px, var(--win2k-target));
   margin: 0;
-  padding: 1px var(--_pr) 0 var(--_pl); /* odd, like the line of text; the icon is even and moves up */
+  padding: 0 var(--_pr) 1px var(--_pl); /* odd, like the line of text; the icon is even and moves down */
   border: var(--win2k-px) solid transparent;
   background: none;
   text-decoration: none;
@@ -644,7 +667,7 @@
 .win2k-tool > :is(img, svg) {
   width: 16px;
   height: 16px;
-  margin: -1px -5px 0 0;
+  margin: 0 -5px -1px 0;
 }
 
 .win2k-tool:is(:hover, :focus-visible) {
@@ -658,7 +681,7 @@
   [aria-expanded="true"],
   [aria-current]:where(:not([aria-current="false"]))
 ) {
-  padding: 3px calc(var(--_pr) - 1px) 0 calc(var(--_pl) + 1px);
+  padding: 2px calc(var(--_pr) - 1px) 1px calc(var(--_pl) + 1px);
   background: var(--win2k-sunken-thin);
 }
 
@@ -693,41 +716,167 @@
 .win2k-select {
   min-height: max(21px, var(--win2k-target));
   margin: 0;
-  padding: 2px 3px;
+  padding: calc(2px + var(--_e, 0px)) calc(3px + var(--_e, 0px));
 }
 
 .win2k-edit {
   cursor: var(--win2k-cursor-text, text);
 }
-/* Centered text; minimal padding leaves room for taller line metrics. */
+.win2k-edit::placeholder {
+  opacity: 1;
+  color: color-mix(in srgb, currentColor 54%, transparent); /* 4.6:1 on white */
+}
+/* An edit control has no buttons: `win2k-spinner` puts them beside a number. */
+.win2k-edit[type="number"] {
+  appearance: textfield;
+}
+.win2k-edit::-webkit-inner-spin-button,
+.win2k-edit::-webkit-search-decoration {
+  display: none;
+}
+/* Phones have no Esc key to clear a search. */
+.win2k-edit::-webkit-search-cancel-button {
+  --_y: round(up, max(21px, var(--win2k-target)) / 2 - 8.5px, 1px);
+  width: max(16px, var(--win2k-target) - 12px);
+  height: calc(max(21px, var(--win2k-target)) - 6px);
+  margin: auto -2px auto 0;
+  background: var(--_ink, currentcolor);
+  -webkit-mask: var(--_glyph) 50% var(--_y) no-repeat;
+  mask: var(--_glyph) 50% var(--_y) no-repeat;
+  appearance: none;
+  cursor: var(--win2k-cursor-arrow, default);
+  forced-color-adjust: none;
+}
+.win2k-edit:read-write::-webkit-search-cancel-button {
+  opacity: 1; /* 0.75 in Safari, and none in Chromium without focus */
+}
+.win2k-edit:not(:read-write)::-webkit-search-cancel-button {
+  display: none;
+}
+/* Text stands 1px higher than in a drop-down list, except in dates and times. */
 input.win2k-edit {
-  padding-block: 1px;
+  padding-block: var(--_e, 0px) calc(2px + var(--_e, 0px));
+}
+.win2k-edit::-webkit-datetime-edit {
+  padding: 0; /* Safari's makes the field 2px higher than the others */
+}
+/* The color of the text, also of filled-in fields, but not of the current part. */
+@media (forced-colors: none) {
+  .win2k-edit:enabled::-webkit-datetime-edit {
+    color: var(--_ink, currentcolor);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+/* The text of a date on phones, which iOS centers and Android indents. */
+.win2k-edit::-webkit-date-and-time-value {
+  margin-block: 0;
+  margin-inline-start: 0;
+  text-align: start;
+}
+.win2k-edit:not([type="month"], [type="week"])::-webkit-date-and-time-value {
+  margin-inline-start: 1px;
+}
+/* Chromium's clock is 3px higher than its calendar. */
+.win2k-edit[type="time"]::-webkit-calendar-picker-indicator {
+  block-size: 1em;
+  padding-block: 2px;
+}
+/* The parts have 1px of padding, and Firefox starts them 2px in. */
+.win2k-edit:is([type^="date"], [type="time"]) {
+  /* text on the same pixel row in every browser */
+  padding-block: calc(1.1px + var(--_e, 0px)) calc(0.9px + var(--_e, 0px));
+  padding-inline-start: calc(2px + var(--_e, 0px));
+}
+@supports selector(::-moz-range-thumb) {
+  .win2k-edit:is([type^="date"], [type="time"]) {
+    padding-inline-start: var(--_e, 0px);
+  }
 }
 
 textarea.win2k-edit {
+  padding-block: calc(1px + var(--_e, 0px)); /* more at the bottom would show the top of the next line */
   resize: none;
 }
 
-/* Caret indicates focus; fields without one get the dotted outline. */
+/* The caret or the highlighted part of a date shows the focus; fields without either get the dotted outline. */
 .win2k-edit:focus-visible {
   outline: 0;
 }
-.win2k-edit:is(:read-only, [type="date"], [type="time"]):focus-visible {
+.win2k-edit:read-only:focus-visible {
   outline: 1px dotted currentColor;
   outline-offset: -3px;
 }
+@media (hover: none) {
+  .win2k-edit:is([type="date"], [type="time"]):focus-visible {
+    outline: 1px dotted currentColor;
+    outline-offset: -3px;
+  }
+}
+:is(.win2k-datefield, .win2k-spinner) > .win2k-edit:focus-visible {
+  outline-offset: -1px; /* these have the edge */
+}
 
-/* >=16px prevents iOS tap-zoom. */
-@media (pointer: coarse) {
+/* iOS zooms in on smaller text. */
+@supports (-webkit-touch-callout: none) {
   .win2k-edit,
   .win2k-select {
     font-size: 16px;
   }
+  /* It also enlarges text in wide blocks when the phone is turned. */
+  .win2k,
+  [data-theme="win2k"] {
+    -webkit-text-size-adjust: 100%;
+  }
 }
 
 /* Error-linked fields stay marked after blur. */
-.win2k-edit[aria-invalid="true"] {
+.win2k-edit[aria-invalid="true"],
+:is(.win2k-datefield, .win2k-spinner, .win2k-ip):has(> [aria-invalid="true"]) {
   border-color: var(--sys-error);
+}
+
+/*
+ * Browsers give a field they filled in a color of their own and take its background images, with rules no page
+ * can override. Shadows draw the edge and the fill again, over that color, in place of the border.
+ */
+@media (forced-colors: none) {
+  :is(.win2k-edit, :where(.win2k-ip) > input):autofill {
+    box-shadow: var(--_es,) inset 0 0 0 99999px var(--_fill, var(--sys-window));
+    --_ink: var(--sys-window-text);
+    caret-color: var(--_ink);
+    -webkit-text-fill-color: var(--_ink);
+    transition: color 1ms 1e8s; /* keeps the color for three years, for Firefox's calendar icon */
+  }
+  .win2k-edit:autofill:where(:not([aria-invalid="true"], :is(.win2k-datefield, .win2k-spinner) > *)) {
+    --_e: var(--win2k-edge);
+    --_es:
+      inset calc(-1 * var(--win2k-px)) calc(-1 * var(--win2k-px)) var(--sys-hilight),
+      inset var(--win2k-px) var(--win2k-px) var(--sys-shadow),
+      inset calc(-1 * var(--win2k-edge)) calc(-1 * var(--win2k-edge)) var(--sys-light),
+      inset var(--win2k-edge) var(--win2k-edge) var(--sys-dk-shadow),;
+    border-width: 0;
+  }
+  /* Safari gives selected text the fill color, not that of the selection. */
+  @supports selector(:-webkit-autofill-strong-password) {
+    .win2k-edit:autofill:focus {
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+  /* Shadows cannot draw an arrow, but a transition keeps it too. */
+  :is(.win2k-select, .win2k-edit[list], .win2k-combo):autofill {
+    --_e: 0px;
+    border-width: var(--win2k-edge);
+    box-shadow: none;
+    caret-color: auto;
+    -webkit-text-fill-color: currentColor;
+    transition:
+      color 1ms 1e8s,
+      background 1ms 1e8s allow-discrete;
+  }
+  .win2k-select:autofill:focus {
+    outline: 1px dotted;
+    outline-offset: -4px;
+  }
 }
 
 /* ===== Check box and radio button ===== */
@@ -748,6 +897,7 @@ textarea.win2k-edit {
   width: 13px;
   height: 13px;
   margin: 0;
+  border-radius: 0; /* round on iOS */
 }
 
 /* Keep box 13px; expand hit area only to --win2k-target so list rows do not overlap. */
@@ -769,7 +919,7 @@ textarea.win2k-edit {
 .win2k-label:has(> :focus-visible)::after {
   position: absolute;
   inset: 1px -1px 1px 16px;
-  outline: 1px dotted var(--sys-text);
+  outline: 1px dotted var(--_fc, var(--sys-text));
   content: "";
   pointer-events: none;
 }
@@ -777,6 +927,14 @@ textarea.win2k-edit {
 .win2k-checkbox:indeterminate {
   background: var(--win2k-sunken), var(--win2k-dither);
   color: var(--sys-gray-text);
+}
+
+/* Pressed, the field takes the button face. */
+.win2k-checkbox:active:where(:not(:disabled)) {
+  background: var(--win2k-sunken), var(--sys-face);
+}
+.win2k-radio:active {
+  --_fill: var(--sys-face);
 }
 
 /* ===== Disabled ===== */
@@ -802,6 +960,7 @@ textarea.win2k-edit {
 :is(.win2k-edit, .win2k-select, .win2k-checkbox, .win2k-radio):disabled {
   --_fill: var(--sys-face);
   color: var(--sys-gray-text);
+  -webkit-text-fill-color: var(--sys-gray-text); /* Safari's own gray in dates */
   opacity: 1;
 }
 :is(.win2k-edit, .win2k-select, .win2k-checkbox):disabled {
@@ -820,11 +979,10 @@ textarea.win2k-edit {
 
 /* Label masks the border behind it using the surface color. */
 .win2k-groupbox > legend {
-  min-height: 12px;
   margin-left: -4px;
-  padding: 0 2px 0 1px;
+  padding: 0 2px 1px 1px;
   background-color: var(--win2k-surface, var(--sys-face));
-  line-height: 1.09;
+  line-height: 1;
 }
 
 /* Ladybird paints fieldset backgrounds above the frame, cutting off the top line. */
@@ -832,6 +990,10 @@ textarea.win2k-edit {
   .win2k-groupbox {
     position: relative;
     isolation: isolate;
+  }
+  /* In a grid or flex box it counts this border and the legend over it, which makes the box 2px higher. */
+  .win2k-groupbox:has(> legend) {
+    border-top-width: 0;
   }
   .win2k-groupbox > legend::before {
     position: absolute;
@@ -848,6 +1010,12 @@ textarea.win2k-edit {
       var(--_w) var(--_tt);
     content: "";
   }
+  .win2k-select {
+    align-content: center; /* it leaves the text of a higher list at the top */
+  }
+  .win2k-edit:is([type^="date"], [type="time"]) {
+    padding-inline-start: 3px;
+  }
   /* Ladybird also blurs subpixel-offset dithers. */
   :is(.win2k-button, .win2k-tool)[aria-pressed="true"] {
     image-rendering: pixelated;
@@ -857,14 +1025,21 @@ textarea.win2k-edit {
 /* ===== Tooltip ===== */
 
 .win2k-tooltip {
+  display: inline-block;
   z-index: 2000;
   width: max-content;
   max-width: 300px;
   margin: 0;
   padding: 1px 3px 2px;
-  border: var(--win2k-px) solid var(--sys-frame);
+  border: var(--win2k-px) solid var(--sys-info-text);
   background: var(--sys-info);
   color: var(--sys-info-text);
+}
+/* On half a pixel, beside a button of 24px, Safari rounds the box down the page and its text up. */
+@supports selector(:-webkit-autofill-strong-password) {
+  .win2k-tooltip {
+    vertical-align: 0.02px;
+  }
 }
 
 /* ===== Keycap ===== */
@@ -875,7 +1050,7 @@ textarea.win2k-edit {
   border: var(--win2k-px) solid transparent;
   background: var(--win2k-raised-thin), var(--sys-face);
   color: var(--sys-text);
-  font: var(--win2k-font-size) / 1.2 var(--win2k-font-mono);
+  font: var(--win2k-font-size) / 1.182 var(--win2k-font-mono);
 }
 
 /* Public layer tokens for combo-box drop-down buttons and focus highlight. */
@@ -895,7 +1070,7 @@ textarea.win2k-edit {
     border-box;
   --win2k-select:
     conic-gradient(from -45deg at 50% 100%, var(--sys-text) 90deg, #0000 0) right calc(var(--win2k-edge) + 5px) top
-    calc(50% - 0.5px) / 7px 4px no-repeat border-box,
+    calc(50% - 0.5px) / var(--_aw) var(--_ah) no-repeat border-box,
     var(--_sb), var(--win2k-sunken);
   --win2k-select-focus:
     linear-gradient(var(--sys-sel) 0 0) var(--_i) var(--_i) / calc(100% - 16px - 2 * var(--_i))
@@ -903,13 +1078,33 @@ textarea.win2k-edit {
     var(--win2k-select);
   --win2k-select-disabled:
     conic-gradient(from -45deg at 50% 100%, var(--sys-gray-text) 90deg, #0000 0) right calc(var(--win2k-edge) + 5px) top
-    calc(50% - 0.5px) / 7px 4px no-repeat border-box,
-    var(--_lit-down) right calc(var(--win2k-edge) + 4px) top calc(50% + 0.5px) / 7px 4px no-repeat border-box,
+    calc(50% - 0.5px) / var(--_aw) var(--_ah) no-repeat border-box,
+    var(--_lit-down) right calc(var(--win2k-edge) + 4px) top calc(50% + 0.5px) / var(--_aw) var(--_ah) no-repeat border-box,
     var(--_sb),
     var(--win2k-sunken);
 }
 
-/* ===== What forced colors replaces with native parts ===== */
+/* Native button overlays the painted one to handle clicks. */
+.win2k-edit[list]::-webkit-calendar-picker-indicator {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 100%;
+  margin: 0 -19px 0 3px;
+  padding: 0;
+  opacity: 0;
+  cursor: var(--win2k-cursor-arrow, default);
+}
+.win2k-edit[list]::-webkit-list-button {
+  width: 16px;
+  height: 100%;
+  margin: 0 -19px 0 3px;
+  padding: 0;
+  opacity: 0;
+  cursor: var(--win2k-cursor-arrow, default);
+}
+
+/* ===== What forced colors replaces with native or plain parts ===== */
 
 @media (forced-colors: none) {
   .win2k-select,
@@ -939,28 +1134,8 @@ textarea.win2k-edit {
     color: var(--sys-window-text);
   }
 
-  /* Native button overlays the painted one to handle clicks. */
-  .win2k-edit[list]::-webkit-calendar-picker-indicator {
-    display: block;
-    flex: none;
-    width: 16px;
-    height: 100%;
-    margin: 0 -19px 0 3px;
-    padding: 0;
-    opacity: 0;
-    cursor: var(--win2k-cursor-arrow, default);
-  }
-  .win2k-edit[list]::-webkit-list-button {
-    width: 16px;
-    height: 100%;
-    margin: 0 -19px 0 3px;
-    padding: 0;
-    opacity: 0;
-    cursor: var(--win2k-cursor-arrow, default);
-  }
-
-  /* Focus fills the value with selection color. */
-  .win2k-select:focus-visible {
+  /* Focus fills the value with selection color, also after a click, but not while the list is open. */
+  .win2k-select:focus:not(:where(:open)) {
     background: var(--win2k-select-focus), var(--sys-window);
     outline: 0;
     color: var(--sys-sel-text);
@@ -981,6 +1156,7 @@ textarea.win2k-edit {
       align-items: center;
       overflow: clip;
       overflow-clip-margin: content-box;
+      text-overflow: clip; /* Safari's is an ellipsis */
       white-space: nowrap;
     }
     .win2k-select::picker-icon,
@@ -989,30 +1165,65 @@ textarea.win2k-edit {
     }
     .win2k-select::picker(select) {
       margin: 0;
+      position-try-order: normal; /* down whenever it fits, not towards the larger side */
       padding: 0;
       border: var(--win2k-px) solid var(--sys-frame);
       border-radius: 0;
       background: var(--sys-window);
+      box-shadow: none;
       color: var(--sys-window-text);
       font: inherit;
     }
     .win2k-select option {
+      box-sizing: border-box;
       min-height: max(15px, var(--win2k-target));
       padding: 1px 4px;
       background: none;
       color: inherit;
+      text-indent: 0;
     }
-    .win2k-select option:where(:not(:disabled)):is(:hover, :focus, :checked) {
-      outline: 0;
-      background: var(--sys-sel);
-      color: var(--sys-sel-text);
+    .win2k-select optgroup {
+      text-indent: calc(4px - 0.5em); /* in line with the rows */
+    }
+    .win2k-select optgroup option {
+      padding-inline-start: 16px;
     }
     .win2k-select option:disabled {
       color: var(--sys-gray-text);
     }
-    .win2k-select:has(option:not(:disabled):hover) option:checked:not(:hover) {
+    /* One row is highlighted: that of the keyboard, else the one below the pointer, else the current one. */
+    .win2k-select option:where(:not(:disabled)):is(:hover, :focus-visible, :checked) {
+      outline: 0;
+      background: var(--sys-sel);
+      color: var(--sys-sel-text);
+    }
+    .win2k-select:has(option:focus-visible) option:enabled:not(:focus-visible),
+    .win2k-select:has(option:hover:not(:disabled)) option:checked:not(:hover, :focus-visible) {
       background: none;
       color: inherit;
+    }
+    .win2k-select:has(option:focus-visible) option:enabled:hover:not(:focus-visible) {
+      outline: 1px dotted;
+      outline-offset: -1px;
+    }
+    /* Safari's headings are small, light, faint, and far below the row above. */
+    @supports selector(:-webkit-autofill-strong-password) {
+      .win2k-select optgroup {
+        margin-top: -0.48em;
+        border: 0;
+        background: none;
+        font-size: calc(var(--win2k-font-size) / 0.85);
+        text-indent: calc(4px - 0.7rem);
+        pointer-events: none;
+        -webkit-text-fill-color: var(--sys-window-text);
+        -webkit-text-stroke: 0.4px var(--sys-window-text);
+      }
+      .win2k-select option {
+        font-size: var(--win2k-font-size);
+        pointer-events: auto;
+        -webkit-text-fill-color: currentColor;
+        -webkit-text-stroke: 0;
+      }
     }
   }
 
@@ -1073,15 +1284,15 @@ textarea.win2k-edit {
       background: var(--sys-face);
     }
     &::-webkit-scrollbar-thumb {
+      /* That of Chromium. Without one, Safari shows no thumb in long lists. */
+      min-width: 17px;
+      min-height: 17px;
       border: 0;
       border-radius: 0;
       background: var(--win2k-frame), var(--sys-face);
     }
-    /* Prevents the second button pair taking space in flex/grid scrollers. */
+    /* On macOS and Android only `display: block` creates buttons. */
     &::-webkit-scrollbar-button {
-      display: none;
-    }
-    &::-webkit-scrollbar-button:single-button {
       display: block;
       width: 16px;
       height: 16px;
@@ -1100,39 +1311,54 @@ textarea.win2k-edit {
         linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
         var(--sys-shadow);
     }
+    /* The second pair. */
+    &::-webkit-scrollbar-button:start:increment,
+    &::-webkit-scrollbar-button:end:decrement {
+      display: none;
+    }
     &::-webkit-scrollbar-button:vertical:decrement {
-      --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px;
+      --_a: var(--win2k-arrow-up) 4px 5px / var(--_aw) var(--_ah);
     }
     &::-webkit-scrollbar-button:vertical:increment {
-      --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px;
+      --_a: var(--win2k-arrow-down) 4px 6px / var(--_aw) var(--_ah);
     }
     &::-webkit-scrollbar-button:horizontal:decrement {
-      --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px;
+      --_a: var(--win2k-arrow-left) 5px 4px / var(--_ah) var(--_aw);
     }
     &::-webkit-scrollbar-button:horizontal:increment {
-      --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px;
+      --_a: var(--win2k-arrow-right) 6px 4px / var(--_ah) var(--_aw);
     }
     &::-webkit-scrollbar-button:vertical:decrement:disabled {
-      --_a: var(--win2k-arrow-up) 4px 5px / 7px 4px no-repeat, var(--_lit-up) 5px 6px / 7px 4px;
+      --_a:
+        var(--win2k-arrow-up) 4px 5px / var(--_aw) var(--_ah) no-repeat, var(--_lit-up) 5px 6px / var(--_aw) var(--_ah);
     }
     &::-webkit-scrollbar-button:vertical:increment:disabled {
-      --_a: var(--win2k-arrow-down) 4px 6px / 7px 4px no-repeat, var(--_lit-down) 5px 7px / 7px 4px;
+      --_a:
+        var(--win2k-arrow-down) 4px 6px / var(--_aw) var(--_ah) no-repeat,
+        var(--_lit-down) 5px 7px / var(--_aw) var(--_ah);
     }
     &::-webkit-scrollbar-button:horizontal:decrement:disabled {
-      --_a: var(--win2k-arrow-left) 5px 4px / 4px 7px no-repeat, var(--_lit-left) 6px 5px / 4px 7px;
+      --_a:
+        var(--win2k-arrow-left) 5px 4px / var(--_ah) var(--_aw) no-repeat,
+        var(--_lit-left) 6px 5px / var(--_ah) var(--_aw);
     }
     &::-webkit-scrollbar-button:horizontal:increment:disabled {
-      --_a: var(--win2k-arrow-right) 6px 4px / 4px 7px no-repeat, var(--_lit-right) 7px 5px / 4px 7px;
+      --_a:
+        var(--win2k-arrow-right) 6px 4px / var(--_ah) var(--_aw) no-repeat,
+        var(--_lit-right) 7px 5px / var(--_ah) var(--_aw);
     }
   }
 }
 
-/* Firefox-only colors; setting scrollbar-color in Chromium disables ::-webkit-scrollbar rules. */
+/*
+ * Firefox-only colors; setting scrollbar-color in Chromium disables ::-webkit-scrollbar rules.
+ * Without edges, a thumb in the face color would not show on white or on the face.
+ */
 @supports not selector(::-webkit-scrollbar) {
   .win2k,
   [data-theme="win2k"],
   [class*="win2k-"] {
-    scrollbar-color: var(--sys-face) color-mix(in srgb, var(--sys-hilight) 50%, var(--sys-scrollbar));
+    scrollbar-color: var(--sys-gray-text) color-mix(in srgb, var(--sys-hilight) 50%, var(--sys-scrollbar));
   }
 }
 
@@ -1141,30 +1367,107 @@ textarea.win2k-edit {
 /* Edges collapse to plain borders; state needs another cue. */
 @media (forced-colors: active) {
   .win2k-titlebar {
+    padding-top: 1px; /* keeps the text where it is */
     border-bottom: 1px solid;
   }
-  .win2k-taskbar,
-  .win2k-wizard > .win2k-buttons {
-    border-top: 1px solid;
+  .win2k-titlebar:has(+ :is(.win2k-sunken, .win2k-raised, .win2k-edit, .win2k-listview, .win2k-panes)) {
+    border-color: var(--sys-face); /* the frame below is line enough */
   }
-  .win2k-button.win2k-default:not(:disabled, [aria-disabled="true"]) {
+  .win2k-titlebar-btn {
+    --win2k-edge: 1px; /* 2px would touch the glyph */
+  }
+  .win2k-button.win2k-default:where(:not(:disabled, [aria-disabled="true"])) {
     border: 3px solid;
+  }
+  :is(.win2k-button, .win2k-titlebar-btn):is(:disabled, [aria-disabled="true"]) {
+    border-color: GrayText;
+  }
+  /* Flat until hovered; a frame each would double the lines between them. */
+  .win2k-tool {
+    border-color: var(--sys-face);
+  }
+  .win2k-gripper {
+    border-color: ButtonBorder; /* like the separator beside it */
+  }
+  /* Firefox gives a fieldset the color of the face. */
+  .win2k-groupbox {
+    border-color: CanvasText;
+  }
+  .win2k-tool[aria-expanded="true"] {
+    border-color: Highlight;
+  }
+  .win2k-edit {
+    color-scheme: light dark; /* the calendar icon in Chromium */
+  }
+  .win2k-select {
+    appearance: none; /* its arrow differs from the one below */
+  }
+  :is(.win2k-select, .win2k-edit[list]) {
+    padding-right: 19px;
+    border-color: ButtonBorder;
+    background: var(--win2k-arrow-down) right 5px center / var(--_aw) var(--_ah) no-repeat var(--sys-window);
+    color: var(--sys-window-text);
+    forced-color-adjust: none;
+  }
+  :is(.win2k-select, .win2k-edit, .win2k-edit[list]):disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+  /* Chromium computes this color for some of them, but does not always repaint them. */
+  :is(
+    .win2k-button,
+    .win2k-tool,
+    .win2k-place,
+    .win2k-titlebar-btn,
+    .win2k-select,
+    .win2k-edit,
+    .win2k-edit[list]
+  ):hover:where(:not(:disabled, [aria-disabled="true"])) {
+    border-color: Highlight;
+  }
+  :is(.win2k-select:focus, .win2k-edit:focus-visible, .win2k-edit[list]:focus-visible) {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 0;
+  }
+  /* What is on and disabled, like the browser's own check boxes. */
+  :is(:disabled, [aria-disabled="true"], .win2k-segment:has(> :disabled)) {
+    --_on: GrayText;
+    --_on-text: Canvas;
   }
   /* Repeated [class] outweighs pressed states in other sheets. */
   [class][class][class*="win2k-"]:is(
     [aria-pressed="true"]:not(.win2k-icon, .win2k-thumb),
     :is(.win2k-tool, .win2k-task, .win2k-place)[aria-current]:not([aria-current="false"]),
-    .win2k-menubar-item[aria-expanded="true"]
+    :is(.win2k-menubar-item, .win2k-start)[aria-expanded="true"],
+    .win2k-flash:not(:active)
   ) {
-    background: Highlight;
-    color: HighlightText;
+    --_fr: 1px dotted var(--_on-text, HighlightText);
+    border-color: var(--_on, Highlight);
+    background: var(--_on, Highlight);
+    color: var(--_on-text, HighlightText);
     text-shadow: none;
     forced-color-adjust: none;
   }
-  [class*="win2k-"]:focus-visible {
-    outline: 2px solid Highlight;
+  [class*="win2k-"]:where(
+    :not(.win2k-window, .win2k-menu-item, .win2k-menubar-item[aria-expanded="true"])
+  ):focus-visible {
+    outline: var(--_fr, 2px solid Highlight);
+  }
+  .win2k-button:focus {
+    border-color: Highlight;
+    outline: var(--_fr, 3px solid Highlight); /* meets the border */
+  }
+  :is(.win2k-tool, .win2k-menubar-item):focus-visible {
+    outline-offset: -2px;
+  }
+  .win2k-menubar-item:hover:where(:not(:disabled, [aria-disabled="true"], [aria-expanded="true"], :focus-visible)) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
   }
   .win2k-menu-item:is(:disabled, [aria-disabled="true"]):is(:focus, :hover) {
+    outline: 1px solid GrayText;
+    outline-offset: -1px;
     background: none;
     color: GrayText;
   }

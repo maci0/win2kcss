@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="dist/css/extras.min.css?v={{version}}" data-size="{{size:css/extras}}">
 <link rel="stylesheet" href="dist/css/cursors.min.css?v={{version}}" data-size="{{size:css/cursors}}">
 <link rel="stylesheet" href="dist/css/xp.min.css?v={{version}}" data-size="{{size:css/xp}}">
+<link rel="stylesheet" href="dist/css/dark.min.css?v={{version}}" data-size="{{size:css/dark}}">
 <link rel="stylesheet" href="css/desktop.css?v={{version}}">
 <script src="js/restore.js?v={{version}}"></script>
 <script type="module" src="js/desktop.js?v={{version}}"></script>
@@ -237,9 +238,9 @@ Bundlers and themes for existing sites: see Help.
             </select>
             <button type="button" class="win2k-button" id="saver-preview" data-help="Run the selected screen saver fullscreen until you move the pointer or press a key.">Preview</button>
           </div>
-          <div class="win2k-fields saver-marquee-row" id="saver-marquee-row" hidden>
-            <label for="saver-text">Text:</label>
-            <input class="win2k-edit" id="saver-text" value="Windows 2000" data-help="Scrolling message shown by the Marquee screen saver.">
+          <div class="win2k-fields saver-marquee-row">
+            <label class="win2k-label" for="saver-text" aria-disabled="true">Text:</label>
+            <input class="win2k-edit" id="saver-text" disabled value="Windows 2000" data-help="Scrolling message shown by the Marquee screen saver.">
           </div>
         </fieldset>
       </div>
@@ -385,7 +386,7 @@ Bundlers and themes for existing sites: see Help.
     <div class="win2k-raised mines">
       <div class="win2k-sunken score">
         <output class="counter" id="mines-left" aria-label="Mines left"></output>
-        <button type="button" class="win2k-button" id="mines-new" aria-label="New game"><img src="icons/face-play.svg" width="17" height="17" loading="lazy" decoding="async" alt=""></button>
+        <button type="button" class="win2k-button" id="mines-new" aria-label="New game"><img src="icons/face-play.svg" width="18" height="18" loading="lazy" decoding="async" alt=""></button>
         <output class="counter" id="mines-time" aria-label="Seconds"></output>
       </div>
       <div class="win2k-sunken field" id="mines-field" role="group" aria-label="Minefield, 9 by 9"></div>
@@ -568,18 +569,18 @@ Bundlers and themes for existing sites: see Help.
     </ul>
     <div class="paint-main">
       <div class="paint-tools" role="toolbar" aria-label="Tools">
-        <button type="button" class="win2k-tool" data-paint-tool="pencil" aria-pressed="true" data-tooltip="Pencil" aria-label="Pencil">✎</button>
-        <button type="button" class="win2k-tool" data-paint-tool="brush" aria-pressed="false" data-tooltip="Brush" aria-label="Brush">🖌</button>
-        <button type="button" class="win2k-tool" data-paint-tool="eraser" aria-pressed="false" data-tooltip="Eraser" aria-label="Eraser">⌫</button>
-        <button type="button" class="win2k-tool" data-paint-tool="fill" aria-pressed="false" data-tooltip="Fill With Color" aria-label="Fill">◩</button>
-        <button type="button" class="win2k-tool" data-paint-tool="eyedropper" aria-pressed="false" data-tooltip="Pick Color" aria-label="Pick Color">⌖</button>
-        <button type="button" class="win2k-tool" data-paint-tool="line" aria-pressed="false" data-tooltip="Line" aria-label="Line">╱</button>
-        <button type="button" class="win2k-tool" data-paint-tool="rect" aria-pressed="false" data-tooltip="Rectangle" aria-label="Rectangle">▭</button>
-        <button type="button" class="win2k-tool" data-paint-tool="ellipse" aria-pressed="false" data-tooltip="Ellipse" aria-label="Ellipse">◯</button>
+        <button type="button" class="win2k-tool" data-paint-tool="pencil" aria-pressed="true" data-tooltip="Pencil" aria-label="Pencil"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 1.5l3.5 3.5L6 13.5l-4.5 1 1-4.5z" fill="#f6c728" stroke="#141414"/><path d="M4 10.2l7.2-7.2" stroke="#fff0a8" stroke-width="1.2"/><path d="M2.6 10L6 13.4l-4.5 1.1z" fill="#fbe3c4" stroke="#141414"/><path d="M1.5 14.5l.5-2 1.6 1.5z" fill="#141414" stroke="#141414"/><path d="M11 1.5L14.5 5l-1.6 1.6-3.5-3.5z" fill="#ec7f7f" stroke="#141414"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="brush" aria-pressed="false" data-tooltip="Brush" aria-label="Brush"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 1.5c1 .8.5 2 0 2.6L9 9.6 6.6 7.2l5.2-5c.6-.6 1.6-1.2 2.2-.7z" fill="#b0662c" stroke="#141414"/><path d="M8 7L12.6 2.6" stroke="#f0b98a"/><path d="M6.4 6.8L9.4 9.8 7.8 11.4 4.8 8.4z" fill="#d8dee8" stroke="#141414"/><path d="M4.6 8.6L7.6 11.6C7 14 4 14.8 1.5 14.5 2.8 13 2.4 10 4.6 8.6z" fill="#3a78d8" stroke="#141414"/><path d="M4.8 10.4c-.8.8-.8 1.8-1.2 2.6" stroke="#b8d6ff"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="eraser" aria-pressed="false" data-tooltip="Eraser" aria-label="Eraser"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.5 3.5h8l-5 6h-8z" fill="#ffc4c4" stroke="#141414"/><path d="M1.5 9.5h8v4h-8z" fill="#f08a8a" stroke="#141414"/><path d="M9.5 9.5l5-6v4l-5 6z" fill="#b84c4c" stroke="#141414"/><path d="M2.5 10.5h6" stroke="#ffd8d8"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="fill" aria-pressed="false" data-tooltip="Fill With Color" aria-label="Fill"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.5 7.5V3.4c0-2.4 3.4-2.4 3.4 0v2.4" fill="none" stroke="#141414"/><path d="M7.5 3.5l6 5.5-5.4 5.5-6.1-6z" fill="#d4dbe6" stroke="#141414"/><path d="M3.4 8.4l4-3.6" stroke="#fff" stroke-width="1.4"/><path d="M8.2 13L12.2 9" stroke="#8792a4" stroke-width="1.2"/><path d="M13.5 9C15 10.6 15.2 12 15.2 13.2a1.6 1.6 0 0 1-3.2 0C12 12 12.8 11 13.5 9z" fill="#2f6fe0" stroke="#141414" stroke-width=".9"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="eyedropper" aria-pressed="false" data-tooltip="Pick Color" aria-label="Pick Color"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8.5 5L11 7.5 5 13.5l-2.8 1.3-1-1L2.5 11z" fill="#e4eefc" stroke="#141414"/><path d="M4.4 11.6L3 13.6" stroke="#2f6fe0" stroke-width="1.6"/><path d="M4.6 10.4l4-4" stroke="#fff"/><path d="M10.4 3.6c1-1.4 2.6-2.6 3.8-1.6 1.2 1.2-.2 2.8-1.6 3.8L13.4 7 11.8 8.6 7.4 4.2 9 2.6z" fill="#3c4658" stroke="#141414"/><path d="M12.2 3.4l.8-.6" stroke="#c4cede"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="line" aria-pressed="false" data-tooltip="Line" aria-label="Line"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 13.5l11-11" stroke="currentColor" stroke-width="1.5"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="rect" aria-pressed="false" data-tooltip="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 3.5h13v9h-13z" fill="none" stroke="currentColor" stroke-linejoin="miter"/></svg></button>
+        <button type="button" class="win2k-tool" data-paint-tool="ellipse" aria-pressed="false" data-tooltip="Ellipse" aria-label="Ellipse"><svg viewBox="0 0 16 16" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="8" cy="8" rx="6.5" ry="4.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
         <div class="win2k-sunken paint-sizes" role="group" aria-label="Brush size">
-          <button type="button" class="win2k-tool" data-paint-size="2" aria-pressed="false" aria-label="Small">·</button>
-          <button type="button" class="win2k-tool" data-paint-size="4" aria-pressed="true" aria-label="Medium">•</button>
-          <button type="button" class="win2k-tool" data-paint-size="9" aria-pressed="false" aria-label="Large">●</button>
+          <button type="button" class="win2k-tool" data-paint-size="2" aria-pressed="false" aria-label="Small"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="1"/></svg></button>
+          <button type="button" class="win2k-tool" data-paint-size="4" aria-pressed="true" aria-label="Medium"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="2"/></svg></button>
+          <button type="button" class="win2k-tool" data-paint-size="9" aria-pressed="false" aria-label="Large"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/></svg></button>
         </div>
       </div>
       <div class="win2k-sunken paint-workspace">
@@ -614,8 +615,8 @@ Bundlers and themes for existing sites: see Help.
       <div class="charmap-top">
         <label for="charmap-font">Font:</label>
         <select class="win2k-select" id="charmap-font">
-          <option value="Tahoma, sans-serif">Tahoma</option>
-          <option value="'Lucida Console', monospace">Lucida Console</option>
+          <option value="var(--win2k-font)">Tahoma</option>
+          <option value="var(--win2k-font-mono)">Lucida Console</option>
           <option value="'Times New Roman', serif">Times New Roman</option>
           <option value="'Courier New', monospace">Courier New</option>
           <option value="Georgia, serif">Georgia</option>
@@ -635,9 +636,9 @@ Bundlers and themes for existing sites: see Help.
     </div>
   </section>
 
-  <section class="win2k-window" id="solitaire" data-icon="dist/icons/program.svg" aria-labelledby="sol-title" hidden>
+  <section class="win2k-window" id="solitaire" data-icon="dist/icons/cards.svg" aria-labelledby="sol-title" hidden>
     <div class="win2k-titlebar">
-      <img src="dist/icons/program.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
+      <img src="dist/icons/cards.svg" width="16" height="16" loading="lazy" decoding="async" alt="">
       <h2 class="win2k-titlebar-text" id="sol-title">Solitaire</h2>
       <div class="win2k-titlebar-buttons">
         <button type="button" class="win2k-titlebar-btn win2k-minimize" aria-label="Minimize"></button>
@@ -686,7 +687,7 @@ Bundlers and themes for existing sites: see Help.
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="mines"><img src="icons/mine.svg" loading="lazy" decoding="async" alt=""><span><u>M</u>ines</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="notepad"><img src="dist/icons/notepad.svg" loading="lazy" decoding="async" alt=""><span><u>N</u>otepad</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="paint"><img src="dist/icons/paint.svg" loading="lazy" decoding="async" alt=""><span><u>P</u>aint</span></button></li>
-        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="solitaire"><img src="dist/icons/program.svg" loading="lazy" decoding="async" alt=""><span><u>S</u>olitaire</span></button></li>
+        <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="solitaire"><img src="dist/icons/cards.svg" loading="lazy" decoding="async" alt=""><span><u>S</u>olitaire</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="tasks"><img src="dist/icons/monitor-graph.svg" loading="lazy" decoding="async" alt=""><span><u>T</u>ask Manager</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="charmap" data-rare><img src="dist/icons/fonts.svg" loading="lazy" decoding="async" alt=""><span>Character <u>M</u>ap</span></button></li>
         <li role="none"><button type="button" class="win2k-menu-item" role="menuitem" data-open="defrag" data-rare><img src="dist/icons/defrag.svg" loading="lazy" decoding="async" alt=""><span><u>D</u>isk Defragmenter</span></button></li>

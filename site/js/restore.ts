@@ -5,6 +5,7 @@
     const { accessible, colors, flat, still, welcome, xp } = JSON.parse(localStorage.getItem("win2kcss") ?? "{}");
     root.classList.toggle("win2k-accessible", accessible === true);
     root.classList.toggle("win2k-xp", xp === true);
+    root.classList.toggle("win2k-dark", colors?.["color-scheme"] === "dark" && colors["--sys-text"] === "#ffffff");
     if (welcome === false) root.classList.add("no-welcome");
     if (flat === true) root.style.setProperty("--win2k-title-fade", "0%");
     if (still === true) root.style.setProperty("--win2k-menu-slide", "0s");

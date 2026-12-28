@@ -2,8 +2,8 @@
 import { el, emit } from "./dom.js";
 import { track } from "./drag.js";
 
-const ROW = 24;
-const PAD = 4;
+/** Height of the bar beyond its rows. */
+const PAD = 3;
 
 /**
  * Adds top-edge resizing (snapping to row multiples) and optional auto-hiding to
@@ -34,7 +34,7 @@ export function taskbar(
       delete bar.dataset.rows;
       bar.style.removeProperty("--win2k-taskbar-rows");
     }
-    if (fire) emit(bar, "resize", { rows: next, height: next * ROW + PAD });
+    if (fire) emit(bar, "resize", { rows: next, height: bar.offsetHeight });
   };
 
   const keepOpen = () =>
@@ -74,14 +74,14 @@ export function taskbar(
         if (down.button !== 0) return;
         const startRows = rowCount;
         const startHeight = bar.offsetHeight;
+        const row = (startHeight - PAD) / startRows;
         let current = startRows;
         track(
           handle as HTMLElement,
           down,
           (_dx, dy) => {
-            const desired = Math.max(ROW + PAD, startHeight - dy);
-            const limit = Math.max(1, Math.min(maxRows, Math.floor((window.innerHeight / 2 - PAD) / ROW)));
-            const snapped = Math.max(1, Math.min(limit, Math.round((desired - PAD) / ROW)));
+            const limit = Math.max(1, Math.min(maxRows, Math.floor((window.innerHeight / 2 - PAD) / row)));
+            const snapped = Math.max(1, Math.min(limit, startRows - Math.round(dy / row)));
             if (snapped !== current) {
               current = snapped;
               setRows(snapped, true);

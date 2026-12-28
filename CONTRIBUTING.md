@@ -9,7 +9,7 @@ bun run test    # browser tests (args pass to Playwright)
 bun run site    # build _site/
 ```
 
-Visual baselines match only inside the Playwright container (`bun run test`). After intended visual changes, run `bun run test --update-snapshots` and inspect every committed PNG.
+Visual baselines match only inside the Playwright container (`bun run test`). After intended visual changes, run `bun run test --update-snapshots` and inspect every committed PNG. [docs/visual-review.md](docs/visual-review.md) lists what was reviewed by eye, what was not, and how to continue.
 
 ## Scope
 

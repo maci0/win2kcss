@@ -33,13 +33,13 @@
     var(--_d) right var(--win2k-px) top var(--win2k-px) / var(--win2k-px) var(--win2k-px) no-repeat,
     var(--_d) right 0 top var(--win2k-edge) / var(--win2k-px) 100% no-repeat,
     var(--_s) right var(--win2k-px) top var(--win2k-edge) / var(--win2k-px) 100% no-repeat,
-    linear-gradient(var(--sys-face) 0 0) var(--win2k-px) var(--win2k-edge) / calc(100% - 3 * var(--win2k-px)) 100%
-    no-repeat,
-    linear-gradient(var(--sys-face) 0 0) var(--win2k-edge) var(--win2k-px) / calc(100% - 2 * var(--win2k-edge))
-    var(--win2k-px) no-repeat;
+    var(--_f) var(--win2k-edge) var(--win2k-px) / calc(100% - 2 * var(--win2k-edge)) var(--win2k-px) no-repeat,
+    var(--_f) var(--win2k-px) var(--win2k-edge) / var(--win2k-px) 100% no-repeat,
+    linear-gradient(var(--sys-face) 0 0) var(--win2k-edge) var(--win2k-edge) / calc(100% - 2 * var(--win2k-edge)) 100%
+    no-repeat;
   --win2k-progress:
-    repeating-linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 calc(8px + var(--win2k-edge))) 0 0 /
-    round(down, 100% + var(--win2k-edge), calc(8px + var(--win2k-edge))) 100% no-repeat;
+    repeating-linear-gradient(90deg in srgb, var(--_done, var(--sys-sel)) 0 8px, #0000 0 calc(8px + var(--win2k-edge)))
+    0 0 / round(down, 100% + var(--win2k-edge), calc(8px + var(--win2k-edge))) 100% no-repeat;
 }
 
 /* Box with 2px chamfered upper corners. */
@@ -68,7 +68,7 @@
 }
 
 .win2k-tab:focus-visible {
-  outline: 1px dotted currentColor;
+  outline: 1px dotted var(--_fc, currentColor);
   outline-offset: -4px;
 }
 
@@ -85,10 +85,15 @@
   padding: 0;
   border: var(--win2k-edge) solid transparent;
   overflow: auto;
+  scrollbar-width: auto; /* a `<select>` has a thin one in Firefox on macOS */
   background: var(--win2k-sunken), var(--sys-window);
   color: var(--sys-window-text);
   list-style: none;
   cursor: var(--win2k-cursor-arrow, default);
+}
+
+.win2k-listbox:disabled {
+  opacity: 1; /* Chromium fades a `<select>` */
 }
 
 .win2k-listbox-item {
@@ -113,6 +118,12 @@ button.win2k-listbox-item {
 .win2k-listbox-item > img {
   margin-top: -1px;
 }
+/* A double click selects the item, not its text. */
+.win2k-listbox-item,
+.win2k-expandlist-head {
+  -webkit-user-select: none; /* Safari */
+  user-select: none;
+}
 
 .win2k-listbox-item:is([aria-selected="true"], [aria-current]:where(:not([aria-current="false"]))) {
   --_focus: var(--sys-sel-focus);
@@ -132,6 +143,45 @@ button.win2k-listbox-item {
   outline: 0;
 }
 
+/* The rows of a `<select>` with `multiple` or `size`. Safari draws its own. */
+.win2k-listbox option {
+  box-sizing: border-box;
+  align-content: center;
+  min-height: max(15px, var(--win2k-target));
+  padding: 1.1px 3px 0.5px; /* less than 15px with any line height of the fonts */
+  background-color: var(--sys-window);
+  color: var(--sys-window-text);
+  text-indent: 0;
+}
+.win2k-listbox option:checked {
+  background: var(--sys-sel) linear-gradient(var(--sys-sel) 0 0); /* the layer covers the browser's own gray */
+  color: var(--sys-sel-text);
+  -webkit-text-fill-color: var(--sys-sel-text); /* browsers insist on their `color` in a focused list */
+}
+.win2k-listbox :disabled,
+.win2k-listbox:disabled option {
+  color: var(--sys-gray-text);
+}
+.win2k-listbox:disabled option:checked {
+  background: var(--sys-face);
+  -webkit-text-fill-color: currentColor;
+}
+.win2k-listbox optgroup {
+  font-style: normal; /* italic in Firefox */
+}
+@supports selector(::-moz-range-thumb) {
+  .win2k-listbox optgroup {
+    text-indent: 3px;
+  }
+  /* The row has a ring, white in the light scheme. */
+  .win2k-listbox:focus-visible:has(option) {
+    outline: 0;
+  }
+  .win2k-listbox option:checked {
+    color-scheme: light;
+  }
+}
+
 /* ===== Progress bar ===== */
 
 .win2k-progress {
@@ -147,7 +197,7 @@ button.win2k-listbox-item {
 }
 
 .win2k-progress-smooth {
-  --_bar: var(--sys-sel);
+  --_bar: var(--_done, var(--sys-sel));
 }
 
 .win2k-progress-fill {
@@ -167,8 +217,8 @@ button.win2k-listbox-item {
 /* Indeterminate walking blocks; separate rules prevent engines dropping unknown pseudo-elements. */
 .win2k-progress:not([value], [aria-valuenow]) {
   --_bar:
-    linear-gradient(90deg, var(--sys-sel) 0 8px, #0000 0 10px, var(--sys-sel) 0 18px, #0000 0 20px, var(--sys-sel) 0)
-    50% 0 / 28px 100% no-repeat;
+    repeating-linear-gradient(90deg in srgb, var(--_done, var(--sys-sel)) 0 8px, #0000 0 10px) 50% 0 / 28px 100%
+    no-repeat;
 }
 @media (prefers-reduced-motion: no-preference) {
   .win2k-progress:not([aria-valuenow]) > .win2k-progress-fill {
@@ -264,6 +314,7 @@ button.win2k-listbox-item {
   margin-block-start: var(--_lift);
   appearance: none;
   background: var(--_thumb);
+  box-shadow: none; /* iOS */
   mask: var(--_point, none);
   mask-composite: intersect;
 }
@@ -290,20 +341,31 @@ button.win2k-listbox-item {
 /* Hatched thumb when held or disabled. */
 .win2k-trackbar:is(:active, :disabled) {
   --_grip: var(--win2k-dither);
+  opacity: 1; /* iOS fades it */
+}
+/* Ladybird takes the baseline from inside, and blends the pattern when the thumb stands between two pixels. */
+@supports not (selector(::-webkit-scrollbar) or selector(::-moz-range-thumb)) {
+  .win2k-trackbar {
+    contain: layout;
+  }
+  .win2k-trackbar:is(:active, :disabled) {
+    --_grip: var(--win2k-dither) fixed;
+  }
 }
 
 .win2k-trackbar:focus-visible {
-  outline: 1px dotted var(--sys-text);
+  outline: 1px dotted var(--_fc, var(--sys-text));
 }
 
 /* ===== Spinner ===== */
 
 /* Input with two half-height spin buttons inside its border; arrow keys step from the field. */
 .win2k-spinner {
+  --_sw: max(15px, var(--win2k-target) - 8px); /* pickers.css keeps a time clear of the buttons */
   display: inline-grid;
-  grid-template: 1fr 1fr / minmax(0, 1fr) max(15px, var(--win2k-target) - 8px);
-  row-gap: 1px;
-  min-height: max(21px, var(--win2k-target) + 1px); /* odd, for two equal halves */
+  grid-template: 1fr 1fr / minmax(0, 1fr) var(--_sw);
+  row-gap: clamp(1px, var(--win2k-target) - 22px, 2px); /* two equal halves in 21px, 24px and 36px */
+  min-height: max(21px, var(--win2k-target));
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-sunken), var(--sys-window);
 }
@@ -314,11 +376,6 @@ button.win2k-listbox-item {
   min-height: 0;
   border: 0;
   background: none;
-  appearance: textfield;
-}
-
-.win2k-spinner > .win2k-edit::-webkit-inner-spin-button {
-  display: none;
 }
 
 .win2k-spin-up,
@@ -339,32 +396,36 @@ button.win2k-listbox-item {
 }
 .win2k-spin-up {
   grid-row: 1;
-  --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+  --_a:
+    var(--win2k-arrow-up) calc(50% - 1px + var(--_in, 0px)) calc(50% - 0.5px + var(--_in, 0px)) / var(--_bw) var(--_bh);
 }
 .win2k-spin-down {
   grid-row: 2;
-  --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+  --_a:
+    var(--win2k-arrow-down) calc(50% - 1px + var(--_in, 0px)) calc(50% - 0.5px + var(--_in, 0px)) / var(--_bw)
+    var(--_bh);
 }
 .win2k-spinner:has(> .win2k-edit:disabled) {
   background-color: var(--sys-face);
 }
 .win2k-spin-up:is(:disabled, [aria-disabled="true"]) {
   --_a:
-    var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px no-repeat,
-    var(--_lit-up) 50% calc(50% + 0.5px) / 5px 3px;
+    var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / var(--_bw) var(--_bh) no-repeat,
+    var(--_lit-up) 50% calc(50% + 0.5px) / var(--_bw) var(--_bh);
   color: var(--sys-gray-text);
 }
 .win2k-spin-down:is(:disabled, [aria-disabled="true"]) {
   --_a:
-    var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px no-repeat,
-    var(--_lit-down) 50% calc(50% + 0.5px) / 5px 3px;
+    var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / var(--_bw) var(--_bh) no-repeat,
+    var(--_lit-down) 50% calc(50% + 0.5px) / var(--_bw) var(--_bh);
   color: var(--sys-gray-text);
 }
 :is(.win2k-spin-up, .win2k-spin-down):focus-visible {
-  outline: 1px dotted currentColor;
+  outline: 1px dotted var(--_fc, currentColor);
   outline-offset: -1px;
 }
 :is(.win2k-spin-up, .win2k-spin-down):active:not(:disabled, [aria-disabled="true"]) {
+  --_in: 1px;
   background:
     var(--_a) no-repeat,
     linear-gradient(var(--sys-face) 0 0) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
@@ -380,7 +441,7 @@ button.win2k-listbox-item {
   max-width: min(300px, 100%);
   margin: 19px 0 0;
   padding: 7px 10px 9px;
-  border: var(--win2k-px) solid var(--sys-frame);
+  border: var(--win2k-px) solid var(--sys-info-text);
   border-radius: 5px;
   background: var(--sys-info);
   color: var(--sys-info-text);
@@ -393,7 +454,7 @@ button.win2k-listbox-item {
   left: 4px;
   width: 26px;
   height: 14px;
-  background: var(--sys-frame);
+  background: var(--sys-info-text);
   clip-path: polygon(0 0, 100% 100%, 11px 100%);
   forced-color-adjust: none;
   content: "";
@@ -408,7 +469,7 @@ button.win2k-listbox-item {
 .win2k-callout {
   margin: 0 0 11px;
   padding: 6px 8px;
-  border: var(--win2k-px) solid var(--sys-frame);
+  border: var(--win2k-px) solid var(--sys-info-text);
   background: var(--sys-info);
   color: var(--sys-info-text);
 }
@@ -416,6 +477,7 @@ button.win2k-listbox-item {
 /* ===== Console ===== */
 
 .win2k-console {
+  min-height: 25px; /* one line */
   margin: 0;
   padding: 3px 4px;
   overflow: auto;
@@ -469,7 +531,7 @@ button.win2k-listbox-item {
 }
 
 .win2k-switch:is(:checked, [aria-checked="true"]) {
-  --_track: var(--sys-sel);
+  --_track: var(--_done, var(--sys-sel));
 }
 .win2k-switch:is(:checked, [aria-checked="true"])::after {
   left: calc(100% - 13px);
@@ -486,10 +548,14 @@ button.win2k-listbox-item {
 }
 
 .win2k-switch:focus-visible {
-  outline: 1px dotted var(--sys-text);
+  outline: 1px dotted var(--_fc, var(--sys-text));
   outline-offset: 1px;
 }
 
+/* As far apart as check boxes. */
+.win2k-label > .win2k-switch {
+  margin-block: 2px;
+}
 .win2k-label > .win2k-switch:focus-visible {
   outline: 0;
 }
@@ -502,6 +568,7 @@ button.win2k-listbox-item {
 /* Mutually exclusive toggle strip; active segment latches down on the dither. */
 .win2k-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: stretch;
   padding: 1px;
   border: var(--win2k-px) solid transparent;
@@ -572,8 +639,8 @@ button.win2k-listbox-item {
 }
 
 .win2k-split-arrow::after {
-  width: 5px;
-  height: 3px;
+  width: var(--_bw);
+  height: var(--_bh);
   background: var(--win2k-arrow-down);
   forced-color-adjust: none;
   content: "";
@@ -585,6 +652,7 @@ button.win2k-listbox-item {
 }
 .win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
   border: var(--win2k-edge) solid transparent;
+  outline-offset: -3px; /* clear of the moved arrow */
   background: var(--win2k-pressed), var(--sys-face);
 }
 .win2k-button.win2k-split-arrow:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"])::after {
@@ -615,7 +683,7 @@ button.win2k-listbox-item {
 }
 
 .win2k-badge-info {
-  border-color: var(--sys-frame);
+  border-color: var(--sys-info-text);
   background: var(--sys-info);
   color: var(--sys-info-text);
 }
@@ -637,12 +705,12 @@ button.win2k-listbox-item {
 .win2k-perms th:not(:first-child),
 .win2k-perms td:not(:first-child) {
   width: 52px;
-  padding: 1px 4px;
+  padding-inline: 4px;
   text-align: center;
 }
 .win2k-perms td:not(:first-child) > .win2k-checkbox {
+  display: block;
   margin: 0 auto;
-  vertical-align: middle;
 }
 
 /* ===== Expanding list rows ===== */
@@ -679,6 +747,9 @@ button.win2k-listbox-item {
   font: inherit;
   text-align: start;
   cursor: inherit;
+}
+.win2k-expandlist-head > :not(img, svg) {
+  margin-top: 1px;
 }
 .win2k-expandlist-head > img {
   flex: none;
@@ -726,7 +797,7 @@ button.win2k-listbox-item {
   font: var(--win2k-font-size) / 1.182 var(--win2k-font);
 }
 .win2k-media-time {
-  padding: 2px 6px;
+  padding: 3px 6px 2px;
   border: var(--win2k-px) solid transparent;
   background: var(--win2k-sunken-thin), #000;
   color: #0f0;
@@ -741,8 +812,18 @@ button.win2k-listbox-item {
 .win2k-media-volume {
   width: 64px;
 }
+/* The button before the volume takes up its room, so both wrap together. */
+.win2k-media > :has(+ .win2k-media-volume) {
+  margin-inline-end: 68px;
+}
+.win2k-media > * + .win2k-media-volume {
+  margin-inline-start: -68px;
+}
 
 @media (forced-colors: active) {
+  .win2k-perms th:not(:first-child) {
+    padding-inline: 6px; /* no edges to add 2px */
+  }
   .win2k-switch {
     border: 1px solid ButtonBorder;
     background: Canvas;
@@ -761,7 +842,16 @@ button.win2k-listbox-item {
   .win2k-switch:is(:disabled, [aria-disabled="true"])::after {
     border-color: GrayText;
   }
-  .win2k-segmented,
+  .win2k-listbox:focus-visible:not([aria-activedescendant]) {
+    outline: 2px solid Highlight; /* over the frame */
+    outline-offset: -2px;
+  }
+  .win2k-segmented {
+    border-color: var(--sys-face); /* the segments have frames */
+  }
+  /* Like the buttons and fields beside them. */
+  .win2k-spinner,
+  .win2k-tab-page,
   .win2k-badge,
   .win2k-media-time {
     border-color: ButtonBorder;
@@ -769,28 +859,99 @@ button.win2k-listbox-item {
   .win2k-tab:is(:disabled, [aria-disabled="true"]) {
     text-shadow: none;
   }
+  /* The border of the page is 2px: cover all of it, and share the line between two tabs. */
+  .win2k-tab[aria-selected="true"] {
+    margin-bottom: -2px;
+    padding-bottom: 4px;
+  }
+  .win2k-tab:not([aria-selected="true"]) + .win2k-tab:not([aria-selected="true"]) {
+    margin-left: -2px;
+  }
   .win2k-split-arrow:is(:disabled, [aria-disabled="true"])::after {
     filter: none;
   }
+  /* The halves share the line between them. */
+  .win2k-split > .win2k-split-arrow {
+    margin-left: -1px;
+  }
+  .win2k-split > .win2k-button.win2k-split-arrow {
+    margin-left: -2px;
+  }
+  .win2k-split > :is(:hover, :focus-visible) {
+    z-index: 1;
+  }
+  .win2k-split:has(> .win2k-tool:hover:not(:disabled, [aria-disabled="true"]))
+    > .win2k-tool:not(:disabled, [aria-disabled="true"]) {
+    border-color: Highlight;
+  }
+  /* Two cells: the field around them has a border. */
+  .win2k-spin-up {
+    --win2k-frame: var(--_d) var(--_l), var(--_d) var(--_b);
+  }
+  .win2k-spin-down {
+    --win2k-frame: var(--_d) var(--_l);
+    margin-top: -1px; /* over the gap */
+  }
+  :is(.win2k-spin-up, .win2k-spin-down):active:not(:disabled, [aria-disabled="true"]) {
+    background:
+      var(--_a) no-repeat,
+      var(--win2k-frame),
+      var(--sys-face);
+  }
+  .win2k-spinner:hover {
+    border-color: Highlight;
+  }
+  .win2k-spinner:has(> .win2k-edit:focus-visible) {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+  .win2k-spinner > .win2k-edit:focus-visible {
+    outline: 0;
+  }
+  .win2k-spinner:has(> .win2k-edit:disabled) {
+    --_d: linear-gradient(GrayText 0 0);
+    border-color: GrayText;
+  }
   .win2k-spin-up:is(:disabled, [aria-disabled="true"]) {
-    --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+    --_a: var(--win2k-arrow-up) calc(50% - 1px) calc(50% - 0.5px) / var(--_bw) var(--_bh);
   }
   .win2k-spin-down:is(:disabled, [aria-disabled="true"]) {
-    --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / 5px 3px;
+    --_a: var(--win2k-arrow-down) calc(50% - 1px) calc(50% - 0.5px) / var(--_bw) var(--_bh);
+  }
+  /* The point has edges of two pixels all around, like the plain thumb. */
+  .win2k-trackbar-ticks {
+    --_thumb:
+      linear-gradient(45deg, var(--sys-dk-shadow) calc(5.3px - var(--_aa)), #0000 calc(5.3px + var(--_aa))) 0 100% / 6px
+      6px no-repeat,
+      linear-gradient(-45deg, var(--sys-dk-shadow) calc(5.3px - var(--_aa)), #0000 calc(5.3px + var(--_aa))) 100% 100% /
+      6px 6px no-repeat, var(--_d) var(--_tt), var(--_d) 0 0 / var(--win2k-edge) 15px no-repeat, var(--_d) 100% 0 /
+      var(--win2k-edge) 15px no-repeat, var(--_grip, var(--sys-face));
+  }
+  .win2k-trackbar:disabled {
+    --sys-text: GrayText;
+    --sys-dk-shadow: GrayText;
+    --_d: linear-gradient(GrayText 0 0);
+    --_grip: var(--sys-face);
+    --win2k-raised: var(--_d) var(--_tt), var(--_d) var(--_ll), var(--_d) var(--_bb), var(--_d) var(--_rr);
+    --win2k-sunken: var(--win2k-raised);
   }
   .win2k-segment {
     border: 1px solid ButtonBorder;
+  }
+  .win2k-segment + .win2k-segment {
+    margin-left: -1px;
+  }
+  .win2k-expandlist-body .win2k-button {
+    forced-color-adjust: auto;
   }
   .win2k-segment:is(:disabled, [aria-disabled="true"], :has(> input:disabled)) {
     border-color: GrayText;
     color: GrayText;
   }
-  .win2k-segment:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], :has(> input:checked)):where(
-    :not(:disabled, [aria-disabled="true"], :has(> input:disabled))
-  ),
-  .win2k-button.win2k-split-arrow[aria-expanded="true"]:where(:not(:disabled, [aria-disabled="true"])) {
-    background: Highlight;
-    color: HighlightText;
+  .win2k-segment:is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], :has(> input:checked)),
+  .win2k-button.win2k-split-arrow[aria-expanded="true"] {
+    background: var(--_on, Highlight);
+    color: var(--_on-text, HighlightText);
     text-shadow: none;
     forced-color-adjust: none;
   }

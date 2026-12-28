@@ -1,5 +1,5 @@
 /** Reads the type declarations of the modules into the module reference. */
-import { escapeHtml, highlight } from "./highlight.ts";
+import { escapeHtml, highlight, lines } from "./highlight.ts";
 
 /** Order on the page, with the title of each module. */
 const order: Record<string, string> = {
@@ -44,8 +44,8 @@ const order: Record<string, string> = {
 
 /** A doc comment as HTML, without its tags. An indented block is an example. */
 function prose(comment: string): string {
-  const lines = comment.split("\n").map((line) => line.replace(/^\s*\*? ?/, ""));
-  const text = lines
+  const rows = comment.split("\n").map((line) => line.replace(/^\s*\*? ?/, ""));
+  const text = rows
     .join("\n")
     .replace(/(^|\s)@(?:param|returns|template|typedef|property)[\s\S]*$/, "")
     .trim();
@@ -100,12 +100,15 @@ export async function modules(dir: string): Promise<Module[]> {
           /\{ (?:signal|tasks|outline)(?:, (?:signal|tasks|outline))* \}\?: ((?:\w|[<>", ])+|\{\s*signal\?: AbortSignal;\s*\})/,
           "options?",
         )
-        .replace(/ = \{\}/g, "");
+        .replace(/ = \{\}/g, "")
+        .replace(/, \}/g, " }");
       const result = returns(comment);
       parts.push(
-        `<dt id="${fn}"><code>${highlight(
-          lineComments(signature).replace(/\n(?: {4})+/g, (indent) => indent.replaceAll("    ", "  ")),
-          "js",
+        `<dt id="${fn}"><code>${lines(
+          highlight(
+            lineComments(signature).replace(/\n(?: {4})+/g, (indent) => indent.replaceAll("    ", "  ")),
+            "js",
+          ).replace(/[^\s<>]+(?: \|)? \{(?=\n)/g, '<span class="whole">$&</span>'), // no line with a lone brace
         )}</code></dt><dd>${prose(comment)}${result ? `<p>Returns ${escapeHtml(result.charAt(0).toLowerCase() + result.slice(1)).replace(/`([^`]+)`/g, "<code>$1</code>")}</p>` : ""}</dd>`,
       );
     }

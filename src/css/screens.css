@@ -16,7 +16,7 @@
   );
   background: #fff;
   color: #000;
-  font: 22px / 1.2 var(--win2k-font);
+  font: 22px / 26px var(--win2k-font);
   forced-color-adjust: none;
 }
 
@@ -62,34 +62,53 @@
 /* ===== Startup ===== */
 
 .win2k-startup {
+  container-type: inline-size;
+  contain-intrinsic-inline-size: 640px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   aspect-ratio: 4 / 3;
   width: 100%;
   max-width: 640px;
   overflow: hidden;
 }
+/* Picture and name grow with the screen, the picture by whole icon sizes. */
 .win2k-startup > img {
-  width: 96px;
-  height: 96px;
+  width: round(down, 24cqi, 32px);
+  height: round(down, 24cqi, 32px);
+  min-height: 0; /* gives way on a small screen */
   margin-top: auto;
+  object-fit: contain;
+}
+.win2k-startup > :not(img, .win2k-startup-foot) {
+  margin: 2cqi 10px 0;
+  font-size: clamp(18px, 6cqi, 36px);
+  line-height: 1.2;
+  text-align: center;
 }
 .win2k-startup-foot {
+  /* The progress bar in the colors of this screen, not of the scheme. */
+  --_lo: linear-gradient(#808080 0 0);
+  --_hi: linear-gradient(#fff 0 0);
+  --_done: #0a246a;
+  --win2k-sunken-thin: var(--_hi) var(--_b), var(--_hi) var(--_r), var(--_lo) var(--_t), var(--_lo) var(--_l);
+  --win2k-progress:
+    repeating-linear-gradient(90deg, #0a246a 0 8px, #0000 0 10px) 0 0 / round(down, 100% + 2px, 10px) 100% no-repeat;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
+  flex: none;
   align-self: stretch;
-  min-height: 22%;
+  min-height: round(16.5cqi, 1px);
   margin-top: auto;
-  padding: 18px 12px 8px;
+  padding: 20px 10px 10px;
   background: #c3c3c3;
   font-size: var(--win2k-font-size);
+  line-height: 1.182;
 }
 .win2k-startup-foot::before {
   inset: 0 0 auto;
@@ -97,6 +116,18 @@
 }
 .win2k-startup-foot > .win2k-progress {
   width: min(300px, 100%);
+}
+/* No room for a picture. */
+@container (width < 190px) {
+  .win2k-startup > img {
+    display: none;
+  }
+}
+/* A notice in the lower left corner. */
+.win2k-startup-foot > small {
+  align-self: flex-start;
+  margin-top: 4px;
+  font-size: inherit;
 }
 
 /* ===== Blue screen ===== */
@@ -118,6 +149,9 @@
   margin: 0 0 1.25em;
   font: inherit;
   overflow-wrap: anywhere;
+}
+.win2k-stop > :last-child {
+  margin-bottom: 0;
 }
 .win2k-stop :any-link {
   color: inherit;
@@ -186,7 +220,7 @@
 
 /* ===== Preview monitor and screen saver ===== */
 
-/* Beige CRT housing around a live preview screen (Display Properties). */
+/* CRT around a live preview (Display Properties): housing, recessed bezel, neck, and foot. */
 .win2k-monitor {
   display: flex;
   flex-direction: column;
@@ -198,46 +232,136 @@
 .win2k-monitor-bezel {
   position: relative;
   width: 184px;
-  padding: 12px 14px 18px;
+  padding: 11px 12px 20px;
   border: var(--win2k-edge) solid transparent;
   background: var(--win2k-raised), var(--sys-face);
+  /* Four pixels less. The straight sides are clipped outside, as clipping blurs at fractional positions. */
+  clip-path: polygon(
+    2px -1px,
+    calc(100% - 2px) -1px,
+    calc(100% - 2px) 1px,
+    calc(100% - 1px) 1px,
+    calc(100% - 1px) 2px,
+    calc(100% + 1px) 2px,
+    calc(100% + 1px) calc(100% - 2px),
+    calc(100% - 1px) calc(100% - 2px),
+    calc(100% - 1px) calc(100% - 1px),
+    calc(100% - 2px) calc(100% - 1px),
+    calc(100% - 2px) calc(100% + 1px),
+    2px calc(100% + 1px),
+    2px calc(100% - 1px),
+    1px calc(100% - 1px),
+    1px calc(100% - 2px),
+    -1px calc(100% - 2px),
+    -1px 2px,
+    1px 2px,
+    1px 1px,
+    2px 1px
+  );
 }
-/* Power LED on the lower right of the bezel. */
+/* Mitered slope down to the glass. */
+.win2k-monitor-bezel::before {
+  position: absolute;
+  inset: 6px 7px 15px;
+  border: 5px solid;
+  border-color: var(--sys-shadow) color-mix(in srgb, var(--sys-hilight) 50%, var(--sys-face)) var(--sys-hilight)
+    color-mix(in srgb, var(--sys-shadow) 70%, var(--sys-face));
+  content: "";
+}
+/* Three buttons, then the power light, at the lower right. */
 .win2k-monitor-bezel::after {
   position: absolute;
-  right: 16px;
-  bottom: 6px;
-  width: 6px;
-  height: 4px;
-  background: #00c000;
-  border: 1px solid var(--sys-shadow);
+  right: 12px;
+  bottom: 4px;
+  width: 55px;
+  height: 5px;
+  background:
+    linear-gradient(#7dff7d 0 0) right 4px top 1px / 2px 1px no-repeat,
+    linear-gradient(#00c000 0 0) right 1px top 1px / 5px 3px no-repeat,
+    linear-gradient(var(--sys-shadow) 0 0) 100% 0 / 7px 5px no-repeat,
+    linear-gradient(90deg, var(--sys-hilight) 1px, var(--sys-face) 0 7px, var(--sys-dk-shadow) 0 8px, #0000 0) 0 1px /
+    12px 3px repeat-x,
+    linear-gradient(90deg, var(--sys-hilight) 7px, var(--sys-dk-shadow) 0 8px, #0000 0) 0 0 / 12px 1px repeat-x,
+    linear-gradient(90deg, var(--sys-dk-shadow) 8px, #0000 0) 0 100% / 12px 1px repeat-x;
+  clip-path: polygon(
+    -1px -1px,
+    34px -1px,
+    34px 6px,
+    -1px 6px,
+    -1px -1px,
+    46px -1px,
+    56px -1px,
+    56px 6px,
+    46px 6px,
+    46px -1px
+  );
   content: "";
 }
 .win2k-monitor-screen {
+  position: relative;
   display: block;
   width: 100%;
-  height: 112px;
-  border: var(--win2k-edge) solid transparent;
-  background: var(--win2k-sunken), #000;
+  height: 116px;
+  border: var(--win2k-edge) solid #000;
+  background: #000;
   overflow: hidden;
 }
 .win2k-monitor-screen > canvas {
   display: block;
   width: 100%;
   height: 100%;
+  background: var(--sys-desktop); /* seen while the saver is "none" */
 }
+/* The neck, in the shade of the housing. */
 .win2k-monitor-stand {
-  width: 64px;
-  height: 10px;
-  border: var(--win2k-edge) solid transparent;
-  border-top: 0;
-  background: var(--win2k-raised), var(--sys-face);
+  width: 76px;
+  height: 9px;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.45), #0000 6px),
+    linear-gradient(
+      90deg,
+      var(--sys-shadow),
+      var(--sys-hilight) 22%,
+      var(--sys-face) 48%,
+      var(--sys-shadow) 88%,
+      var(--sys-dk-shadow)
+    );
+  clip-path: polygon(0 -1px, 100% -1px, 100% 0, calc(100% - 10px) 10px, 10px 10px, 0 0);
 }
+/* The foot: a sloped top over a raised plate. */
 .win2k-monitor-base {
-  width: 116px;
-  height: 10px;
-  border: var(--win2k-edge) solid transparent;
-  background: var(--win2k-raised), var(--sys-face);
+  width: 124px;
+  height: 12px;
+  background:
+    linear-gradient(var(--sys-hilight) 0 0) 0 6px / 100% 1px no-repeat,
+    linear-gradient(var(--sys-dk-shadow) 0 0) 0 100% / 100% 1px no-repeat,
+    linear-gradient(var(--sys-shadow) 0 0) 0 calc(100% - 1px) / 100% 1px no-repeat,
+    linear-gradient(90deg, var(--sys-hilight) 1px, #0000 0 calc(100% - 1px), var(--sys-dk-shadow) 0) 0 100% / 100% 6px
+    no-repeat,
+    linear-gradient(var(--sys-face) 0 0) 0 100% / 100% 6px no-repeat,
+    linear-gradient(90deg, var(--sys-hilight), var(--sys-face) 35%, var(--sys-shadow));
+  clip-path: polygon(
+    20px -1px,
+    calc(100% - 20px) -1px,
+    calc(100% - 20px) 0,
+    100% 6px,
+    125px 6px,
+    125px 13px,
+    -1px 13px,
+    -1px 6px,
+    0 6px,
+    20px 0
+  );
+}
+
+/* A picture, like an icon: it keeps its colors, inside the frame of the scheme. */
+@media (forced-colors: active) {
+  .win2k-monitor {
+    --sys-face: #d4d0c8;
+    --sys-hilight: #fff;
+    --sys-shadow: #808080;
+    --sys-dk-shadow: #404040;
+  }
 }
 
 /* Fullscreen screen saver canvas overlay. */

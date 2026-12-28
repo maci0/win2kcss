@@ -23,7 +23,8 @@ const BAR = 160;
 
 /**
  * Manages child `.win2k-window` elements of `root`: dragging, stacking, sizing
- * (when a maximize button exists), and `win2k-inactive` on background windows.
+ * (when a maximize button exists), and `win2k-inactive` on background windows,
+ * or on all of them after a click on `root` itself.
  *
  * Fires `win2k:open` on show and cancelable `win2k:close` before hide. Title
  * bars animate to/from taskbar buttons over `--win2k-zoom`. Optional `data-icon`
@@ -46,6 +47,8 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
   const keepsBars = root.matches(".win2k-mdi");
 
   const visible = () => stack.filter((win) => !win.hidden);
+  /** No window is active while the desktop itself has the pointer or the focus. */
+  let idle = false;
 
   /** Minimizes a window to the first free bottom MDI slot, or restores it. */
   const setBar = (win: HTMLElement, on: boolean) => {
@@ -69,7 +72,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
   };
 
   const paint = () => {
-    const top = visible().at(-1);
+    const top = idle ? undefined : visible().at(-1);
     stack.forEach((win, i) => {
       win.style.zIndex = String(i + 1);
       win.classList.toggle("win2k-inactive", win !== top);
@@ -78,11 +81,13 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
       button.hidden = win.hidden && !minimized.has(win);
       button.setAttribute("aria-pressed", String(win === top));
     });
+    tasks?.style.setProperty("--_n", String([...buttons.values()].filter((button) => !button.hidden).length));
   };
 
   const raise = (win: HTMLElement) => {
     const i = stack.indexOf(win);
     if (i < 0 || (i === stack.length - 1 && !win.classList.contains("win2k-inactive"))) return;
+    idle = false;
     stack.push(...stack.splice(i, 1));
     paint();
   };
@@ -190,7 +195,7 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
       el("span", { text: label }),
     );
     button.addEventListener("click", () => {
-      if (!win.hidden && visible().at(-1) === win) minimize(win);
+      if (!win.hidden && !win.classList.contains("win2k-inactive")) minimize(win);
       else open(win);
     });
     signal?.addEventListener("abort", () => button.remove());
@@ -238,6 +243,13 @@ export function desktop(root: HTMLElement, { signal, tasks, outline }: DesktopOp
   };
 
   for (const win of root.querySelectorAll(":scope > .win2k-window:not(dialog)")) adopt(win as HTMLElement);
+  const leave = (event: Event) => {
+    if (idle || closest(event, ".win2k-window")) return;
+    idle = true;
+    paint();
+  };
+  root.addEventListener("pointerdown", leave, { signal });
+  root.addEventListener("focusin", leave, { signal });
   window.addEventListener(
     "resize",
     () => {

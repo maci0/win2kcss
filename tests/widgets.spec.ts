@@ -208,6 +208,30 @@ test("expanding list rows switch selection on click and arrow keys", async ({ pa
   await expect(items.nth(0)).toHaveAttribute("aria-selected", "true");
 });
 
+test("the volume of a media bar stays beside its button when the bar wraps", async ({ page }) => {
+  await show(page, example("media").replaceAll('"icons/', '"/icons/'));
+  const rows = new Set<number>();
+  for (let width = 220; width <= 480; width += 10) {
+    const [button, volume, height, over] = await page.locator(".win2k-media").evaluate((el, w) => {
+      Object.assign((el as HTMLElement).style, { width: `${w}px`, maxWidth: "none", boxSizing: "border-box" });
+      const middle = (n: string) => {
+        const { top, bottom, left, right } = (el.querySelector(n) as Element).getBoundingClientRect();
+        return { y: (top + bottom) / 2, left, right };
+      };
+      const [a, b, box] = [middle('[data-media="mute"]'), middle(".win2k-media-volume"), el.getBoundingClientRect()];
+      return [a, b, Math.round(box.height), b.right > box.right] as const;
+    }, width);
+    rows.add(height);
+    expect([width, Math.abs(button.y - volume.y) < 2, volume.left - button.right, over]).toEqual([
+      width,
+      true,
+      4,
+      false,
+    ]);
+  }
+  expect(rows.size).toBeGreaterThan(1);
+});
+
 test("media bar toggles mute and updates volume and time", async ({ page }) => {
   await show(page, example("media").replaceAll('"icons/', '"/icons/'), { auto: true });
   const mute = page.locator('[data-media="mute"]');
@@ -307,6 +331,29 @@ test("taskbar supports multi-row resize and auto-hide", async ({ page }) => {
   expect(result).toEqual({ rows: "2", hasHandle: true, hasAuto: true, handleAfterAbort: false });
 });
 
+test("a taskbar row follows the pointer with touch targets", async ({ page }) => {
+  await show(page, example("taskbar").replaceAll('"icons/', '"/icons/'));
+  await page.evaluate(async () => {
+    document.documentElement.style.setProperty("--win2k-target", "36px");
+    const { taskbar } = await import(`${location.origin}/js/index.js`);
+    const bar = document.querySelector(".win2k-taskbar") as HTMLElement;
+    bar.style.marginTop = "200px";
+    bar.addEventListener("win2k:resize", (event) => {
+      bar.title = String((event as CustomEvent<{ height: number }>).detail.height);
+    });
+    taskbar(bar);
+  });
+  const bar = page.locator(".win2k-taskbar");
+  const box = await bar.boundingBox();
+  if (!box) throw new Error("no taskbar");
+  await page.mouse.move(box.x + 100, box.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 100, box.y - 39, { steps: 3 });
+  await page.mouse.up();
+  await expect(bar).toHaveAttribute("data-rows", "2");
+  await expect(bar).toHaveAttribute("title", String(await bar.evaluate((el) => (el as HTMLElement).offsetHeight)));
+});
+
 test("screen saver draws on canvas and opens/closes fullscreen preview", async ({ page }) => {
   await show(page, example("screensaver"), { csp: strict });
   const drew = await page.evaluate(async () => {
@@ -351,4 +398,92 @@ test("horizontal splitter preserves aria-orientation and resizes pane height", a
   await bar.focus();
   await page.keyboard.press("ArrowDown");
   expect(await page.locator("#top").evaluate((el) => Math.round(el.getBoundingClientRect().height))).toBe(110);
+});
+
+test("the starfield fills the picture, and no saver shows the desktop", async ({ page }) => {
+  await show(page, example("screensaver"), { csp: strict });
+  const lit = await page.evaluate(async () => {
+    const { screenSaver } = await import(`${location.origin}/js/index.js`);
+    const canvas = document.querySelector("#ex-saver") as HTMLCanvasElement;
+    const read = () => {
+      const { data } = (canvas.getContext("2d") as CanvasRenderingContext2D).getImageData(
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
+      const half = data.length / 2;
+      const bright = (part: Uint8ClampedArray) => part.filter((value, i) => i % 4 === 0 && value > 100).length;
+      return { top: bright(data.subarray(0, half)), bottom: bright(data.subarray(half)), solid: data[3] };
+    };
+    const ctrl = screenSaver(canvas, { kind: "starfield" });
+    const stars = read();
+    ctrl.setKind("none");
+    return { stars, none: read() };
+  });
+  expect(lit.stars.top).toBeGreaterThan(15);
+  expect(lit.stars.bottom).toBeGreaterThan(15);
+  expect(lit.none).toEqual({ top: 0, bottom: 0, solid: 0 });
+  const back = (selector: string) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).getPropertyValue("background-color"));
+  expect(await back("#ex-saver")).toBe("rgb(58, 110, 165)");
+});
+
+test("a double click in a list, tree or header selects no text", async ({ page }) => {
+  const plain = (name: string) => example(name).replaceAll('"icons/', '"/icons/');
+  await show(page, ["listbox", "tree", "sortable"].map(plain).join(""), { auto: true });
+  for (const target of [".win2k-listbox-item", ".win2k-tree-label", ".win2k-listview tbody td:last-child", "th"]) {
+    await page
+      .locator(target)
+      .first()
+      .dblclick({ position: { x: 12, y: 8 } });
+    expect([target, await page.evaluate(() => getSelection()?.toString())]).toEqual([target, ""]);
+  }
+});
+
+test("dialogs and panes fit a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const name of ["filedlg", "fontdlg", "find", "print", "pagesetup", "wizard", "signin", "logon", "infopane"]) {
+    await show(page, example(name).replaceAll('"icons/', '"/icons/'), {
+      head: '<meta name="viewport" content="width=device-width">',
+    });
+    const over = await page.evaluate(() => {
+      const wide = [...document.querySelectorAll("body *")].filter(
+        (el) => el.checkVisibility() && !el.closest("svg") && el.getBoundingClientRect().right > innerWidth + 0.5,
+      );
+      return wide.map((el) => el.className || el.tagName);
+    });
+    expect([name, over]).toEqual([name, []]);
+  }
+});
+
+test("a crowded taskbar keeps one row: icons only, and quick launch wraps out of sight", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 200 });
+  const icon = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+  const tool = `<button class="win2k-tool"><img src="${icon}" alt="" width="16" height="16"></button>`;
+  const task = `<button class="win2k-button win2k-task"><img src="${icon}" alt=""><span>Notepad</span></button>`;
+  const bar = (
+    tasks: number,
+  ) => `<div class="win2k-taskbar"><button class="win2k-button win2k-start"><b>Start</b></button>
+<div class="win2k-quick-launch">${tool.repeat(8)}</div><div class="win2k-tasks">${task.repeat(tasks)}</div>
+<div class="win2k-tray"><span class="win2k-clock">12:00 PM</span></div></div>`;
+  await show(page, bar(4));
+  const boxes = await page.evaluate(() => {
+    const rect = (selector: string) => (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+    const launch = rect(".win2k-quick-launch");
+    return {
+      bar: rect(".win2k-taskbar").height,
+      right: rect(".win2k-tray").right,
+      tasks: rect(".win2k-tasks").width,
+      cut: launch.bottom <= rect(".win2k-taskbar").bottom,
+    };
+  });
+  expect(boxes.bar).toBe(28);
+  expect(boxes.right).toBeLessThanOrEqual(320);
+  expect(boxes.tasks).toBeGreaterThanOrEqual(51);
+  expect(boxes.cut).toBe(true);
+  await expect(page.locator(".win2k-task > span").first()).toBeHidden();
+  await expect(page.locator(".win2k-task > img").first()).toBeVisible();
+  await page.setViewportSize({ width: 900, height: 200 });
+  await expect(page.locator(".win2k-task > span").first()).toBeVisible();
 });
