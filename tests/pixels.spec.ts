@@ -553,6 +553,15 @@ test("title bars blend like GradientFill, in sRGB", async ({ page }) => {
   expect(Math.max(...off)).toBeLessThanOrEqual(1);
 });
 
+test("a title bar without buttons does not overflow horizontally", async ({ page }) => {
+  await show(
+    page,
+    `<div class="win2k-window" style="width:200px"><div class="win2k-titlebar"><span class="win2k-titlebar-text">Title</span></div></div>`,
+  );
+  const diff = await page.locator(".win2k-titlebar").evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(diff).toBe(0);
+});
+
 test("a scaled title bar has no seam after its text", async ({ page }) => {
   const bar = (text: string, i: number) =>
     `<div class="win2k-titlebar" style="${at(10, 10 + i * 20, "width:200px")}"><span class="win2k-titlebar-text">${text}</span></div>`;

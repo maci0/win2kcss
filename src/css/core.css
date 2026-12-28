@@ -160,13 +160,14 @@
   order: 1;
   align-self: stretch;
   min-width: 12px; /* Firefox and Safari leave the basis out of min-content */
-  margin-right: -12px; /* a fade under the buttons when the title leaves no room for one */
+  margin-right: var(--_mr, 0); /* a fade under the buttons when the title leaves no room for one */
   background: linear-gradient(90deg in srgb, var(--_mid), var(--_to));
   content: "";
 }
 
 /* Room for buttons a finger can hit. */
 .win2k-titlebar:has(.win2k-titlebar-btn) {
+  --_mr: -12px;
   min-height: max(18px, var(--win2k-target) - 4px, calc(var(--win2k-font-size) + 7px));
 }
 
