@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- Icons: `access-point`, `network-switch`, `modem-fiber`, `usb-hub`, `smartphone`, `tablet`, `smartwatch`, `printer-3d`, `robot-vacuum`, `air-purifier`, and `coffee-machine`; 216 in all.
+
 ## 0.15.0 - 2026-12-28
 
 ### Added
