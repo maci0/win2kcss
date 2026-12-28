@@ -48,6 +48,7 @@ export function tooltips(root: HTMLElement = document.body, { signal }: { signal
   root.addEventListener(
     "pointerover",
     (event) => {
+      if (owner && !owner.isConnected) hide();
       const el = target(event);
       if (!el || el === owner || event.pointerType === "touch") return;
       hide();
@@ -67,7 +68,10 @@ export function tooltips(root: HTMLElement = document.body, { signal }: { signal
     "focusin",
     (event) => {
       const el = target(event);
-      if (!el?.matches(":focus-visible")) return;
+      if (!el?.matches(":focus-visible")) {
+        if (owner) hide();
+        return;
+      }
       const box = el.getBoundingClientRect();
       show(el, box.left, box.bottom + 2);
     },
@@ -75,6 +79,7 @@ export function tooltips(root: HTMLElement = document.body, { signal }: { signal
   );
   root.addEventListener("focusout", hide, { signal });
   root.addEventListener("pointerdown", hide, { signal });
+  document.addEventListener("scroll", hide, { capture: true, passive: true, signal });
   document.addEventListener("keydown", (event) => event.key === "Escape" && hide(), { signal });
   signal?.addEventListener("abort", () => {
     hide();

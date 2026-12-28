@@ -249,6 +249,24 @@ test("a toolbar puts what does not fit into a menu", async ({ page }) => {
   expect(await shown()).toEqual(["Cut", "Copy", "Paste", "Details", "Undo"]);
 });
 
+test("overflow hides emptied groups and honors toolbar gap", async ({ page }) => {
+  const html = `<div class="win2k-toolbar win2k-overflow">
+    <div role="group"><button class="win2k-tool">Alpha</button><button class="win2k-tool">Bravo</button></div>
+    <span class="win2k-separator"></span>
+    <div role="group" id="g2"><button class="win2k-tool">Charlie</button></div>
+    <span class="win2k-separator"></span>
+    <div role="group" id="g3"><button class="win2k-tool">Delta</button></div>
+  </div>`;
+  await show(page, html, { auto: true, csp: strict });
+  const bar = page.locator(".win2k-overflow");
+  await bar.evaluate((el) => {
+    Object.assign((el as HTMLElement).style, { width: "160px", gap: "0 6px" });
+  });
+  await expect(bar.locator(".win2k-chevron")).toBeVisible();
+  expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.locator("#g3")).toBeHidden();
+});
+
 test.describe("windows in a window", () => {
   test.beforeEach(async ({ page }) => {
     await show(page, plain(example("mdi")), { csp: strict });

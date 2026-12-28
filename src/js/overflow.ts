@@ -57,10 +57,12 @@ export function overflow(bar: HTMLElement, { signal }: { signal?: AbortSignal } 
     more.hidden = false;
     const shown = items().filter((item) => !item.hidden);
     const rights = shown.map((item) => item.getBoundingClientRect().right);
-    const end = bar.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(bar).paddingRight);
+    const style = getComputedStyle(bar);
+    const end = bar.getBoundingClientRect().right - Number.parseFloat(style.paddingRight);
     more.hidden = !shown.length || Math.max(...rights) <= end + 0.5;
     if (more.hidden) return;
-    const first = rights.findIndex((right) => right > end - more.offsetWidth);
+    const gap = Number.parseFloat(style.columnGap) || 0;
+    const first = rights.findIndex((right) => right > end - more.offsetWidth - gap);
     if (first < 0) return;
     // A line with nothing after it (added first to preserve DOM order in `hidden`).
     const last = shown[first - 1];

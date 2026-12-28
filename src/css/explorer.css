@@ -96,6 +96,9 @@
   flex-shrink: 0;
   flex-wrap: nowrap;
 }
+.win2k-overflow > :is(nav, [role="group"]):not(:has(> :not([hidden]))) {
+  display: none;
+}
 .win2k-chevron {
   --_pl: 1px;
   --_pr: 1px;

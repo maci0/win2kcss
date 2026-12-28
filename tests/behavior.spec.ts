@@ -709,7 +709,15 @@ test("each group of a list sorts below its heading", async ({ page }) => {
 });
 
 test("tooltips appear on hover and on focus", async ({ page }) => {
-  await show(page, '<button data-tooltip="Copies the text">Copy</button><button>Other</button>', auto);
+  await show(
+    page,
+    '<div id="scroller" tabindex="-1"><button id="a" data-tooltip="Copies the text">Copy</button><button id="b">Other</button><div id="tall"></div></div>',
+    auto,
+  );
+  await page.evaluate(() => {
+    Object.assign((document.querySelector("#scroller") as HTMLElement).style, { height: "80px", overflow: "auto" });
+    (document.querySelector("#tall") as HTMLElement).style.height = "200px";
+  });
   const tip = page.getByRole("tooltip");
   await page.keyboard.press("Tab");
   await expect(tip).toHaveText("Copies the text");
@@ -718,6 +726,21 @@ test("tooltips appear on hover and on focus", async ({ page }) => {
   await expect(tip).toBeHidden();
   await page.getByRole("button", { name: "Copy" }).hover();
   await expect(tip).toBeVisible();
+  // Scrolling hides the open fixed tooltip.
+  await page.locator("#scroller").evaluate((el) => {
+    el.scrollTop = 20;
+  });
+  await expect(tip).toBeHidden();
+  // Removing a focused tooltip owner and moving focus elsewhere does not strand the tooltip.
+  await page.locator("#a").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(tip).toBeVisible();
+  await page.evaluate(() => {
+    document.querySelector("#a")?.remove();
+    (document.querySelector("#b") as HTMLElement).focus();
+  });
+  await expect(tip).toBeHidden();
 });
 
 test("classic scripts share one global and find the icons", async ({ page }) => {
