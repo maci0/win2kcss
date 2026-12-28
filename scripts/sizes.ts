@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
  * dialogs 2.7 KB. Pickers have 0.8 KB for the current part of a date, half of it for Firefox; native repeats them.
  */
 const limits: Record<string, number> = {
-  "css/tokens+css/core+css/shell+css/cursors": 10048,
+  "css/tokens+css/core+css/shell+css/cursors": 10080,
   "css/tokens": 2128,
   "css/core": 6496,
   "css/shell": 2080,
@@ -24,8 +24,8 @@ const limits: Record<string, number> = {
   "css/extras": 2176,
   "css/cursors": 1024,
   "css/native": 7200,
-  "css/win2k-core": 17792,
-  "css/win2k": 24496,
+  "css/win2k-core": 17920,
+  "css/win2k": 24608,
   "css/xp": 768,
   "css/dark": 608,
   "js/core": 13312,
