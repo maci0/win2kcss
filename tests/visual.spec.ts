@@ -29,6 +29,7 @@ for (const [name, mode] of [
   ["accessible", "win2k win2k-accessible"],
 ] as const) {
   test(`components, ${name}`, async ({ page }) => {
+    test.slow(); // the whole sheet took over 20s on a CI runner
     if (page.viewportSize()) await page.setViewportSize({ width: 1520, height: 1500 });
     await show(page, sheet, { mode, head: layout });
     await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
@@ -36,6 +37,7 @@ for (const [name, mode] of [
 }
 
 test("components, Windows XP", async ({ page }) => {
+  test.slow(); // as above
   if (page.viewportSize()) await page.setViewportSize({ width: 1520, height: 1500 });
   await show(page, columnsOf(examples), { mode: "win2k win2k-xp", css: ["win2k", "xp"], head: layout });
   await expect(page).toHaveScreenshot("xp.png", { fullPage: true });
@@ -85,6 +87,7 @@ test.describe("with forced colors", () => {
   test.use({ contextOptions: { forcedColors: "active" }, viewport: { width: 1520, height: 4000 }, locale: "en-US" });
   test("forced colors", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "only Chromium emulates forced colors");
+    test.slow(); // as above
     await show(page, sheet, { head: layout });
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(4000);
     await expect(page).toHaveScreenshot("forced-colors.png");
