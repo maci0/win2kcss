@@ -2220,6 +2220,33 @@ test("the boxes in the contents stand beside their titles on a narrow screen", a
   }
 });
 
+test("the Icons page finds icons by name and category, shows both drawings, and offers the file", async ({ page }) => {
+  await visit(page, "/docs/icons/");
+  const shown = page.locator(".icons li:not([hidden]) a");
+  const all = await shown.count();
+  const count = page.locator("#icon-tools output");
+  await expect(count).toContainText(`${all} icons`);
+  await page.fill("#icon-find", "folder net");
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveAttribute("download", "folder-network.svg");
+  await expect(count).toContainText("1 icon ");
+  await expect(page.getByRole("heading", { name: "Printing" })).toBeHidden();
+  await expect(shown.locator("img:visible")).toHaveCount(1);
+  await page.selectOption("#icon-tools select", "both");
+  await expect(shown.locator("img:visible")).toHaveCount(2);
+
+  await page.fill("#icon-find", "drives network");
+  await shown.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(shown.nth(1)).toBeFocused();
+
+  await page.fill("#icon-find", "no such icon");
+  await expect(shown).toHaveCount(0);
+  await expect(count).toContainText("No matches");
+  await page.fill("#icon-find", "");
+  await expect(shown).toHaveCount(all);
+});
+
 test("a scroll bar does not narrow the code beside it", async ({ page }) => {
   await visit(page, "/docs/common-dialogs/");
   const blocks = await page.locator(".code > pre").evaluateAll((all) =>

@@ -575,3 +575,69 @@ article > .icons > li > code {
     overflow: visible;
   }
 }
+
+#icon-tools:not([hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 8px;
+  background-color: var(--sys-face);
+  color: var(--sys-text);
+}
+#icon-tools label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+#icon-find {
+  flex: 1 1 112px;
+  min-width: 0;
+  max-width: 320px;
+}
+#icon-tools output {
+  margin-left: auto;
+  font-size: 12px;
+}
+#icon-tools ~ section > h2,
+.icons a {
+  scroll-margin-top: 96px;
+}
+.icons li[hidden] {
+  display: none;
+}
+.icons a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: 4px 8px;
+  padding: 5px 0;
+  width: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+article .icons a code {
+  flex-basis: 100%;
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+.icons a:is(:hover, :focus-visible) code {
+  background: var(--sys-sel);
+  color: var(--sys-sel-text);
+}
+#icon-tools[data-size="32"] ~ section .icons img[width="16"],
+#icon-tools[data-size="16"] ~ section .icons img[width="32"] {
+  display: none;
+}
+#icon-tools[data-size="96"] ~ section .icons img[width="16"] {
+  display: none;
+}
+#icon-tools[data-size="96"] ~ section .icons img[width="32"] {
+  width: 96px;
+  height: 96px;
+}

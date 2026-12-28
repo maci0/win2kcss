@@ -1,5 +1,16 @@
 <!-- title: Icons | section: Reference | description: The icons that come with win2kcss. -->
 <p><x-count icons></x-count> SVG files in <code>dist/icons</code>, drawn on a 32 pixel grid, with a second drawing in whole pixels for 16. They are part of the project and under the same MIT license.</p>
+<div id="icon-tools" class="win2k-raised" hidden>
+  <label for="icon-find"><img src="../../dist/icons/search.svg" width="16" height="16" alt=""> Find</label>
+  <input type="search" class="win2k-edit" id="icon-find" placeholder="Name or category">
+  <select class="win2k-select" aria-label="Icon size">
+    <option value="32">32 px</option>
+    <option value="16">16 px</option>
+    <option value="both">32 + 16 px</option>
+    <option value="96">96 px</option>
+  </select>
+  <output for="icon-find"></output>
+</div>
 <h2>Desktop and Start menu</h2>
 <x-icons>logo start programs documents settings search help run power desktop taskbar computer trash trash-full favorites home program log-on log-off standby restart lock unlock key user users find-computer find-user find-web undock update</x-icons>
 <h2>Files</h2>

@@ -32,6 +32,7 @@ function initArticle(container: ParentNode) {
   pageAbort = new AbortController();
   enhance(container, { signal: pageAbort.signal });
   addCopyBars(container);
+  initIcons(container);
   // Keep volume example open; a closed button shows nothing.
   const flyout = container.querySelector(".demo .win2k-flyout");
   if (flyout instanceof HTMLElement) {
@@ -195,4 +196,73 @@ window.addEventListener("popstate", () => {
 // Topic pane scrolls instead of window; forward Page Down to it.
 if (topic instanceof HTMLElement && !location.hash && matchMedia("(width >= 720px)").matches) {
   topic.focus({ preventScroll: true });
+}
+
+function initIcons(container: ParentNode) {
+  const tools = container.querySelector<HTMLElement>("#icon-tools");
+  if (!tools) return;
+  const search = tools.querySelector("input");
+  const size = tools.querySelector("select");
+  const count = tools.querySelector("output");
+  if (!search || !size || !count) return;
+  const groups = Array.from(container.querySelectorAll<HTMLElement>("article > .icons"), (list) => {
+    const heading = list.previousElementSibling;
+    if (!heading) throw new Error("Missing icon category");
+    const group = document.createElement("section");
+    heading.before(group);
+    while (
+      group.nextElementSibling &&
+      (group.nextElementSibling === heading || group.nextElementSibling.tagName !== "H2")
+    ) {
+      group.append(group.nextElementSibling);
+    }
+    const items = Array.from(list.querySelectorAll("li"), (item) => {
+      const icon = item.querySelector("img");
+      const label = item.querySelector("code");
+      if (!icon || !label) throw new Error("Missing icon or name");
+      const name = item.textContent.trim();
+      const link = document.createElement("a");
+      link.href = icon.src;
+      link.download = `${name}.svg`;
+      link.title = `Download ${link.download}`;
+      link.setAttribute("aria-label", link.title);
+      const small = icon.cloneNode() as HTMLImageElement;
+      small.width = small.height = 16;
+      link.append(icon, small, label);
+      item.append(link);
+      return { item, text: `${heading.textContent} ${name}`.toLowerCase() };
+    });
+    return { group, items };
+  });
+
+  const update = () => {
+    const terms = search.value.toLowerCase().trim().split(/\s+/);
+    let matches = 0;
+    for (const { group, items } of groups) {
+      const before = matches;
+      for (const { item, text } of items) {
+        item.hidden = !terms.every((term) => text.includes(term));
+        if (!item.hidden) matches++;
+      }
+      group.hidden = before === matches;
+    }
+    count.textContent = matches
+      ? `${matches} ${matches === 1 ? "icon" : "icons"} · Click to download SVG`
+      : "No matches. Try another name.";
+    tools.dataset.size = size.value;
+  };
+
+  search.addEventListener("input", update);
+  size.addEventListener("change", update);
+  container.querySelector("article")?.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof HTMLAnchorElement) || !event.target.closest(".icons")) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>(".icons li:not([hidden]) a"));
+    links[links.indexOf(event.target) + step]?.focus();
+    event.preventDefault();
+  });
+  tools.hidden = false;
+  update();
 }
