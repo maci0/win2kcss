@@ -6,7 +6,8 @@ Notable changes to this project.
 
 ### Added
 
-- Icons: `access-point`, `network-switch`, `modem-fiber`, `usb-hub`, `smartphone`, `tablet`, `smartwatch`, `printer-3d`, `robot-vacuum`, `air-purifier`, and `coffee-machine`; 216 in all.
+- Icons: `access-point`, `network-switch`, `modem-fiber`, `usb-hub`, `smartphone`, `tablet`, `smartwatch`, `printer-3d`, `robot-vacuum`, `air-purifier`, and `coffee-machine`.
+- Icons for networks (`router`, `firewall`, `wireless`, `nas`, `satellite-dish`, `cloud`), devices (`television`, `radio`, `gamepad`, `webcam`, `security-camera`, `headphones`, `memory-card`, `battery`, `projector`), the home (`refrigerator`, `washing-machine`, `microwave`, `air-conditioner`, `thermostat`, `outlet`), programs (`terminal`, `database`, `gear`, `event-log`, `certificate`, `address-book`, `chat`, `bug`, `bell`, `briefcase`, `cart`, `credit-card`, `hourglass`), files (`file-spreadsheet`, `file-presentation`), actions (`edit`, `link`, `download`, `upload`, `pin`, `flag`, `previous`, `next`, `rewind`, `fast-forward`, `record`, `speaker-off`, `view-icons`, `view-list`, `view-details`), and text formatting (`bold`, `italic`, `underline`, `text-color`, `align-left`, `align-center`, `align-right`, `list-bullets`, `list-numbers`); 276 in all.
 
 ## 0.15.0 - 2026-12-28
 
