@@ -13,7 +13,7 @@ Notable changes to this project.
 
 ### Changed
 
-- Icons: clearer drawings at 16px for `cd`, `drive-ram`, `drive-unknown`, `entire-network`, `fax`, `file-data`, `file-help`, `file-rich`, `floppy-525`, `folder-history`, `folder-network`, `folder-shared`, `key`, `microphone`, `plug`, `printer-default`, `printer-network`, `programs`, `scanner`, `search`, `text`, `undock`, and `unlock`; `text` and `undock` also at 32px.
+- Icons: clearer drawings at 16px for `add-remove`, `attachment`, `cards`, `cd`, `copy-to-folder`, `cut`, `date-time`, `disk-check`, `disk-clean`, `drive-ram`, `drive-unknown`, `entire-network`, `fax`, `file-data`, `file-help`, `file-rich`, `floppy-525`, `folder-history`, `folder-network`, `folder-shared`, `key`, `microphone`, `move-to-folder`, `new-folder`, `overlay-shared`, `paint`, `plug`, `printer-default`, `printer-network`, `programs`, `properties`, `refresh`, `region`, `registry`, `rename`, `scanner`, `search`, `sort`, `text`, `undock`, and `unlock`, and for the providers `brand-amazon`, `brand-apple`, `brand-auth0`, `brand-discord`, `brand-dropbox`, `brand-github`, `brand-google`, `brand-keycloak`, `brand-line`, `brand-notion`, `brand-openid`, `brand-reddit`, `brand-salesforce`, `brand-slack`, `brand-spotify`, `brand-steam`, `brand-wechat`, `brand-x`, `brand-yahoo`, and `brand-zoom`. At 32px too: `text`, `undock`, `properties` (a property sheet), `new-folder` (a glint instead of the star of `favorites`), `add-remove` (plus and minus on the box), `brand-salesforce` (with the name), `brand-auth0`, and `brand-keycloak` (now the brackets of its mark).
 
 ### Fixed
 
