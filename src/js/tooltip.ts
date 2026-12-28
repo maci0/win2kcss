@@ -72,8 +72,14 @@ export function tooltips(root: HTMLElement = document.body, { signal }: { signal
         if (owner) hide();
         return;
       }
-      const box = el.getBoundingClientRect();
-      show(el, box.left, box.bottom + 2);
+      // Focus can scroll the element into view, and scrolling hides. WebKit scrolls after the callbacks of the
+      // next frame, so the scroll event can come a frame later.
+      const open = () => {
+        if (signal?.aborted || !el.matches(":focus-visible")) return;
+        const box = el.getBoundingClientRect();
+        show(el, box.left, box.bottom + 2);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(open));
     },
     { signal },
   );
