@@ -736,6 +736,18 @@ test("tooltips appear on hover and on focus", async ({ page }) => {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(tip).toBeVisible();
+  // Focus that scrolls its owner into view shows the tooltip, although scrolling hides it.
+  const frames = () =>
+    page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await page.keyboard.press("Tab");
+  await page.locator("#scroller").evaluate((el) => {
+    el.scrollTop = 20;
+  });
+  await frames();
+  await page.keyboard.press("Shift+Tab");
+  await frames();
+  await expect(page.locator("#scroller")).toHaveJSProperty("scrollTop", 0);
+  await expect(tip).toBeVisible();
   await page.evaluate(() => {
     document.querySelector("#a")?.remove();
     (document.querySelector("#b") as HTMLElement).focus();
