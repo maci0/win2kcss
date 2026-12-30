@@ -1,16 +1,16 @@
 # Visual review
 
-What was reviewed up to 2026-12-28, after release 0.14.0, what was not, and how to continue. The review is not complete. Changes are in [CHANGELOG.md](../CHANGELOG.md), their reasons in [provenance.md](provenance.md) (ninth to eleventh pass).
+Review incomplete as of 2026-12-28, after 0.14.0. See [changes](../CHANGELOG.md) and [rationale](provenance.md) (passes 9–11).
 
 ## State
 
 - `bun run check` passes after the last change.
-- Everything was captured again after the last CSS and script change (V14: 54 sets, 3483 pictures) and compared with the capture before (V13). Only moving parts differ, plus the large list in Firefox (intended) and the icon page in WebKit (V13 was taken before the icons loaded).
-- Chromium, Firefox, and WebKit agree in layout in the standard, accessible, XP, and dark looks. Letter shapes, fonts of the container, and scroll bars differ.
+- Full recapture after final CSS/script change (V14, 54 sets, 3483 pictures). Differences from V13: moving parts, intended Firefox large-list change, WebKit icon page captured before icons loaded in V13.
+- Chromium, Firefox, and WebKit layouts match in standard, accessible, XP, and dark modes. Letter shapes, container fonts, and scroll bars differ.
 
 ## Reviewed
 
-"All" means Chromium, Firefox, and WebKit. Examples: 89 live examples of the docs. Desktop: 45 views of the demo desktop and its windows, and 33 more of menus, message boxes, and window arrangements.
+All = Chromium, Firefox, WebKit. Examples = 89 live docs demos. Desktop = 45 desktop/window views plus 33 menu/message box/window arrangement views.
 
 | What | Engines | Note |
 | --- | --- | --- |
@@ -53,18 +53,18 @@ What was reviewed up to 2026-12-28, after release 0.14.0, what was not, and how 
 
 ## Seen and left
 
-- Letters have other edges in each engine; the browser draws them.
+- Letter edges vary by engine (browser rendering).
 - Firefox: its own shape of scroll bar and open list, no clear button in a search, wider spacing and a calendar icon in a date field without `win2k-datefield`, its own highlight where a policy blocks `data:` images.
 - Safari draws the rows of a native `<select multiple>` itself.
-- A filled-in drop-down list keeps its old colors if the scheme changes afterwards.
-- One word wider than its button, tab, or group box runs over the edge. Text with spaces wraps.
-- A table whose headers are all empty has a 4px header row. `height: 17px` fixes that but makes headers a pixel taller than those with a button at 125% and 150%, so it was taken out.
+- Filled-in drop-downs retain their colors after a scheme change.
+- Oversized words overflow buttons, tabs, and group boxes. Spaces allow wrapping.
+- All-empty table headers make a 4px row. Removed `height: 17px` fix because it exceeded button header height by 1px at 125% and 150%.
 - A selected thumbnail without a name leaves a short dash below its frame.
 - 303px wide with finger-sized buttons, Firefox cuts the title "Notes" without an ellipsis: it has 18px.
 
 ## How to continue
 
-The capture scripts and pictures are not in this repository but on Marcel's machine in `~/.cache/win2kcss-review/` (5.4 GB with emulator); clearing the cache deletes them. The scripts drive this repository's Playwright over `_site/`. Never commit captures, or anything measured from Windows.
+Marcel’s local cache (`~/.cache/win2kcss-review/`, 5.4 GB with emulator) holds the capture scripts and pictures outside this repository. Clearing it deletes them. Scripts use this repo’s Playwright against `_site/`. Never commit captures or anything measured from Windows.
 
 1. Build. Captures read `_site/`, tests read `dist/`; never build during a capture.
 
@@ -78,7 +78,7 @@ The capture scripts and pictures are not in this repository but on Marcel's mach
    cd ~/.cache/win2kcss-review && ./x.sh bash full.sh V15 > full15.log 2>&1
    ```
 
-3. Compare. `chg.py` finds changes since the last capture, `lay.py` layout differences between engines. Run both: `chg.py` alone hid a fault in Firefox for several rounds.
+3. Run both comparisons. `chg.py` finds changes since the last capture. `lay.py` finds cross-engine layout differences. Using only `chg.py` missed a Firefox fault for several rounds.
 
    ```sh
    python3 chg.py V14 V15 $(ls out/V15)
@@ -87,7 +87,7 @@ The capture scripts and pictures are not in this repository but on Marcel's mach
 
    Always different: `progress-01`, `screens-00`, `-03`, `-05`, `display-marquee`, `-pipes`, `-saver`, `tasks-perf`, `saver`. The page's scroll bar makes `ff320` 17px narrower than `p320`. `mt` lacks the two `max` pictures: phones have no maximize button.
 
-4. Look at the pictures. `sel.py OUT DIR,DIR name,name` puts chosen ones on a sheet, `packd.py DIR OUT` a whole set.
+4. Inspect pictures. Sheet of selected pictures: `sel.py OUT DIR,DIR name,name`. Whole set: `packd.py DIR OUT`.
 
 5. States the full capture lacks. Firefox runs with `./x.sh node`, WebKit with `./wk.sh`, which takes the script without `node`.
 
@@ -106,7 +106,7 @@ The capture scripts and pictures are not in this repository but on Marcel's mach
 
 6. Fix in `src/`, `site/`, or `scripts/`, never in `dist/` or `_site/`. Add a test that fails without the fix. Run `bun run test --update-snapshots=all`, look at the changed baselines, then run `bun run check`.
 
-7. After the last fix, capture and compare again. A review is done when that finds nothing.
+7. Recapture and compare after the last fix. The review is complete once the comparison finds nothing.
 
 8. If the look changed: `./wk.sh readme-shots.mjs`, copy the pictures in `out/readme/` to `docs/screenshots/` and `site/social.png`; check the sizes in `README.md` against `bun scripts/sizes.ts`. Append to `docs/provenance.md` and update this page.
 
@@ -119,8 +119,8 @@ The capture scripts and pictures are not in this repository but on Marcel's mach
 
 ### Traps
 
-- WebKit paints a selection a moment later: tests must poll.
-- Icons on the docs page load lazily: a WebKit capture can be taken before they arrive.
-- A pixel height on a box with a snapped border shifts at 125% and 150%.
+- Tests must poll for delayed WebKit selection paint.
+- WebKit captures can precede lazy loading of docs icons.
+- Pixel heights with snapped borders shift at 125% and 150%.
 - Text replacement of `:autofill` also hits `:-webkit-autofill-strong-password`, which the CSS uses to detect Safari.
 - Call something a limit of an engine only after reading its source: several "limits" turned out to be fixable.
