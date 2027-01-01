@@ -1,20 +1,20 @@
 <!-- title: Theming | section: Getting started | description: Change every color through the --sys custom properties. -->
-<p>Every color is a <code>--sys-*</code> custom property named after its <code>GetSysColor</code> index. Set the ones you want on <code>:root</code>:</p>
+<p>All colors use <code>--sys-*</code> properties named after <code>GetSysColor</code> indices. Override them on <code>:root</code>.</p>
 <x-code lang="css">:root {
   --sys-desktop: #2d4a3e;
   --sys-title: #1f5c43;
   --sys-title-grad: #a9cbb4;
   --sys-sel: #1f5c43;
 }</x-code>
-<p>Display Properties on <a href="../../">the desktop</a> changes them live and gives you the CSS to copy.</p>
+<p>Change colors live and copy CSS from Display Properties on <a href="../../">the desktop</a>.</p>
 <p>For dark schemes, also set <code>color-scheme: dark</code> so browser-drawn parts (like date-field calendar buttons) stay visible, and <code>--win2k-disabled: grayscale(1) contrast(0.5) opacity(0.7)</code> so embossed icons do not glare.</p>
 <h2>Dark</h2>
-<p><code>dark.css</code> is a finished dark scheme. Load it after the bundle and add one class. It sets colors only, so it combines with the other modes:</p>
+<p>Load <code>dark.css</code> after the bundle and add <code>win2k-dark</code>. It changes only colors and combines with other modes.</p>
 <x-code lang="html"><html lang="en" class="win2k win2k-dark">
 <link rel="stylesheet" href="dist/css/win2k.min.css">
 <link rel="stylesheet" href="dist/css/dark.min.css"></x-code>
 <dl class="reference">
-<dt><code>win2k-dark</code></dt><dd>Next to <code>win2k</code>, on the page or on a part of it. All text has a contrast of at least 4.5:1, also on title bars and in disabled controls. Forced colors keep the palette of the system.</dd>
+<dt><code>win2k-dark</code></dt><dd>Add beside <code>win2k</code> on the page or subtree. All text has at least 4.5:1 contrast, including titles and disabled controls. Forced colors use the system palette.</dd>
 </dl>
 <h2>Title bars</h2>
 <p>Title bars fade from <code>--sys-title</code> to <code>--sys-title-grad</code> (inactive: <code>--sys-ititle</code> to <code>--sys-ititle-grad</code>). Turn the fade off for a flat color:</p>
@@ -23,6 +23,6 @@
 }</x-code>
 <p>Intermediate values shorten the fade. Text ends over a mixed middle color to stay readable; set <code>--sys-title-mid</code> or <code>--sys-ititle-mid</code> to pick it yourself.</p>
 <h2>A subtree with its own colors</h2>
-<p>Edges compute from colors where declared, so any container overriding <code>--sys-*</code> also needs <code>win2k</code>:</p>
+<p>Edges resolve colors where the edge properties are declared. Add <code>win2k</code> to every container overriding <code>--sys-*</code>.</p>
 <x-code lang="html"><div class="win2k night">...</div></x-code>
 <p>Check readable pairs under <a href="../accurate/">accurate or accessible</a>; see all properties in the <a href="../properties/">reference</a>.</p>

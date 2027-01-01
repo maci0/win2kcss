@@ -1,17 +1,17 @@
 <!-- title: List views | section: Components | description: Column headers and rows on a plain table. -->
 <x-example name="listview"></x-example>
-<p>With a <code>win2k-listview-label</code> around the name, a selected row highlights only the name, as Explorer did. A <code>&lt;button&gt;</code> in a header makes its column sort. <code>aria-sort</code> on the header shows the arrow:</p>
+<p>Wrap the name in <code>win2k-listview-label</code> to highlight only the name on selection, as in Explorer. Add a header <code>&lt;button&gt;</code> to sort and header <code>aria-sort</code> to show the arrow.</p>
 <x-example name="sortable"></x-example>
 <p>Headed groups of rows come with <a href="../xp/">the Windows XP look</a>.</p>
 <dl class="reference">
-<dt><code>win2k-listview</code></dt><dd>The box around it, which scrolls. The headers stay in view.</dd>
+<dt><code>win2k-listview</code></dt><dd>Scrolling wrapper with sticky headers.</dd>
 <dt><code>win2k-table</code></dt><dd>The <code>&lt;table&gt;</code>. A <code>&lt;th&gt;</code> with <code>scope="row"</code> or <code>"rowgroup"</code> is a cell in bold. Cells wrap; <code>white-space: nowrap</code> on the table keeps rows one line high, as in Explorer.</dd>
 <dt><code>win2k-listview-label</code></dt><dd>The name in the first cell, after an optional 16px image.</dd>
 <dt><code>win2k-header</code></dt><dd>A row of headers without a table.</dd>
 <dt><code>win2k-header-item</code></dt><dd>One of them. The last takes the free space.</dd>
 </dl>
 <h2>Check boxes</h2>
-<p>A native check box in the first cell. With <code>tabindex="-1"</code> it is no stop of its own; Space on the selected row clicks it.</p>
+<p>Put a native check box in the first cell. <code>tabindex="-1"</code> removes its tab stop. Space on the selected row clicks it.</p>
 <x-example name="checks-table"></x-example>
 <h2>Permission grid</h2>
 <p>Allow and Deny check boxes per right, like the Security tab. <code>permissions()</code> keeps Allow and Deny mutually exclusive on each row and fires <code>win2k:change</code>. Styles are in <code>controls.css</code>.</p>
@@ -26,17 +26,17 @@
 <dt><code>win2k-thumb-frame</code></dt><dd>96px framed preview box that thickens when selected.</dd>
 </dl>
 <h2>Thousands of rows</h2>
-<p><code>listview()</code> populates an empty box from an array, rendering only visible rows so large lists stay fast. Drag header edges to resize columns, or double-click an edge to fit. Below 460px, rows switch to two lines.</p>
+<p><code>listview()</code> fills an empty box from an array and renders only visible rows. Drag header edges to resize columns. Double-click an edge to fit. Rows use two lines below 460px.</p>
 <x-example name="listview-large" script></x-example>
 <p>Returns <code>setItems()</code>, <code>sort()</code>, <code>select()</code>, and <code>selected()</code>; needs <code>listview.css</code>. Generated classes:</p>
 <dl class="reference">
-<dt><code>win2k-listview-rows</code></dt><dd>The area as high as all rows.</dd>
+<dt><code>win2k-listview-rows</code></dt><dd>Area spanning the total row height.</dd>
 <dt><code>win2k-listview-row</code></dt><dd>A row.</dd>
 <dt><code>win2k-listview-cell</code></dt><dd>A cell.</dd>
 <dt><code>win2k-listview-number</code></dt><dd>A header or cell aligned to the end.</dd>
-<dt><code>win2k-listview-empty</code></dt><dd>What an empty list says.</dd>
-<dt><code>win2k-listview-compact</code></dt><dd>On the box while it is narrow.</dd>
-<dt><code>win2k-header-grip</code></dt><dd>The edge of a header that sizes its column.</dd>
+<dt><code>win2k-listview-empty</code></dt><dd>Empty list message.</dd>
+<dt><code>win2k-listview-compact</code></dt><dd>Set on the box while narrow.</dd>
+<dt><code>win2k-header-grip</code></dt><dd>Column resize handle at the header edge.</dd>
 </dl>
 <h2>Modules</h2>
 <x-code lang="js">import { listbox } from "win2kcss/js/list.js";
