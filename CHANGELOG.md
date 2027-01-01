@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- Icons: `bell-off`, `gauge`, `new-chat`, and the AI assistants `brand-microagent`, `brand-muse`, and `brand-zai`.
+
 ## 0.16.0 - 2026-12-29
 
 ### Added
