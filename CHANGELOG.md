@@ -2,6 +2,12 @@
 
 Notable changes to this project.
 
+## Unreleased
+
+### Added
+
+- Icons: `aperture`, `arrow-up`, `brand-google-meet`, `brand-teams`, `brand-webex`, `close`, `hand`, `moon`, `more`, `smile`, and `sun`.
+
 ## 0.16.0 - 2026-12-29
 
 ### Added
